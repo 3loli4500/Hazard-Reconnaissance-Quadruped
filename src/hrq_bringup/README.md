@@ -1,16 +1,66 @@
 # hrq_bringup
 
-Launch files, one configuration profile per robot (`config/robots/<robot>.yaml`), and the developer view layouts. Robot-specific package.
+Launch files, one configuration profile per robot (`config/robots/<robot>.yaml`), and the
+developer view. Robot-specific package: robot values live here and in `hrq_sim` only (SYS-MOD-03).
 
-Status: skeleton (M1 T1). Implemented in M1 (T5).
+## Launch
+```bash
+ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim                       # GUI
+ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim headless:=true        # no window (checks)
+ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim enable_devview:=true  # plus Foxglove bridge
+```
+The robot stands and accepts commands about 30 to 35 s after start (upstream controller timers).
+
+`hrq.launch.py` always starts the simulation with the camera (`hrq_sim`) and the safety filter
+(`hrq_safety`, not switchable: every motion command passes the e-stop, D-017). The other
+subsystems are switchable (SYS-MOD-07):
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `robot` | `go2_sim` | robot profile: `config/robots/<robot>.yaml` |
+| `headless` | `false` | `true`: Gazebo server only, no window |
+| `discovery_range` | `LOCALHOST` | `ROS_AUTOMATIC_DISCOVERY_RANGE` for every node started here (D-016) |
+| `enable_teleop` | `true` | joystick, joystick-to-velocity and e-stop (`hrq_teleop`) |
+| `enable_joy` | `true` | `false`: no joystick driver (tests inject `/joy`) |
+| `enable_devview` | `false` | developer view (Foxglove bridge), see below |
+| `enable_perception` | `true` | not available until M3 (logs a message) |
+| `enable_mapping` | `true` | not available until M4 (logs a message) |
+| `enable_operator` | `true` | not available until M4 (logs a message) |
+
+Terminals you open yourself (for `ros2 topic`, Foxglove, scripts) need the same discovery
+setting: `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
+
+`launch/devview.launch.py` starts only the developer view (argument `devview_config`).
 
 ## Topics
-Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
-
 Starts the other packages; topics are set through the robot profile and launch arguments.
+`topics.cmd_vel` from the profile becomes the safety filter's `output_topic`; teleop speeds come
+from `teleop.*`. The camera topics are passed to `hrq_sim`.
+
+## Developer view (SYS-OPV-06, D-018)
+`enable_devview:=true` starts `foxglove_bridge` with `config/devview.yaml`:
+
+| Parameter | Value | Why |
+|---|---|---|
+| `address` | `127.0.0.1` | the bridge has no authentication; not exposed on other networks |
+| `port` | `8765` | Foxglove default |
+| `capabilities` | `[connectionGraph, assets]` | read-only: no client publishing, services or parameter writes, so a viewer cannot bypass the safety filter |
+| `client_topic_whitelist` | `['(?!)']` | matches nothing |
+| `use_sim_time` | `true` | timestamps follow the simulation |
+
+Open it: Foxglove app -> Open connection -> Foxglove WebSocket `ws://localhost:8765`, then
+Layouts -> Import from file -> `devview/hrq_dev.json` (installed to
+`$(ros2 pkg prefix hrq_bringup)/share/hrq_bringup/devview/`). Panels: camera (compressed), depth,
+3D with TF and robot model, velocity plot (teleop input vs robot command), `/hrq/estop`,
+`/hrq/safety/status`, logs.
+
+The view is replaceable: a future visualisation tool gets its own launch file in place of
+`devview.launch.py`, and reads the same standard ROS topics.
 
 ## Robot profiles
 `config/robots/<robot>.yaml` holds every robot-specific value. Current profile: `go2_sim.yaml`.
+`hrq_bringup/profile.py` loads and validates it (required keys, positive numbers); every shipped
+profile is checked by `test/test_profile.py`.
 
 | Key | Meaning |
 |---|---|
@@ -21,7 +71,9 @@ Starts the other packages; topics are set through the robot profile and launch a
 | `camera.width`, `height`, `horizontal_fov`, `update_rate`, `clip` | sensor settings |
 | `camera.gz_topic` | Gazebo-side topic prefix |
 | `teleop.max_linear_x`, `max_linear_y`, `max_angular_z` | speed at full stick (m/s, rad/s), passed to `hrq_teleop` |
+| `topics.cmd_vel` | the robot's velocity input; the safety filter publishes here |
+| `topics.odom` | the robot's odometry |
 | `topics.image`, `topics.depth`, `topics.camera_info` | ROS topic names the camera is published on |
 
 ## Parameters
-None yet. Every tunable value will be a ROS parameter with its default in `config/*.yaml`.
+`config/devview.yaml` (above). Launch arguments are listed under Launch.

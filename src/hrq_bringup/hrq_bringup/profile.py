@@ -25,6 +25,7 @@ REQUIRED = {
     ('topics', 'image'): 'text',
     ('topics', 'depth'): 'text',
     ('topics', 'camera_info'): 'text',
+    ('topics', 'points'): 'text',
 }
 
 

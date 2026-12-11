@@ -47,6 +47,7 @@ def _launch_setup(context):
         _include('hrq_sim', 'sim.launch.py', {
             'robot_profile': profile_path,
             'headless': LaunchConfiguration('headless').perform(context),
+            'pointcloud': LaunchConfiguration('enable_pointcloud').perform(context),
         }),
         _include('hrq_safety', 'safety.launch.py', safety_args(profile)),
     ]
@@ -83,6 +84,9 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('enable_devview', default_value='false',
                               description='Developer view: Foxglove bridge on '
                                           'ws://localhost:8765 (D-018)'),
+        DeclareLaunchArgument('enable_pointcloud', default_value='false',
+                              description='Camera point cloud on the profile topics.points '
+                                          '(about 10 MB per cloud; developer view)'),
         *[DeclareLaunchArgument(f'enable_{name}', default_value='true',
                                 description=f'{name} (not available until {milestone})')
           for name, milestone in NOT_YET.items()],

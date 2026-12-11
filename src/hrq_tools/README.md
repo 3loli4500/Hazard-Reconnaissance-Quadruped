@@ -2,8 +2,8 @@
 
 Data capture, automatic labelling, model training, route driving and KPI evaluation scripts.
 
-Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`. More scripts come in M2
-to M5.
+Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
+`terrain_report.py`. More scripts come in M2 to M5.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
@@ -72,6 +72,24 @@ shape of the injected message), `enable_button` (5), `forward_axis` (1), `estop_
 `reset_button` (9) (must match `hrq_teleop/config/dualsense.yaml`), `trials` (20),
 `max_drive_latency_ms` (200), `max_estop_latency_ms` (100), `moving_epsilon` (0.01 m/s),
 `publish_rate_hz` (20), `response_timeout_s` (2.0), `discovery_wait_s` (2.0).
+
+### `terrain_report.py` (SYS-SIM-02)
+Reads a gazebo_terrain_generator result (`.zip` or unpacked folder: a `.world` file with an
+inline `<heightmap>` and its 16-bit PNG) and reports the extent, metres per pixel, bit depth,
+elevation range, slope percentiles and the share of flat, rolling and steep ground. Exit code
+0 = 16-bit, both sides within the extent limits and every slope class above its minimum share;
+1 otherwise. No ROS topics. Logic in `hrq_tools/terrain.py` (no ROS, unit tested); M2 T3 reuses it
+for per-zone slopes.
+
+```bash
+ros2 run hrq_tools terrain_report.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/terrain_report.yaml \
+  -p terrain:=$HOME/hrq_data/terrain_raw/<name>.zip
+```
+
+`config/terrain_report.yaml`: `terrain` (path), `flat_max_deg` (5), `rolling_max_deg` (15),
+`steep_min_deg` (20), `required_bit_depth` (16), `min_extent_m` (150), `max_extent_m` (300),
+`min_flat_share` (0.10), `min_rolling_share` (0.10), `min_steep_share` (0.03).
 
 ## Parameters
 `config/check_motion.yaml`:

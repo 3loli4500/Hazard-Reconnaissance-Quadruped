@@ -1,0 +1,13 @@
+# Defaults for scripts/check_motion.py (SYS-SIM-01 check). Robot-agnostic: topic names are
+# remapped or overridden per robot, never hard-coded.
+check_motion:
+  ros__parameters:
+    cmd_vel_topic: /cmd_vel
+    odom_topic: /odom
+    linear_speed: 0.3        # m/s, forward command sent during the check
+    duration_s: 3.0          # s (sim time when use_sim_time is true), how long to drive
+    settle_s: 1.0            # s, wait after stopping before reading the end pose
+    min_distance_m: 0.5      # m, the robot must move strictly more than this
+    odom_timeout_s: 60.0     # s wall time, give up if no odometry or no clock arrives
+    rate_hz: 20.0            # Hz, command publish rate
+    min_subscribers: 1       # drive only once this many subscribers matched (2 if you also record)

@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<!--
+  HRQ robot overlay (SYS-SIM-05) - the upstream robot model plus HRQ's forward RGB-D camera.
+  Upstream files are included unchanged. Every camera value is an xacro argument, set by
+  hrq_sim/launch/sim.launch.py from the robot profile (hrq_bringup/config/robots/ROBOT.yaml).
+  Keep comments free of colon-space sequences - the upstream launch passes the generated URDF
+  as a ROS parameter that is parsed as YAML.
+-->
+<robot name="hrq_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Upstream model. Its own arguments (robot_controllers, command_interface, disable_*) are
+       passed through on the xacro command line. -->
+  <xacro:include filename="$(find unitree_go2_description)/urdf/unitree_go2_robot.xacro"/>
+
+  <xacro:arg name="camera_parent" default="trunk"/>
+  <xacro:arg name="camera_prefix" default="hrq_camera"/>
+  <xacro:arg name="camera_x" default="0.30"/>
+  <xacro:arg name="camera_y" default="0.0"/>
+  <xacro:arg name="camera_z" default="0.06"/>
+  <xacro:arg name="camera_roll" default="0.0"/>
+  <xacro:arg name="camera_pitch" default="0.26"/>
+  <xacro:arg name="camera_yaw" default="0.0"/>
+  <xacro:arg name="camera_width" default="640"/>
+  <xacro:arg name="camera_height" default="480"/>
+  <xacro:arg name="camera_hfov" default="1.489"/>
+  <xacro:arg name="camera_rate" default="20.0"/>
+  <xacro:arg name="camera_near" default="0.1"/>
+  <xacro:arg name="camera_far" default="12.0"/>
+  <xacro:arg name="camera_gz_topic" default="hrq_camera"/>
+
+  <xacro:property name="prefix" value="$(arg camera_prefix)"/>
+
+  <!-- Tiny inertia so the URDF-to-SDF conversion keeps the links (and the sensor on them). -->
+  <xacro:macro name="tiny_inertial">
+    <inertial>
+      <mass value="0.001"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Camera body frame - x forward, z up. -->
+  <link name="${prefix}_link">
+    <xacro:tiny_inertial/>
+  </link>
+  <joint name="${prefix}_joint" type="fixed">
+    <parent link="$(arg camera_parent)"/>
+    <child link="${prefix}_link"/>
+    <origin xyz="$(arg camera_x) $(arg camera_y) $(arg camera_z)"
+            rpy="$(arg camera_roll) $(arg camera_pitch) $(arg camera_yaw)"/>
+  </joint>
+
+  <!-- Optical frame (REP 103) - z forward, x right, y down. Image headers use this frame. -->
+  <link name="${prefix}_optical_frame">
+    <xacro:tiny_inertial/>
+  </link>
+  <joint name="${prefix}_optical_joint" type="fixed">
+    <parent link="${prefix}_link"/>
+    <child link="${prefix}_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <gazebo reference="${prefix}_link">
+    <sensor name="${prefix}_rgbd" type="rgbd_camera">
+      <pose>0 0 0 0 0 0</pose>
+      <camera>
+        <horizontal_fov>$(arg camera_hfov)</horizontal_fov>
+        <image>
+          <width>$(arg camera_width)</width>
+          <height>$(arg camera_height)</height>
+        </image>
+        <clip>
+          <near>$(arg camera_near)</near>
+          <far>$(arg camera_far)</far>
+        </clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>$(arg camera_rate)</update_rate>
+      <visualize>false</visualize>
+      <topic>$(arg camera_gz_topic)</topic>
+      <gz_frame_id>${prefix}_optical_frame</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+</robot>

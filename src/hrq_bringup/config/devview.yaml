@@ -1,0 +1,14 @@
+# Developer view (SYS-OPV-06, D-018): foxglove_bridge serves ROS topics to the Foxglove app.
+# Read-only on purpose: a viewer must not publish commands (that would bypass the safety filter),
+# call services or change parameters. Bound to loopback: the bridge has no authentication.
+foxglove_bridge:
+  ros__parameters:
+    port: 8765
+    address: 127.0.0.1
+    capabilities: [connectionGraph, assets]   # no clientPublish, services, parameters
+    client_topic_whitelist: ['(?!)']          # matches nothing: clients may not publish
+    topic_whitelist: ['.*']
+    send_buffer_limit: 10000000               # bytes queued per client before dropping
+    max_qos_depth: 10
+    remote_access: false
+    use_sim_time: true

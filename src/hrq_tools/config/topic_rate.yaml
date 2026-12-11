@@ -1,0 +1,10 @@
+# Defaults for scripts/topic_rate.py. Topic and type are set per check on the command line.
+topic_rate:
+  ros__parameters:
+    topic: /camera/image_raw
+    msg_type: sensor_msgs/msg/Image
+    window_s: 10.0                  # s wall time, measurement window
+    min_rate_hz: 15.0               # Hz, pass threshold (inclusive)
+    first_message_timeout_s: 10.0   # s wall time to wait for the first message
+    reliability: reliable           # reliable | best_effort (subscriber QoS)
+    qos_depth: 5

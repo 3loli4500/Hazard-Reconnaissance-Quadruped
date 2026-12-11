@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hrq_bringup</name>
+  <version>0.0.0</version>
+  <description>Launch files, one configuration profile per robot (config/robots/ROBOT.yaml), and the developer view layouts. Robot-specific package.</description>
+  <maintainer email="noreply@example.com">3loli4500</maintainer>
+  <license>TBD (see docs/decisions.md D-009)</license>
+
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>foxglove_bridge</exec_depend>
+  <exec_depend>hrq_safety</exec_depend>
+  <exec_depend>hrq_sim</exec_depend>
+  <exec_depend>hrq_teleop</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

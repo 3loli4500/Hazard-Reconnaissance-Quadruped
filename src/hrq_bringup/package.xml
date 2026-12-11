@@ -3,7 +3,7 @@
 <package format="3">
   <name>hrq_bringup</name>
   <version>0.0.0</version>
-  <description>Launch files, one configuration profile per robot (`config/robots/<robot>.yaml`), and the developer view layouts. Robot-specific package.</description>
+  <description>Launch files, one configuration profile per robot (config/robots/ROBOT.yaml), and the developer view layouts. Robot-specific package.</description>
   <maintainer email="noreply@example.com">3loli4500</maintainer>
   <license>TBD (see docs/decisions.md D-009)</license>
 

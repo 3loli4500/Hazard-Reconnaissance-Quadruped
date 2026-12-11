@@ -7,6 +7,10 @@
   <maintainer email="noreply@example.com">3loli4500</maintainer>
   <license>TBD (see docs/decisions.md D-009)</license>
 
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+
   <test_depend>ament_flake8</test_depend>
   <test_depend>ament_pep257</test_depend>
   <test_depend>python3-pytest</test_depend>

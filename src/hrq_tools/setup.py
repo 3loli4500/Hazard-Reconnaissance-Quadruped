@@ -13,7 +13,7 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/config', glob('config/*.*')),
-        ('share/' + package_name + '/scripts', glob('scripts/*.*')),
+        ('lib/' + package_name, glob('scripts/*.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

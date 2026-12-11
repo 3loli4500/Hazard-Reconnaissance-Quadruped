@@ -197,7 +197,7 @@ The test of modularity is simple: a new robot, a new detection model or a new su
 | SYS-MOD-04 | Adding a robot shall need only a new robot profile and launch arguments, with zero code changes in `hrq_teleop`, `hrq_perception`, `hrq_mapping` and `hrq_safety` | BR-09 | T |
 | SYS-MOD-05 | The system shall run with a second robot profile that uses different topic names and camera parameters | BR-09 | D |
 | SYS-MOD-06 | A new detection backend shall be added as one new class that implements the backend interface, with no change to the detector node | BR-09, BR-12 | I |
-| SYS-MOD-07 | Each subsystem shall be switchable on or off by launch argument, and the rest shall keep working (for example teleoperation and video without detection) | BR-09 | T |
+| SYS-MOD-07 | Each subsystem except the safety filter shall be switchable on or off by launch argument, and the rest shall keep working (for example teleoperation and video without detection). The safety filter always runs, so every motion command passes the emergency stop (D-017) | BR-09 | T |
 | SYS-MOD-08 | Every tunable value shall be a parameter with its default in a YAML file; no tunable numbers in code | BR-09 | I |
 | SYS-MOD-09 | Upstream packages shall be used through a project fork pinned by commit; changes go in this repository as overlays or wrappers where possible, otherwise on a dedicated fork branch recorded in docs/decisions.md | BR-09 | I |
 | SYS-MOD-10 | Every package shall have a README listing its purpose, topics and parameters | BR-10 | I |

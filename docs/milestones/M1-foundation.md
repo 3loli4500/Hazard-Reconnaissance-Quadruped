@@ -79,7 +79,8 @@ e-stop→zero velocity ≤ 100 ms; I drive the robot with the DualSense and test
 
 ### T5 — Bringup and developer view  `[SYS-MOD-03, SYS-MOD-07, SYS-OPV-06]`
 1. `hrq_bringup/launch/hrq.launch.py` with args `robot:=go2_sim`, `headless`, and
-   `enable_teleop/enable_perception/enable_mapping/enable_safety/enable_operator` (later ones may be no-ops for now).
+   `enable_teleop/enable_perception/enable_mapping/enable_operator` (later ones may be no-ops for now).
+   ~~`enable_safety`~~: the safety filter always runs (D-017).
 2. Robot profile `config/robots/go2_sim.yaml` holds every robot-specific value.
 3. Developer view: `foxglove_bridge` launched by `enable_devview:=true`, plus a Foxglove layout
    file in `hrq_bringup/devview/` showing camera, depth, TF, /cmd_vel, /hrq/estop, logs.

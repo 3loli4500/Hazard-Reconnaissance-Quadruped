@@ -28,6 +28,12 @@
         },
         "/tf": {
           "visible": true
+        },
+        "/camera/points": {
+          "visible": true,
+          "pointSize": 2,
+          "colorField": "rgb",
+          "colorMode": "rgba-fields"
         }
       },
       "layers": {

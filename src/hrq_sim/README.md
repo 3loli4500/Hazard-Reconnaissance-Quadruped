@@ -28,6 +28,7 @@ The robot can walk about 35 s after launch (upstream starts its controllers on t
 |---|---|---|
 | `robot_profile` | required | path to `hrq_bringup/config/robots/<robot>.yaml` |
 | `headless` | `false` | `true`: Gazebo server only (`-s --headless-rendering`), no window |
+| `pointcloud` | `false` | `true`: also bridge the camera point cloud to `topics.points` (own bridge process, about 10 MB per cloud) |
 | `gz_ip` | `127.0.0.1` | `GZ_IP` for Gazebo transport; loopback avoids lost topics on machines with several network interfaces |
 
 ## Topics
@@ -40,6 +41,7 @@ Names come from the profile's `topics` section. Defaults (go2_sim):
 | `/camera/depth/image_raw` | sensor_msgs/Image (32FC1, metres) | 20 Hz; reliable |
 | `/camera/camera_info` | sensor_msgs/CameraInfo | 20 Hz |
 | `/camera/image_raw/compressed` | sensor_msgs/CompressedImage | 20 Hz |
+| `/camera/points` | sensor_msgs/PointCloud2 (xyz + rgb) | only with `pointcloud:=true` |
 | `/odom`, `/tf`, `/clock` | from the upstream simulation | |
 
 Image headers use the frame `<prefix>_optical_frame` (`hrq_camera_optical_frame`).

@@ -16,7 +16,7 @@ MINIMAL = {
     'camera': {'parent_link': 'base', 'frame_prefix': 'cam', 'update_rate': 20.0},
     'teleop': {'max_linear_x': 0.3, 'max_linear_y': 0.25, 'max_angular_z': 0.5},
     'topics': {'cmd_vel': '/robot/cmd_vel', 'odom': '/odom', 'image': '/i', 'depth': '/d',
-               'camera_info': '/ci'},
+               'camera_info': '/ci', 'points': '/p'},
 }
 
 

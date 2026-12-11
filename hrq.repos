@@ -1,9 +1,10 @@
 # Pinned upstream dependencies (SYS-MOD-09). Imported into src/external/ (git-ignored):
 #   vcs import src/external < hrq.repos
-# Filled in during M1 T2: replace <your-github-user> after forking, and pin `version`
-# to a commit SHA on the fork's `hrq` branch. Add any extra repos the fork's README requires.
-repositories: {}
-#  unitree_go2_ros2:
-#    type: git
-#    url: https://github.com/<your-github-user>/unitree_go2_ros2.git
-#    version: <commit-sha-on-hrq-branch>
+# The fork's `hrq` branch carries any HRQ change to upstream (each logged in docs/decisions.md).
+# `version` is pinned to a commit on that branch. CHAMP is vendored inside this repository
+# (champ, champ_base, champ_msgs), so no separate CHAMP entry is needed (D-012).
+repositories:
+  unitree_go2_ros2:
+    type: git
+    url: https://github.com/3loli4500/unitree_go2_ros2.git
+    version: 55ff151632a0220bf3ae0c0772392615d86da7a8

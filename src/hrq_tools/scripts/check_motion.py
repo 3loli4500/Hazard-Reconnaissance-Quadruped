@@ -34,9 +34,10 @@ class CheckMotion(Node):
         self.declare_parameter('min_distance_m', 0.5)
         self.declare_parameter('odom_timeout_s', 60.0)
         self.declare_parameter('rate_hz', 20.0)
+        self.declare_parameter('min_subscribers', 1)
         self.p = {name: self.get_parameter(name).value for name in (
             'cmd_vel_topic', 'odom_topic', 'linear_speed', 'duration_s', 'settle_s',
-            'min_distance_m', 'odom_timeout_s', 'rate_hz')}
+            'min_distance_m', 'odom_timeout_s', 'rate_hz', 'min_subscribers')}
         self.pose = None
         self.pub = self.create_publisher(Twist, self.p['cmd_vel_topic'], 10)
         self.create_subscription(
@@ -75,12 +76,16 @@ class CheckMotion(Node):
     def run(self) -> int:
         p = self.p
         log = self.get_logger()
-        log.info(f"waiting for odometry on {p['odom_topic']} and a valid clock")
+        # A new publisher is matched 0.2 to 2 s after it starts; commands sent before that are
+        # dropped, so wait until the expected number of subscribers (e.g. the filter) matched it.
+        log.info(f"waiting for odometry on {p['odom_topic']}, a valid clock and "
+                 f"{p['min_subscribers']} subscriber(s) on {p['cmd_vel_topic']}")
         ready = self._spin_until(
-            lambda: self.pose is not None and self.get_clock().now().nanoseconds > 0,
+            lambda: (self.pose is not None and self.get_clock().now().nanoseconds > 0
+                     and self.pub.get_subscription_count() >= p['min_subscribers']),
             p['odom_timeout_s'])
         if not ready:
-            log.error('FAIL: no odometry or clock before timeout')
+            log.error('FAIL: no odometry, clock or command subscriber before timeout')
             return 1
         start = self.pose
         log.info(f"driving at {p['linear_speed']} m/s for {p['duration_s']} s "

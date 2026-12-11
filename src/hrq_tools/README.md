@@ -27,6 +27,20 @@ ros2 run hrq_tools check_motion.py --ros-args \
 | `/cmd_vel` | publishes | geometry_msgs/Twist |
 | `/odom` | subscribes | nav_msgs/Odometry |
 
+### `topic_rate.py` (SYS-PRF-01 and later rate checks)
+Measures a topic's message rate over a window and checks it against a minimum. It subscribes
+without deserialising, so large images are counted accurately (`ros2 topic hz` undercounts them).
+Exit code 0 = pass, 1 = fail. Rate logic is in `hrq_tools/rate.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools topic_rate.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/topic_rate.yaml \
+  -p topic:=/camera/image_raw -p msg_type:=sensor_msgs/msg/Image -p min_rate_hz:=15.0
+```
+
+`config/topic_rate.yaml`: `topic`, `msg_type`, `window_s` (10.0 s), `min_rate_hz` (15.0),
+`first_message_timeout_s` (10.0 s), `reliability` (`reliable` or `best_effort`), `qos_depth` (5).
+
 ## Parameters
 `config/check_motion.yaml`:
 

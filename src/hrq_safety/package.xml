@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hrq_safety</name>
+  <version>0.0.0</version>
+  <description>Safety filter: passes teleop commands to the robot, stops on emergency stop, and blocks forward motion toward a confirmed hazard.</description>
+  <maintainer email="noreply@example.com">3loli4500</maintainer>
+  <license>TBD (see docs/decisions.md D-009)</license>
+
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

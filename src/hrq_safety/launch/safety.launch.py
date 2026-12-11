@@ -1,4 +1,9 @@
-"""HRQ safety filter. Robot-agnostic: topics and limits come from the config file."""
+"""
+HRQ safety filter launch.
+
+Robot-agnostic: limits come from the config file; topics from the config file or from launch
+arguments (the robot profile passes the robot's command topic, SYS-MOD-03).
+"""
 
 import os
 
@@ -7,15 +12,25 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+import yaml
+
+TOPIC_ARGS = ('input_topic', 'output_topic', 'estop_topic')
 
 
 def generate_launch_description() -> LaunchDescription:
     default_config = os.path.join(
         get_package_share_directory('hrq_safety'), 'config', 'safety.yaml')
+    with open(default_config, encoding='utf-8') as handle:
+        defaults = yaml.safe_load(handle)['safety_filter']['ros__parameters']
     return LaunchDescription([
         DeclareLaunchArgument('config', default_value=default_config,
                               description='Safety filter parameter file'),
+        *[DeclareLaunchArgument(name, default_value=defaults[name],
+                                description=f'Overrides {name} from the config file')
+          for name in TOPIC_ARGS],
         Node(
             package='hrq_safety', executable='safety_filter', name='safety_filter',
-            output='screen', parameters=[LaunchConfiguration('config')]),
+            output='screen',
+            parameters=[LaunchConfiguration('config'),
+                        {name: LaunchConfiguration(name) for name in TOPIC_ARGS}]),
     ])

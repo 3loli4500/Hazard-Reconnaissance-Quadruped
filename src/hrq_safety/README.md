@@ -51,4 +51,6 @@ M4 adds `/hrq/hazards` (in) and `/odom`, `/tf` (in).
 | `output_rate_hz` | 20.0 | minimum `/cmd_vel` rate |
 | `status_rate_hz` | 2.0 | status rate |
 
-Launch argument: `config` (path to the parameter file).
+Launch arguments: `config` (path to the parameter file); `input_topic`, `output_topic`,
+`estop_topic` override the file (defaults = the file values). `hrq_bringup` sets `output_topic`
+from the robot profile.

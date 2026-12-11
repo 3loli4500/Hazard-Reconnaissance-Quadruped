@@ -26,7 +26,8 @@ streaming into ROS 2. Every later milestone builds on this without restructuring
 2. In `hrq_interfaces`, define `Hazard.msg`, `HazardArray.msg`, `SafetyStatus.msg` exactly as
    the SyRS "Custom messages" section describes.
 3. Confirm `.github/workflows/ci.yml` runs on the draft PR.
-4. Set branch protection on `main` (PRs required, CI must pass) with `gh api`; show me the command first.
+4. ~~Set branch protection on `main` (PRs required, CI must pass) with `gh api`; show me the command first.~~
+   Not available on a free private repository; replaced by a working rule (D-011).
 
 **Check:** `colcon build` passes with all 10 packages; CI is green on the draft PR;
 `ros2 interface show hrq_interfaces/msg/HazardArray` prints the message.

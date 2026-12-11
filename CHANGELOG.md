@@ -7,4 +7,5 @@ versions follow [Semantic Versioning](https://semver.org/). Each milestone is on
 ### Added
 - Project documents: BRD, SyRS, milestone specs, decision log.
 - Repository scaffolding: CI workflow, PR template, Git LFS rules.
-- Decisions D-009 (private repo, license deferred) and D-010 (repository layout).
+- Decisions D-009 (private repo, license deferred), D-010 (repository layout) and D-011
+  (no enforced branch protection; PR-only working rule).

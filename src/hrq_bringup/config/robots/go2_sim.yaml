@@ -33,6 +33,8 @@ teleop:
   max_angular_z: 0.5    # rad/s
 
 topics:
+  cmd_vel: /cmd_vel             # robot velocity input (CHAMP); the safety filter publishes here
+  odom: /odom                   # robot odometry (CHAMP estimate; see issue #9)
   image: /camera/image_raw
   depth: /camera/depth/image_raw
   camera_info: /camera/camera_info

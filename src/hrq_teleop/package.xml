@@ -3,15 +3,27 @@
 <package format="3">
   <name>hrq_teleop</name>
   <version>0.0.0</version>
-  <description>Joystick configuration (reference controller: Sony DualSense) and the emergency-stop button mapping.</description>
+  <description>Joystick teleoperation (reference controller: Sony DualSense) and the latched emergency stop.</description>
   <maintainer email="noreply@example.com">3loli4500</maintainer>
   <license>TBD (see docs/decisions.md D-009)</license>
 
-  <test_depend>ament_flake8</test_depend>
-  <test_depend>ament_pep257</test_depend>
-  <test_depend>python3-pytest</test_depend>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+
+  <exec_depend>joy</exec_depend>
+  <exec_depend>teleop_twist_joy</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
 
   <export>
-    <build_type>ament_python</build_type>
+    <build_type>ament_cmake</build_type>
   </export>
 </package>

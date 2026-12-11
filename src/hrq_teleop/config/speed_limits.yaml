@@ -1,0 +1,5 @@
+# Generic, conservative speed scales for full stick deflection. The robot profile overrides
+# them through the launch arguments (robot speed limits are robot-specific, SYS-MOD-03).
+max_linear_x: 0.2     # m/s
+max_linear_y: 0.2     # m/s
+max_angular_z: 0.5    # rad/s

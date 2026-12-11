@@ -84,7 +84,6 @@ Packages shall exchange data only through the topics below. Topic names shown ar
 | `/camera/image_raw` | `sensor_msgs/Image` | `hrq_sim` (Gazebo bridge) | `hrq_perception` | 15 Hz |
 | `/camera/depth/image_raw` | `sensor_msgs/Image` | `hrq_sim` (Gazebo bridge) | `hrq_mapping` | 15 Hz |
 | `/camera/camera_info` | `sensor_msgs/CameraInfo` | `hrq_sim` | `hrq_perception`, `hrq_mapping` | 15 Hz |
-| `/camera/points` | `sensor_msgs/PointCloud2` | `hrq_sim` (Gazebo bridge), only with `enable_pointcloud:=true` | Developer view | Camera rate when enabled (no requirement) |
 | `/odom`, `/tf` | `nav_msgs/Odometry`, TF2 | `hrq_sim`, CHAMP | `hrq_mapping`, `hrq_safety` | 30 Hz |
 | `/hrq/detections` | `vision_msgs/Detection2DArray` | `hrq_perception` | `hrq_mapping` | 5 Hz |
 | `/hrq/detections/image` | `sensor_msgs/Image` (annotated) | `hrq_perception` | Operator view | 5 Hz |

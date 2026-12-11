@@ -94,7 +94,7 @@ Packages shall exchange data only through the topics below. Topic names shown ar
 **Custom messages** (the only two, in `hrq_interfaces`):
 
 - `Hazard`: ID, class name, position in the map frame, confidence, number of observations, first and last seen time
-- `SafetyStatus`: state (clear, blocked, emergency stop), ID and distance of the nearest hazard
+- `SafetyStatus`: state (clear, blocked, emergency stop, stale: hazard data missing, see SYS-SAF-03), ID and distance of the nearest hazard
 
 **Coordinate frames:** `map`, `odom`, `base_link` and `camera_link`, following ROS REP 105. In simulation, `map` equals `odom` (the simulator's true pose); on a real robot, `map` will come from a localization system.
 

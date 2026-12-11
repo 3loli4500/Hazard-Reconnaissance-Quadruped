@@ -26,6 +26,12 @@ camera:
   clip: {near: 0.1, far: 12.0}  # m
   gz_topic: hrq_camera          # Gazebo-side topic prefix
 
+teleop:
+  # Speed at full stick deflection, matching the upstream gait limits.
+  max_linear_x: 0.3     # m/s
+  max_linear_y: 0.25    # m/s
+  max_angular_z: 0.5    # rad/s
+
 topics:
   image: /camera/image_raw
   depth: /camera/depth/image_raw

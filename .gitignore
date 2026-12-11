@@ -1,0 +1,34 @@
+# colcon
+build/
+install/
+log/
+
+# upstream code fetched from hrq.repos
+src/external/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# data and training output (never committed; see docs/dataset.md)
+datasets/
+runs/
+*.cache
+
+# secrets and local settings
+.env
+*.pem
+.claude/settings.local.json
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# local-only working files (kept on the developer machine, never pushed; see D-010)
+CLAUDE.md
+.claude/
+KICKOFF.md
+hrq-starter/

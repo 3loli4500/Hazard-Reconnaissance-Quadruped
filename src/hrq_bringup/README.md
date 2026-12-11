@@ -20,6 +20,7 @@ Starts the other packages; topics are set through the robot profile and launch a
 | `camera.frame_prefix` | camera frame names: `<prefix>_link`, `<prefix>_optical_frame` |
 | `camera.width`, `height`, `horizontal_fov`, `update_rate`, `clip` | sensor settings |
 | `camera.gz_topic` | Gazebo-side topic prefix |
+| `teleop.max_linear_x`, `max_linear_y`, `max_angular_z` | speed at full stick (m/s, rad/s), passed to `hrq_teleop` |
 | `topics.image`, `topics.depth`, `topics.camera_info` | ROS topic names the camera is published on |
 
 ## Parameters

@@ -1,0 +1,13 @@
+# Defaults for scripts/terrain_report.py (SYS-SIM-02). The terrain path is set per run.
+terrain_report:
+  ros__parameters:
+    terrain: ''               # generator .zip or unpacked folder
+    flat_max_deg: 5.0         # deg, flat ground is below this slope
+    rolling_max_deg: 15.0     # deg, rolling hills are flat_max_deg to this slope
+    steep_min_deg: 20.0       # deg, steep slope is above this
+    required_bit_depth: 16    # heightmap bits (Gazebo Harmonic output)
+    min_extent_m: 150.0       # m, each side of the area at least
+    max_extent_m: 300.0       # m, each side of the area at most (SYS-SIM-02: about 200 m)
+    min_flat_share: 0.10      # share of the area that must be flat
+    min_rolling_share: 0.10   # share that must be rolling
+    min_steep_share: 0.03     # share that must be steep

@@ -10,3 +10,4 @@ check_motion:
     min_distance_m: 0.5      # m, the robot must move strictly more than this
     odom_timeout_s: 60.0     # s wall time, give up if no odometry or no clock arrives
     rate_hz: 20.0            # Hz, command publish rate
+    min_subscribers: 1       # drive only once this many subscribers matched (2 if you also record)

@@ -100,18 +100,7 @@ def _launch_setup(context):
             ('out/compressed', topics['image'] + '/compressed'),
         ],
     )
-    actions = [upstream, camera_bridge, compressed]
-    if LaunchConfiguration('pointcloud').perform(context) == 'true':
-        # Own process: about 10 MB per cloud at 640x480 must not slow the image bridge.
-        actions.append(Node(
-            package='ros_gz_bridge',
-            executable='parameter_bridge',
-            name='hrq_camera_points_bridge',
-            output='screen',
-            arguments=[f'{gz}/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked'],
-            remappings=[(f'{gz}/points', topics['points'])],
-        ))
-    return actions
+    return [upstream, camera_bridge, compressed]
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -122,9 +111,6 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument(
             'headless', default_value='false',
             description='true: Gazebo server only, no window'),
-        DeclareLaunchArgument(
-            'pointcloud', default_value='false',
-            description='true: also bridge the camera point cloud (heavy, developer view)'),
         DeclareLaunchArgument(
             'gz_ip', default_value='127.0.0.1',
             description='GZ_IP for Gazebo transport; loopback avoids lost topics on '

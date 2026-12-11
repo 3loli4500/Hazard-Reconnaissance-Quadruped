@@ -23,7 +23,6 @@ subsystems are switchable (SYS-MOD-07):
 | `enable_teleop` | `true` | joystick, joystick-to-velocity and e-stop (`hrq_teleop`) |
 | `enable_joy` | `true` | `false`: no joystick driver (tests inject `/joy`) |
 | `enable_devview` | `false` | developer view (Foxglove bridge), see below |
-| `enable_pointcloud` | `false` | camera point cloud on `topics.points` (about 10 MB per cloud), shown in the dev view's 3D panel |
 | `enable_perception` | `true` | not available until M3 (logs a message) |
 | `enable_mapping` | `true` | not available until M4 (logs a message) |
 | `enable_operator` | `true` | not available until M4 (logs a message) |
@@ -52,7 +51,7 @@ from `teleop.*`. The camera topics are passed to `hrq_sim`.
 Open it: Foxglove app -> Open connection -> Foxglove WebSocket `ws://localhost:8765`, then
 Layouts -> Import from file -> `devview/hrq_dev.json` (installed to
 `$(ros2 pkg prefix hrq_bringup)/share/hrq_bringup/devview/`). Panels: camera (compressed), depth,
-3D with TF, robot model and the point cloud (with `enable_pointcloud:=true`), velocity plot (teleop input vs robot command), `/hrq/estop`,
+3D with TF and robot model, velocity plot (teleop input vs robot command), `/hrq/estop`,
 `/hrq/safety/status`, logs.
 
 The view is replaceable: a future visualisation tool gets its own launch file in place of
@@ -74,7 +73,7 @@ profile is checked by `test/test_profile.py`.
 | `teleop.max_linear_x`, `max_linear_y`, `max_angular_z` | speed at full stick (m/s, rad/s), passed to `hrq_teleop` |
 | `topics.cmd_vel` | the robot's velocity input; the safety filter publishes here |
 | `topics.odom` | the robot's odometry |
-| `topics.image`, `topics.depth`, `topics.camera_info`, `topics.points` | ROS topic names the camera is published on (`points` only with `enable_pointcloud:=true`) |
+| `topics.image`, `topics.depth`, `topics.camera_info` | ROS topic names the camera is published on |
 
 ## Parameters
 `config/devview.yaml` (above). Launch arguments are listed under Launch.

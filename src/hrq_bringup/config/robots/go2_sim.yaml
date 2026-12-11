@@ -38,4 +38,3 @@ topics:
   image: /camera/image_raw
   depth: /camera/depth/image_raw
   camera_info: /camera/camera_info
-  points: /camera/points        # coloured point cloud, only with enable_pointcloud:=true

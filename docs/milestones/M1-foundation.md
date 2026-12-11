@@ -43,7 +43,7 @@ streaming into ROS 2. Every later milestone builds on this without restructuring
    `ros2 run teleop_twist_keyboard teleop_twist_keyboard` (I check visually).
 6. Write `hrq_tools/scripts/check_motion.py`: publishes a forward `/cmd_vel` for 3 s headless and
    checks the robot moved more than 0.5 m in `/odom`. Exit code 0/1.
-7. Log D-001 in `docs/decisions.md`: fork pinned by commit, and why.
+7. Log the fork decision in `docs/decisions.md`: fork pinned by commit, and why (logged as D-012; D-001 was already taken).
 
 **Check:** `check_motion.py` passes headless; I confirm it walks in the GUI.
 **Stop if:** the fork doesn't build on Jazzy after one focused attempt. Tell me the errors and options.
@@ -92,12 +92,14 @@ e-stop→zero velocity ≤ 100 ms; I drive the robot with the DualSense and test
 Run `/close-milestone M1 v0.1.0`. Test evidence goes in `docs/test_reports/M1.md`.
 
 ## Gate 1 checklist
-- [ ] CI green on `main` after merge
-- [ ] Robot walks under DualSense control, with deadman and e-stop working (I confirm)
-- [ ] Camera ≥ 15 Hz, depth ≥ 15 Hz, visible in the developer view
-- [ ] Latency checks pass (PRF-04, PRF-05)
-- [ ] No robot-specific values outside `hrq_sim` and `hrq_bringup`
-- [ ] `v0.1.0` tagged and released; CHANGELOG, traceability and decisions updated
+- [ ] CI green on `main` after merge (checked at release)
+- [x] Robot walks under DualSense control, with deadman and e-stop working (I confirm)
+- [x] Camera ≥ 15 Hz, depth ≥ 15 Hz, visible in the developer view
+- [x] Latency checks pass (PRF-04, PRF-05)
+- [x] No robot-specific values outside `hrq_sim` and `hrq_bringup`
+- [ ] `v0.1.0` tagged and released (checked at release); CHANGELOG, traceability and decisions updated
+
+Evidence: [docs/test_reports/M1.md](../test_reports/M1.md).
 
 ## Out of scope for M1
 Terrain world, hazards, detection, mapping, hazard-based blocking, the operator UI, Docker.

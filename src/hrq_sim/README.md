@@ -4,7 +4,7 @@ Starts Gazebo, spawns the robot, adds HRQ's camera to the upstream robot model, 
 Gazebo to ROS 2. **Robot-specific package**: together with the robot profiles in `hrq_bringup`, the
 only place where robot names, frames and upstream packages may appear (SYS-MOD-03).
 
-Status: M1 T3 (camera overlay and launch). Called by `hrq_bringup` from M1 T5.
+Status: v0.1.0 (M1): camera overlay and launch. Started by `hrq_bringup/launch/hrq.launch.py`.
 
 ## How it works
 - `urdf/hrq_robot.urdf.xacro` includes the upstream robot model unchanged and adds

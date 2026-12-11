@@ -3,7 +3,8 @@
 Safety filter between the operator and the robot. Robot-agnostic. Every velocity command to the
 robot passes through it.
 
-Status: M1 T4 version: pass-through, emergency stop, command timeout and re-arm after reset.
+Status: v0.1.0 (M1): pass-through, emergency stop, command timeout and re-arm after reset.
+Hazard blocking and STALE come in M4.
 M4 adds hazard blocking (states BLOCKED and STALE) to the same logic.
 
 ## Node `safety_filter` (C++, D-015)

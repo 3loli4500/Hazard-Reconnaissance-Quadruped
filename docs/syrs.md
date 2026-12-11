@@ -94,7 +94,7 @@ Packages shall exchange data only through the topics below. Topic names shown ar
 **Custom messages** (the only two, in `hrq_interfaces`):
 
 - `Hazard`: ID, class name, position in the map frame, confidence, number of observations, first and last seen time
-- `SafetyStatus`: state (clear, blocked, emergency stop), ID and distance of the nearest hazard
+- `SafetyStatus`: state (clear, blocked, emergency stop, stale: hazard data missing, see SYS-SAF-03), ID and distance of the nearest hazard
 
 **Coordinate frames:** `map`, `odom`, `base_link` and `camera_link`, following ROS REP 105. In simulation, `map` equals `odom` (the simulator's true pose); on a real robot, `map` will come from a localization system.
 
@@ -197,7 +197,7 @@ The test of modularity is simple: a new robot, a new detection model or a new su
 | SYS-MOD-04 | Adding a robot shall need only a new robot profile and launch arguments, with zero code changes in `hrq_teleop`, `hrq_perception`, `hrq_mapping` and `hrq_safety` | BR-09 | T |
 | SYS-MOD-05 | The system shall run with a second robot profile that uses different topic names and camera parameters | BR-09 | D |
 | SYS-MOD-06 | A new detection backend shall be added as one new class that implements the backend interface, with no change to the detector node | BR-09, BR-12 | I |
-| SYS-MOD-07 | Each subsystem shall be switchable on or off by launch argument, and the rest shall keep working (for example teleoperation and video without detection) | BR-09 | T |
+| SYS-MOD-07 | Each subsystem except the safety filter shall be switchable on or off by launch argument, and the rest shall keep working (for example teleoperation and video without detection). The safety filter always runs, so every motion command passes the emergency stop (D-017) | BR-09 | T |
 | SYS-MOD-08 | Every tunable value shall be a parameter with its default in a YAML file; no tunable numbers in code | BR-09 | I |
 | SYS-MOD-09 | Upstream packages shall be used through a project fork pinned by commit; changes go in this repository as overlays or wrappers where possible, otherwise on a dedicated fork branch recorded in docs/decisions.md | BR-09 | I |
 | SYS-MOD-10 | Every package shall have a README listing its purpose, topics and parameters | BR-10 | I |
@@ -268,7 +268,7 @@ The reference platform is Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic, pac
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
 | SYS-ENV-01 | The system shall run on Ubuntu 24.04 LTS with ROS 2 Jazzy and Gazebo Harmonic | BR-10 | I |
-| SYS-ENV-02 | Project nodes shall be written in Python, unless a performance requirement can only be met in C++ | BR-10 | I |
+| SYS-ENV-02 | Safety- and timing-critical nodes (for example the emergency stop and the safety filter) shall be written in C++; tools, scripts and launch files in Python; other nodes in Python unless C++ is clearly better, decided case by case (D-015) | BR-10 | I |
 | SYS-ENV-03 | A Docker image with GPU access (NVIDIA Container Toolkit) and a display shall start the full demo with one command | BR-10 | T |
 | SYS-ENV-04 | The system shall also run natively, without Docker, by following the README | BR-10 | D |
 | SYS-ENV-05 | The detector shall use an NVIDIA GPU when one is present and fall back to the CPU, at a lower rate, when not | BR-10 | T |
@@ -281,22 +281,22 @@ The reference platform is Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic, pac
 
 Every BRD requirement except the deferred BR-14 maps to at least one system requirement, a verification method and the milestone that delivers it. At the end of each milestone, the test evidence (logs, screenshots, KPI scores) is saved in `docs/test_reports/` and this matrix is updated in the same release (SYS-CM-05).
 
-| BRD requirement | System requirements | KPI | Milestone |
-| --- | --- | --- | --- |
-| BR-01 Joystick control | SYS-SIM-01, SYS-TEL-01, SYS-TEL-02, SYS-OPV-04, SYS-PRF-04, SYS-ENV-06 | Test route completed | M1 |
-| BR-02 Live video | SYS-SIM-05, SYS-VID-01, SYS-VID-02, SYS-PRF-01 | Test route completed | M1 |
-| BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-PRF-06 | None | M2 |
-| BR-04 Hazard alerts | SYS-DET-01, SYS-DET-02, SYS-DET-04, SYS-MAP-03, SYS-OPV-02, SYS-PRF-02, SYS-PRF-03, SYS-PRF-08 | KPI-1, KPI-2 | M3 |
-| BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-01, SYS-MAP-02, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | M4 |
-| BR-06 Safety stop | SYS-TEL-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 |
-| BR-07 Operator view | SYS-DET-04, SYS-MAP-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 |
-| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 |
-| BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) |
-| BR-10 Easy setup | SYS-OPV-03, SYS-MOD-10, SYS-CM-01, SYS-CM-02, SYS-CM-07 to SYS-CM-09, SYS-ENV-01 to SYS-ENV-05 | KPI-6 | M1 (CI), M5 (Docker) |
-| BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone |
-| BR-12 Simulation-trained model | SYS-DET-03, SYS-MOD-06 | KPI-1 | M3 |
-| BR-13 Real-image evaluation | SYS-DET-05 | None | M3 or M5, if time allows |
-| BR-14 Physical robot | None, deferred | None | Future phase |
+| BRD requirement | System requirements | KPI | Milestone | Status |
+| --- | --- | --- | --- | --- |
+| BR-01 Joystick control | SYS-SIM-01, SYS-TEL-01, SYS-TEL-02, SYS-OPV-04, SYS-PRF-04, SYS-ENV-06 | Test route completed | M1 | v0.1.0: SIM-01, TEL-01, TEL-02, PRF-04, ENV-06 verified. Open: OPV-04 (M5) |
+| BR-02 Live video | SYS-SIM-05, SYS-VID-01, SYS-VID-02, SYS-PRF-01 | Test route completed | M1 | v0.1.0: SIM-05, VID-02, PRF-01 verified (20 Hz). Open: VID-01 gap check needs the test route (M2 onwards) |
+| BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-PRF-06 | None | M2 | Not started |
+| BR-04 Hazard alerts | SYS-DET-01, SYS-DET-02, SYS-DET-04, SYS-MAP-03, SYS-OPV-02, SYS-PRF-02, SYS-PRF-03, SYS-PRF-08 | KPI-1, KPI-2 | M3 | Not started |
+| BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-01, SYS-MAP-02, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | M4 | Not started |
+| BR-06 Safety stop | SYS-TEL-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 | v0.1.0: TEL-03, PRF-05 verified. Open: SAF-01 to SAF-04, PRF-07, PRF-10 (M4; #11) |
+| BR-07 Operator view | SYS-DET-04, SYS-MAP-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 | v0.1.0: OPV-06 developer view done. Open: the rest (M5) |
+| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 | Not started |
+| BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) | v0.1.0: SIM-05, VID-02, MOD-01 to MOD-03, MOD-07 to MOD-09, ENV-07 verified. Open: MOD-04 to MOD-06, MOD-11, DET-03 |
+| BR-10 Easy setup | SYS-OPV-03, SYS-MOD-10, SYS-CM-01, SYS-CM-02, SYS-CM-07 to SYS-CM-09, SYS-ENV-01 to SYS-ENV-05 | KPI-6 | M1 (CI), M5 (Docker) | v0.1.0: CM-01, CM-07 to CM-09, MOD-10, ENV-01, ENV-02, ENV-04 done; CM-02 partly (D-011). Open: ENV-03, ENV-05, OPV-03 |
+| BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone | v0.1.0: CM-03 to CM-06, CM-10, CM-11 met for M1. Open: MOD-11 (M5) |
+| BR-12 Simulation-trained model | SYS-DET-03, SYS-MOD-06 | KPI-1 | M3 | Not started |
+| BR-13 Real-image evaluation | SYS-DET-05 | None | M3 or M5, if time allows | Not started |
+| BR-14 Physical robot | None, deferred | None | Future phase | Deferred |
 
 ## Open questions
 

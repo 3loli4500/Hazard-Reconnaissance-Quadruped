@@ -1,5 +1,5 @@
 """
-HRQ full system: one command for simulation, camera, safety filter and teleoperation.
+HRQ full system: one command for simulation, camera, safety filter, teleop and dev view.
 
 `robot:=<name>` selects `config/robots/<name>.yaml`, which holds every robot-specific value
 (SYS-MOD-03). Each subsystem except the safety filter has an `enable_<subsystem>` argument
@@ -58,6 +58,8 @@ def _launch_setup(context):
     else:
         actions.append(LogInfo(msg='teleop disabled: the robot only moves on commands sent to '
                                    'the safety filter input'))
+    if _enabled(context, 'enable_devview'):
+        actions.append(_include('hrq_bringup', 'devview.launch.py', {}))
     for name, milestone in NOT_YET.items():
         if _enabled(context, f'enable_{name}'):
             actions.append(LogInfo(msg=f'{name}: not available until {milestone}'))
@@ -78,6 +80,9 @@ def generate_launch_description() -> LaunchDescription:
                               description='Joystick teleoperation and e-stop'),
         DeclareLaunchArgument('enable_joy', default_value='true',
                               description='false: no joystick driver (tests inject /joy)'),
+        DeclareLaunchArgument('enable_devview', default_value='false',
+                              description='Developer view: Foxglove bridge on '
+                                          'ws://localhost:8765 (D-018)'),
         *[DeclareLaunchArgument(f'enable_{name}', default_value='true',
                                 description=f'{name} (not available until {milestone})')
           for name, milestone in NOT_YET.items()],

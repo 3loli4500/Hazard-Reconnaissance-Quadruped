@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [Semantic Versioning](https://semver.org/). Each milestone is one minor release.
+
+## [Unreleased]
+### Added
+- Project documents: BRD, SyRS, milestone specs, decision log.
+- Repository scaffolding: CI workflow, PR template, Git LFS rules.
+- Decisions D-009 (private repo, license deferred) and D-010 (repository layout).

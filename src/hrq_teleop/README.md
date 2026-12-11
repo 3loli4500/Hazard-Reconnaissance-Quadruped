@@ -27,7 +27,16 @@ too few buttons to read the e-stop button, the node latches the stop.
 
 USB, legacy Linux layout from live `/joy` data: buttons 0 Cross, 1 Circle, 2 Triangle, 3 Square,
 4 L1, 5 R1, 6 L2, 7 R2, 8 Create, 9 Options, 10 PS, 11 L3, 12 R3; axes 0/1 left stick,
-2 L2 trigger, 3/4 right stick, 5 R2 trigger. Bluetooth: see below once tested.
+2 L2 trigger, 3/4 right stick, 5 R2 trigger.
+
+Bluetooth (checked live, M1 T4): the same button and axis indices, so `dualsense.yaml` works for
+both. Bluetooth adds two axes (6/7, D-pad, unused). Pair it with Settings -> Bluetooth, holding
+Create + PS until the light bar flashes; restart the teleop launch after switching USB/Bluetooth
+(`joy_node` opens the device at start).
+
+Known hardware issue: the test controller's left stick drifts mechanically on axis 0 (sideways),
+spiking to about +1.0 with nobody touching it. While R1 is held this commands sideways motion.
+The deadzone does not hide spikes this large; use a controller without stick drift.
 
 Another controller: copy `dualsense.yaml`, change the indices, pass it as `controller_config`.
 

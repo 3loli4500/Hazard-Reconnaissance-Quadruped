@@ -15,6 +15,7 @@ setup(
         ('share/' + package_name + '/config', glob('config/*.*')),
         ('share/' + package_name + '/config/robots', glob('config/robots/*.*')),
         ('share/' + package_name + '/launch', glob('launch/*.*')),
+        ('share/' + package_name + '/devview', glob('devview/*.*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

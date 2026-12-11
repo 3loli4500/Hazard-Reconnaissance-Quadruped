@@ -8,6 +8,7 @@
   <license>TBD (see docs/decisions.md D-009)</license>
 
   <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>foxglove_bridge</exec_depend>
   <exec_depend>hrq_safety</exec_depend>
   <exec_depend>hrq_sim</exec_depend>
   <exec_depend>hrq_teleop</exec_depend>

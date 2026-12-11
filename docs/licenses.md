@@ -10,6 +10,7 @@ Record every dependency **before** adopting it. Flag copyleft licenses (GPL, AGP
 | CHAMP (`champ`, `champ_base`, `champ_msgs`, vendored in the fork) | Walking controller | BSD-3-Clause (`champ/include/champ/LICENSE`, package.xml: BSD) | No | 2026-12-11 | |
 | teleop_twist_joy, joy | Teleoperation | BSD | No | | |
 | gz_ros2_control, ros2_control, ros2_controllers | Joint control in Gazebo (used by the fork) | Apache-2.0 | No | 2026-12-11 | |
+| foxglove_bridge (`ros-jazzy-foxglove-bridge`) | Developer view: serves ROS topics to the Foxglove app (D-018) | MIT (package.xml) | No | 2026-12-11 | The Foxglove app itself is an external developer tool, not shipped with HRQ |
 | robot_localization | EKF odometry (used by the fork) | BSD-3-Clause | No | 2026-12-11 | |
 | realsense2_description | D455 camera model (used by the fork) | Apache-2.0 | No | 2026-12-11 | |
 | gazebo_terrain_generator | Terrain generation (tool only, not shipped) | TBD (check in M2) | | | Map tile terms checked separately |

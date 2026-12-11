@@ -1,0 +1,133 @@
+{
+  "configById": {
+    "Image!rgb": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      },
+      "cameraState": {}
+    },
+    "Image!depth": {
+      "imageMode": {
+        "imageTopic": "/camera/depth/image_raw",
+        "colorMode": "colormap",
+        "colorMap": "turbo"
+      },
+      "cameraState": {}
+    },
+    "3D!tf": {
+      "followTf": "base_link",
+      "followMode": "follow-position",
+      "scene": {},
+      "transforms": {
+        "labelSize": 0.05,
+        "axisScale": 0.3
+      },
+      "topics": {
+        "/robot_description": {
+          "visible": true
+        },
+        "/tf": {
+          "visible": true
+        }
+      },
+      "layers": {
+        "grid": {
+          "layerId": "foxglove.Grid",
+          "visible": true,
+          "frameId": "odom",
+          "size": 20,
+          "divisions": 20
+        }
+      },
+      "cameraState": {
+        "distance": 4,
+        "phi": 55,
+        "thetaOffset": 45,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "perspective": true
+      }
+    },
+    "Plot!cmd": {
+      "title": "velocity commands",
+      "showLegend": true,
+      "isSynced": true,
+      "followingViewWidth": 20,
+      "paths": [
+        {
+          "value": "/hrq/cmd_vel_teleop.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "teleop x"
+        },
+        {
+          "value": "/cmd_vel.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "robot x"
+        },
+        {
+          "value": "/cmd_vel.linear.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "robot y"
+        },
+        {
+          "value": "/cmd_vel.angular.z",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "robot yaw rate"
+        }
+      ]
+    },
+    "RawMessages!estop": {
+      "topicPath": "/hrq/estop",
+      "diffEnabled": false,
+      "expansion": "all"
+    },
+    "RawMessages!status": {
+      "topicPath": "/hrq/safety/status",
+      "diffEnabled": false,
+      "expansion": "all"
+    },
+    "RosOut!log": {
+      "searchTerms": [],
+      "minLogLevel": 2
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "first": {
+      "direction": "column",
+      "first": "Image!rgb",
+      "second": "Image!depth"
+    },
+    "second": {
+      "direction": "column",
+      "first": {
+        "direction": "row",
+        "first": "3D!tf",
+        "second": "Plot!cmd"
+      },
+      "second": {
+        "direction": "row",
+        "first": {
+          "direction": "column",
+          "first": "RawMessages!estop",
+          "second": "RawMessages!status",
+          "splitPercentage": 40
+        },
+        "second": "RosOut!log",
+        "splitPercentage": 35
+      }
+    }
+  }
+}

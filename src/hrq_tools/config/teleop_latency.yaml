@@ -1,0 +1,19 @@
+# Defaults for scripts/teleop_latency.py (SYS-PRF-04, SYS-PRF-05). The joystick shape and indices
+# must match the controller config the teleop launch uses (hrq_teleop/config/dualsense.yaml).
+teleop_latency:
+  ros__parameters:
+    joy_topic: /joy
+    cmd_topic: /cmd_vel
+    joy_buttons: 13             # number of buttons in the injected Joy message
+    joy_axes: 6                 # number of axes in the injected Joy message
+    enable_button: 5
+    forward_axis: 1
+    estop_button: 1
+    reset_button: 9
+    trials: 20
+    max_drive_latency_ms: 200.0   # SYS-PRF-04: joystick input -> velocity on cmd_topic
+    max_estop_latency_ms: 100.0   # SYS-PRF-05: e-stop press -> zero velocity on cmd_topic
+    moving_epsilon: 0.01          # m/s: forward speed above this counts as "moving"
+    publish_rate_hz: 20.0         # Hz, injected Joy rate (like joy_node autorepeat)
+    response_timeout_s: 2.0       # s to wait for each response
+    discovery_wait_s: 2.0         # s to let publishers and subscribers connect first

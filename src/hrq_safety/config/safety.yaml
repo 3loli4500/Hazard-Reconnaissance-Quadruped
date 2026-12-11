@@ -1,0 +1,11 @@
+# Safety filter parameters (SYS-TEL-02, SYS-TEL-03, SYS-MOD-08). Robot-agnostic.
+safety_filter:
+  ros__parameters:
+    input_topic: /hrq/cmd_vel_teleop
+    output_topic: /cmd_vel
+    estop_topic: /hrq/estop
+    status_topic: /hrq/safety/status
+    cmd_timeout_s: 0.5        # s without a teleop command -> zero velocity
+    neutral_epsilon: 0.001    # m/s or rad/s: below this a command counts as "stick released"
+    output_rate_hz: 20.0      # Hz, /cmd_vel is republished at least this often (zero when idle)
+    status_rate_hz: 2.0       # Hz, /hrq/safety/status (plus on every change)

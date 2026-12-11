@@ -1,0 +1,32 @@
+# Robot profile: simulated Unitree Go2 (SYS-MOD-03).
+# Every robot-specific value lives here (or in hrq_sim). Robot-agnostic packages get topic and
+# frame names from this file through launch arguments, never from code.
+
+robot:
+  name: go2                     # model name in Gazebo
+  spawn: {x: 0.0, y: 0.0, z: 0.375, yaw: 0.0}   # m, rad
+  # Sensors that come with the upstream model. HRQ uses its own camera (below), so these stay off
+  # (also saves GPU).
+  upstream_sensors:
+    disable_camera: true
+    disable_d455: true
+    disable_lidar_l1: true
+    disable_velodyne_lidar: true
+
+camera:
+  parent_link: trunk
+  frame_prefix: hrq_camera      # -> hrq_camera_link (body), hrq_camera_optical_frame (image frame)
+  # Mount pose relative to parent_link: m and rad. Pitch 15 deg down keeps the ground from
+  # ~0.2 m to several metres ahead in view, where surface hazards are.
+  mount: {x: 0.30, y: 0.0, z: 0.06, roll: 0.0, pitch: 0.26, yaw: 0.0}
+  width: 640                    # px
+  height: 480                   # px
+  horizontal_fov: 1.489         # rad
+  update_rate: 20.0             # Hz, margin over the 15 Hz requirement (SYS-PRF-01)
+  clip: {near: 0.1, far: 12.0}  # m
+  gz_topic: hrq_camera          # Gazebo-side topic prefix
+
+topics:
+  image: /camera/image_raw
+  depth: /camera/depth/image_raw
+  camera_info: /camera/camera_info

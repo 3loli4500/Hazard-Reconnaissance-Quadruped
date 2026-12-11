@@ -3,7 +3,7 @@
 Joystick teleoperation and the latched emergency stop. Robot-agnostic: the controller mapping
 comes from a config file, speed scales and topics from launch arguments.
 
-Status: M1 T4. Reference controller: Sony DualSense (SYS-ENV-06).
+Status: v0.1.0 (M1). Reference controller: Sony DualSense (SYS-ENV-06).
 
 ## Nodes
 | Node | Language | What it does |

@@ -294,6 +294,44 @@ ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds>] [--config <yaml>] 
 - `embankment_visit_m` 3.0, `grid_cell_m` 0.25, `sample_step_m` 0.1, `start_tolerance_m` 0.3,
   `walk_speed_mps` 0.3 (time estimate only).
 
+### `capture_dataset.py` (BR-12, D-039)
+Captures a YOLO dataset of the hazards from the simulation, with labels computed automatically.
+For every object layout it writes a temporary world, runs Gazebo headless, and moves a camera from
+pose to pose. The camera has the robot's resolution, view, height and pitch, read from the robot
+profile. `hrq_worlds` is only read. No ROS topics.
+
+```bash
+ros2 run hrq_tools capture_dataset.py --worlds-dir src/hrq_worlds \
+  --robot-profile <robot profile>.yaml --out ~/hrq_data/datasets/<name>      # add --images 12 for a trial
+ros2 run hrq_tools capture_dataset.py --worlds-dir src/hrq_worlds \
+  --robot-profile <robot profile>.yaml --out ~/hrq_data/datasets/<name> --check-labels
+```
+
+- **Splits:** train and val use generated layouts (seeds in the config); test is the demo layout
+  (`hazards.yaml`), which is refused in train and val.
+- **Labels:** points on each hazard's mesh are projected into the image and compared with the depth
+  image, so the box covers only what is visible. A hazard nearer than 10 m that is visible but too
+  small or too hidden to label drops the whole image.
+- **Output:** `images/`, `labels/` and `data.yaml` in YOLO format, `manifest.jsonl` (layout, light,
+  camera pose and labels per image), `worlds/` (the temporary worlds and Gazebo's logs).
+- **`--check-labels`** captures the depth of some images with and without the objects and compares
+  the changed area with the saved labels; it writes `label_check.json`.
+- Gazebo runs in its own transport partition, so it doesn't mix with another simulator. Both share
+  the GPU, though: close other simulators first. The output folder must be new or empty.
+
+Every number is in `config/capture_dataset.yaml`, with comments. Logic is in
+`hrq_tools/labelling.py` and `hrq_tools/capture.py` (no ROS, no Gazebo, unit tested);
+`hrq_tools/sim_camera.py` talks to Gazebo. The dataset card is `docs/dataset.md`.
+
+### `dataset_report.py` (BR-12, D-039, the M3 T2 check)
+Prints images and labels per split and class, checks the dataset and draws 20 random images with
+their boxes (`spot_check.png`; `--seed` picks others). Exit code 0 = enough labelled images, every
+class in every split, no layout shared between splits, files complete and the label check passed.
+
+```bash
+ros2 run hrq_tools dataset_report.py ~/hrq_data/datasets/<name>
+```
+
 ### `export_model.py` (SYS-DET-03, D-037)
 Plain CLI. Exports a YOLO model (a trained `.pt` file, or a stock model by name) to ONNX, the
 format `hrq_perception` runs. The `.onnx` file holds the class names and the input size. Needs

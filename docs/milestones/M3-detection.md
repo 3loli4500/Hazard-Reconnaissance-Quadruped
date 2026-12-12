@@ -34,12 +34,14 @@ A robot-agnostic detector node that reads any camera topic and publishes
 1. `hrq_tools/scripts/capture_dataset.py`: moves a camera through the world and saves RGB frames
    with YOLO labels computed from `hazards.yaml` + camera pose + camera intrinsics
    (project each object's 3D bounding box into the image).
-   Fastest approach: spawn a free-floating camera model and move it with the Gazebo `set_pose`
-   service at robot-camera height and pitch; vary distance (1–8 m), angle, lighting and time of day.
+   A free-floating camera moves with the Gazebo `set_pose` service at robot-camera height and
+   pitch; distance (0.8–8 m), angle and lighting vary.
 2. Skip labels for objects that are out of frame, too small (< 10 px), or hidden (compare the
-   depth image at the projected point with the expected distance).
+   depth image at the projected point with the expected distance). A hazard within 10 m that is
+   visible but too small or too hidden to label fairly drops the whole image (D-039).
 3. Label every hazard class; distractors are unlabelled (they are the "not a hazard" examples).
-4. Split train/val/test **by location** (different world areas), not randomly, to avoid leakage.
+4. Split train/val/test **by object layout**, not randomly, to avoid leakage: train and val use
+   generated layouts, test is the demo layout, never used for training (D-039).
 5. Data goes to `~/hrq_data/datasets/` (never committed). Commit the script and a dataset card
    (`docs/dataset.md`: count per class, split, how to regenerate).
 6. Spot-check: render 20 random images with their boxes drawn and show me.

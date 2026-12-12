@@ -1,0 +1,7 @@
+# Defaults for scripts/sim_rate.py (SYS-PRF-06).
+sim_rate:
+  ros__parameters:
+    clock_topic: /clock             # simulation clock (rosgraph_msgs/Clock)
+    window_s: 20.0                  # s, wall-clock measurement window
+    min_rtf: 0.5                    # pass when simulated s per wall s is at least this
+    first_message_timeout_s: 10.0   # s, fail if no clock arrives

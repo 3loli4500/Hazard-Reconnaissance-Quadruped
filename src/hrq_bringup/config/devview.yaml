@@ -3,7 +3,7 @@
 # call services or change parameters. Bound to loopback: the bridge has no authentication.
 foxglove_bridge:
   ros__parameters:
-    port: 8765
+    port: 8766                # not 8765: other Foxglove bridges use that default (D-038)
     address: 127.0.0.1
     capabilities: [connectionGraph, assets]   # no clientPublish, services, parameters
     client_topic_whitelist: ['(?!)']          # matches nothing: clients may not publish

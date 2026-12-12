@@ -5,6 +5,42 @@ versions follow [Semantic Versioning](https://semver.org/). Each milestone is on
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+M3 Detection: a hazard detector that reads any camera topic, and a model trained on images captured
+and labelled automatically from our own simulation. It finds 94 to 99% of each hazard type within
+its working range. Evidence in [docs/test_reports/M3.md](docs/test_reports/M3.md).
+
+### Features
+- `hrq_perception`: C++ detector node with swappable backends; the first one runs YOLO models with
+  ONNX Runtime, on the GPU if it works and else on the CPU. Publishes boxes and an annotated image
+  [SYS-DET-01, SYS-DET-02, SYS-DET-03, SYS-DET-04, SYS-MOD-06, SYS-ENV-05].
+- Our own model `hrq_hazards_v1`, shipped in the repository through Git LFS [SYS-DET-03, BR-12].
+- The detector starts with the system; `enable_perception:=false` turns it off and
+  `detector_device` picks the GPU or CPU [SYS-MOD-07].
+- Dataset tools: `capture_dataset.py` captures and labels images in the simulation, and
+  `dataset_report.py` checks them (2,500 images) [BR-12].
+- Model tools: `train.py`, `export_model.py` and `score_model.py`, which reports results per hazard
+  type and distance [BR-12].
+
+### Fixes
+- Robot profile values now reach the safety filter and the detector; they were silently ignored
+  since M1 [SYS-MOD-03, SYS-MOD-04].
+- The camera sits in front of the robot's head, so the robot is no longer in the image
+  [SYS-SIM-05].
+- The developer view uses its own port, 8766, and says so when the port is taken [SYS-OPV-06].
+
+### Docs
+- Dataset card (`docs/dataset.md`) and model card (`docs/model_card.md`); decisions D-037 to D-041.
+
+### Known limitations
+- Never scored on a walk: the run along the test route is in the backlog (#27, D-041), and so is the
+  check on real mine photos (#28).
+- Anti-personnel mines are only detected up to about 3 m, and beyond 8 m about half of the larger
+  hazards are missed.
+- The model only knows this simulation. It says nothing about real mines.
+- The robot does not stop for detected hazards yet (M4).
+- The trained model is under AGPL-3.0 (`docs/licenses.md`).
+
 ## [0.2.0] - 2026-12-12
 M2 World: a 50 m x 50 m world from real elevation data with three terrain zones and rocks over
 the whole map, 30 hazards and 16 distractors from one ground-truth file, and a checked test

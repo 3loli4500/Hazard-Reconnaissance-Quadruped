@@ -92,12 +92,12 @@ e-stop→zero velocity ≤ 100 ms; I drive the robot with the DualSense and test
 Run `/close-milestone M1 v0.1.0`. Test evidence goes in `docs/test_reports/M1.md`.
 
 ## Gate 1 checklist
-- [ ] CI green on `main` after merge (checked at release)
+- [x] CI green on `main` after merge (checked at release)
 - [x] Robot walks under DualSense control, with deadman and e-stop working (I confirm)
 - [x] Camera ≥ 15 Hz, depth ≥ 15 Hz, visible in the developer view
 - [x] Latency checks pass (PRF-04, PRF-05)
 - [x] No robot-specific values outside `hrq_sim` and `hrq_bringup`
-- [ ] `v0.1.0` tagged and released (checked at release); CHANGELOG, traceability and decisions updated
+- [x] `v0.1.0` tagged and released (checked at release); CHANGELOG, traceability and decisions updated
 
 Evidence: [docs/test_reports/M1.md](../test_reports/M1.md).
 

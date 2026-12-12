@@ -268,7 +268,7 @@ The reference platform is Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic, pac
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
 | SYS-ENV-01 | The system shall run on Ubuntu 24.04 LTS with ROS 2 Jazzy and Gazebo Harmonic | BR-10 | I |
-| SYS-ENV-02 | Safety- and timing-critical nodes (for example the emergency stop and the safety filter) shall be written in C++; tools, scripts and launch files in Python; other nodes in Python unless C++ is clearly better, decided case by case (D-015) | BR-10 | I |
+| SYS-ENV-02 | Every new ROS node shall be written in C++, including the safety- and timing-critical ones (for example the emergency stop and the safety filter); code that is not a ROS node (tools, scripts, launch files) in Python when that meets its performance needs (D-015, D-028) | BR-10 | I |
 | SYS-ENV-03 | A Docker image with GPU access (NVIDIA Container Toolkit) and a display shall start the full demo with one command | BR-10 | T |
 | SYS-ENV-04 | The system shall also run natively, without Docker, by following the README | BR-10 | D |
 | SYS-ENV-05 | The detector shall use an NVIDIA GPU when one is present and fall back to the CPU, at a lower rate, when not | BR-10 | T |

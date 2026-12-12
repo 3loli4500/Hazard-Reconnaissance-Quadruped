@@ -72,6 +72,9 @@ DetectorNode::DetectorNode(const rclcpp::NodeOptions & options)
   backend_->load(config);
   RCLCPP_INFO(
     get_logger(), "%s: %s", backend_name.c_str(), backend_->description().c_str());
+  if (!backend_->warning().empty()) {
+    RCLCPP_WARN(get_logger(), "%s: %s", backend_name.c_str(), backend_->warning().c_str());
+  }
 
   detections_pub_ = create_publisher<Detection2DArray>(detections_topic, rclcpp::QoS(10));
   // Raw images: reliable, keep-last 1 (D-014). While the detector is busy the queue of one holds

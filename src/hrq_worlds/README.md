@@ -20,19 +20,23 @@ satellite texture or the buildings (D-019, D-020).
 When the workspace is sourced, the environment hook adds `share/hrq_worlds/models` to
 `GZ_SIM_RESOURCE_PATH`, so worlds use `model://` URIs and no file holds an absolute path.
 
-## Current terrain (provisional, D-020)
-- **Source:** UKrine, lat 49.2724, lon 31.4299. Elevation: SRTM (NASA/USGS) via Mapbox
-  Terrain-DEM.
-- **Size:** 481.7 m x 528.0 m, 37.4 m relief, 513 x 513 px heightmap.
-- **Ground:** 81 % flat, 19 % rolling. There is no steep slope (steepest 9.1 deg), and the area
-  is larger than SYS-SIM-02's 200 m. Replacement is tracked in #21.
-- **Spawn:** (-175, -95), ground z -3.693 m, maximum slope within 10 m 1.9 deg.
+## Current terrain (provisional, D-020, D-023)
+- **Source:** UKrine, cropped to a 200 m square around its hills. The world origin is the crop
+  centre: lat 49.27334, lon 31.42800. Elevation: SRTM (NASA/USGS) via Mapbox Terrain-DEM.
+- **Size:** 200 m x 200 m, 21.0 m relief, 257 x 257 px heightmap (0.78 m/px), spanning x and y
+  from -100 to 100 m.
+- **Ground:** 51 % flat, 49 % rolling. There is no steep slope (steepest 9.1 deg); replacement
+  is tracked in #21.
+- **Spawn:** (10, 70), ground z 3.473 m, maximum slope within 10 m 4.1 deg.
+- **Import command:** the one below, with
+  `-p crop_size_m:=200.0 -p crop_center_x:=-137.0 -p crop_center_y:=106.0 -p spawn_search_m:=90.0`.
 
 ## Replacing the terrain
 1. Generate a new area and save the `.zip` to `~/hrq_data/terrain_raw/`.
 2. Check it: `ros2 run hrq_tools terrain_report.py ... -p terrain:=<zip>` (see the
    `hrq_tools` README).
 3. Import it: `ros2 run hrq_tools import_terrain.py ... -p terrain:=<zip> -p worlds_dir:=$PWD/src/hrq_worlds`.
+   To use only part of a larger area, add `crop_size_m`, `crop_center_x` and `crop_center_y`.
 4. Rebuild, then run `ground_check.py` and `check_motion.py` on the new world. Commit the written
    files.
 

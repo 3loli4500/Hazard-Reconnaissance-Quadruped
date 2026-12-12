@@ -16,15 +16,16 @@ A robot-agnostic detector node that reads any camera topic and publishes
 ## Tasks
 
 ### T1 — Detector node with swappable backend  `[SYS-DET-01..04, SYS-MOD-06, SYS-ENV-05]`
-1. `hrq_perception/backends/base.py`: abstract `DetectorBackend` with `load(params)` and
-   `infer(bgr_image) -> list[Detection]` (class name, score, x/y/w/h). Registered by name.
-2. `backends/ultralytics_backend.py`: Ultralytics YOLO. Device `auto` = CUDA if available, else CPU.
-3. `detector_node`: params `image_topic`, `backend`, `model_path`, `conf_threshold`, `classes`,
-   `max_rate_hz`, `publish_annotated`. Drops frames if busy (never queues stale images).
-   Publishes `/hrq/detections` (header = image header) and `/hrq/detections/image`.
+1. `detector_backend.hpp`: C++ interface `DetectorBackend` with `load(config)` and
+   `infer(bgr image) -> detections` (class name, score, box). Registered by name (D-037).
+2. `onnx_backend.cpp`: ONNX Runtime, running a YOLO model exported by Ultralytics
+   (`hrq_tools/scripts/export_model.py`). Device `auto` = CUDA if it works, else CPU.
+3. `detector_node` (C++): params `image_topic`, `backend`, `model_path`, `device`,
+   `conf_threshold`, `classes`, `max_rate_hz`, `publish_annotated`. Drops frames if busy (never
+   queues stale images). Publishes `/hrq/detections` (header = image header) and
+   `/hrq/detections/image`.
 4. Tests with a fake backend: message conversion, threshold filtering, rate limiting.
-5. Record Ultralytics' **AGPL-3.0** license in `docs/licenses.md` and log D-00x: accepted for the
-   PoC, isolated behind the backend interface.
+5. Record Ultralytics' **AGPL-3.0** license in `docs/licenses.md`: offline tool only (D-037).
 
 **Check:** with a stock pretrained model, the node runs on `/camera/image_raw` at ≥ 5 Hz
 (`ros2 topic hz /hrq/detections`) and the annotated image shows in the developer view.

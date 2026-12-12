@@ -4,7 +4,13 @@ Data capture, automatic labelling, model training, route driving and KPI evaluat
 
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
 `terrain_report.py`, `import_terrain.py`,
-`sim_rate.py`, `ground_check.py`, `build_zone_models.py` and `zone_report.py`. More scripts come in M2 to M5.
+`sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `build_objects.py`
+and `hazard_check.py`. More scripts come in M2 to M5.
+
+Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
+`build_objects.py` and `hazard_check.py`, are plain Python command-line tools: `argparse` plus a
+YAML file in `config/`, still started with `ros2 run`. The older Python tool nodes stay as they
+are.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
@@ -175,6 +181,48 @@ ros2 run hrq_tools zone_report.py --ros-args \
 - `worlds_dir` and `zones_file`: paths.
 - Model names.
 - `max_walkable_face_deg` (60): faces steeper than this count as walls and are ignored.
+
+### `build_objects.py` (SYS-SIM-03)
+Plain CLI. Reads `hrq_worlds/config/hazards.yaml`, checks it and the placement rules, and writes:
+- `models/hrq_objects/meshes/<class>.obj`: one generated mesh per class at real size (mines,
+  shell, can, bottle, tyre; rocks reuse the zone's rock meshes);
+- the `hrq:objects` block of `worlds/hrq_terrain.sdf`: one static model per object, named after
+  its id, flush with the slope (z and tilt from the heightmap), sunk by its `buried` share.
+Nothing is written if any check fails (exit code 1).
+
+```bash
+ros2 run hrq_tools build_objects.py --worlds-dir $PWD/src/hrq_worlds [--config <yaml>]
+```
+
+`config/build_objects.yaml`:
+- File names: `hazards_file`, `world`, and the `terrain_model`, `rocks_model` and
+  `objects_model` folders.
+- `normal_step_m` (0.25): half the baseline for the slope under each object.
+- `roughness` (0.8): PBR roughness of the plain colours.
+- `rules`: `min_spacing_m` (3), `min_spawn_m` (5), `min_rock_m` (1), `edge_margin_m` (2),
+  `min_hazards` (10), `min_distractors` (6).
+- `classes`: for each class, `hazard`, `shape`, `size` (m) and `colours` (`[r, g, b]` or
+  `[r, g, b, alpha]`; alpha below 1 is see-through). The first colour is the default.
+
+### `hazard_check.py` (SYS-SIM-03, the M2 T4 check)
+Plain CLI. Checks that `hazards.yaml` and the world agree:
+- the file is valid, has at least 10 hazards and 6 distractors, and keeps the placement rules;
+- the world's objects block holds exactly the file's objects, each at the pose `build_objects.py`
+  computes from the file;
+- with `--live`, the running simulation (`gz model -m <id> -p`) has each object at that pose.
+Prints one line per object. Exit code 0 = PASS.
+
+```bash
+ros2 run hrq_tools hazard_check.py [--worlds-dir <hrq_worlds>] [--live] [--config <yaml>]
+```
+The default `--worlds-dir` is the installed `hrq_worlds` share. For `--live`, the shell needs
+`GZ_IP=127.0.0.1` like the simulation.
+
+`config/hazard_check.yaml`:
+- `build_objects` (''): class table and rules (empty means the installed `build_objects.yaml`).
+- World-file tolerances: `world_tolerance_m` and `world_tolerance_rad` (0.001).
+- Live tolerances: `live_xy_m`, `live_z_m` and `live_angle_rad` (0.05).
+- `gz_timeout_s` (10).
 
 ### `sim_rate.py` (SYS-PRF-06)
 Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a

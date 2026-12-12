@@ -6,11 +6,11 @@
     <link name="ground">
       <collision name="collision">
         <!-- DART places collision heightmaps by this pose and ignores <pos>. -->
-        <pose>3.3 0 -13.04 0 0 0</pose>
+        <pose>0 0 -11.6008 0 0 0</pose>
         <geometry>
           <heightmap>
             <uri>materials/textures/height_map.png</uri>
-            <size>481.67 527.97 37.4</size>
+            <size>200 200 21.0343</size>
           </heightmap>
         </geometry>
       </collision>
@@ -24,9 +24,9 @@
               <size>4</size>
             </texture>
             <uri>materials/textures/height_map.png</uri>
-            <size>481.67 527.97 37.4</size>
+            <size>200 200 21.0343</size>
             <!-- The renderer places heightmaps by <pos> (world frame) and ignores poses. -->
-            <pos>3.3 0 -13.04</pos>
+            <pos>0 0 -11.6008</pos>
             <sampling>1</sampling>
           </heightmap>
         </geometry>

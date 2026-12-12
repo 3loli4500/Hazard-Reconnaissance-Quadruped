@@ -7,8 +7,10 @@ Reads gazebo_terrain_generator output (`.zip` or folder) and writes, under `worl
   models/<name>/model.sdf, model.config, materials/textures/height_map.png
   worlds/<name>.sdf
   config/worlds/<name>.yaml   (world file and spawn point for hrq_bringup)
-Only the heightmap is copied: never the satellite texture or buildings (D-019, D-020). The
-ground texture files must already be in the model folder. Usage:
+Only the heightmap is used: never the satellite texture or buildings (D-019, D-020). The
+ground texture files must already be in the model folder. With crop_size_m > 0 the importer cuts
+a square around (crop_center_x, crop_center_y), resamples it to crop_pixels and makes its centre
+the new world origin (ground z = 0 there); the geographic origin moves with it. Usage:
   ros2 run hrq_tools import_terrain.py --ros-args --params-file \
     $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/import_terrain.yaml \
     -p terrain:=$HOME/hrq_data/terrain_raw/<name>.zip -p worlds_dir:=$PWD/src/hrq_worlds
@@ -21,8 +23,9 @@ import os
 import posixpath
 import sys
 
-from hrq_tools.terrain import (flattest_spot, load_terrain, parse_heightmap, parse_offset,
-                               parse_spherical, read_files, TerrainError)
+from hrq_tools.terrain import (crop, flattest_spot, heightmap_png, load_terrain,
+                               parse_heightmap, parse_offset, parse_spherical, read_files,
+                               shift_spherical, TerrainError)
 from hrq_tools.terrain_model import (catalogue_entry, model_config, model_sdf, TerrainModel,
                                      world_sdf)
 import rclpy
@@ -55,6 +58,10 @@ class ImportTerrain(Node):
         self.declare_parameter('spawn_search_m', 180.0)
         self.declare_parameter('spawn_step_m', 5.0)
         self.declare_parameter('spawn_yaw', 0.0)
+        self.declare_parameter('crop_size_m', 0.0)
+        self.declare_parameter('crop_center_x', 0.0)
+        self.declare_parameter('crop_center_y', 0.0)
+        self.declare_parameter('crop_pixels', 257)
         self.p = {name: value.value for name, value in self._parameters.items()}
 
     def _write(self, rel: str, data) -> None:
@@ -83,17 +90,28 @@ class ImportTerrain(Node):
             uri, size = parse_heightmap(world_xml)
             offset = parse_offset(world_xml)
             spherical = parse_spherical(world_xml)
+            name = os.path.basename(p['terrain'].rstrip('/'))
+            source = f"Source: {name}{_digest(p['terrain'])}"
+            if p['crop_size_m'] > 0.0:
+                part = crop(terrain, offset, p['crop_center_x'], p['crop_center_y'],
+                            p['crop_size_m'], p['crop_pixels'])
+                terrain, offset = part.terrain, part.offset
+                size = (terrain.size_x, terrain.size_y, terrain.size_z)
+                spherical = shift_spherical(spherical, *part.shift)
+                image = heightmap_png(terrain)
+                source += (f", {p['crop_size_m']:g} m square around ({p['crop_center_x']:g}, "
+                           f"{p['crop_center_y']:g}) resampled to {p['crop_pixels']} px")
+            else:
+                image = files[posixpath.normpath(posixpath.join(
+                    posixpath.dirname(terrain.world_file), uri))]
             spawn = flattest_spot(terrain, offset, p['spawn_radius_m'], p['spawn_search_m'],
                                   p['spawn_step_m'])
         except (OSError, TerrainError) as error:
             log.error(f'FAIL: {error}')
             return 1
-        image = files[posixpath.normpath(posixpath.join(posixpath.dirname(terrain.world_file),
-                                                        uri))]
-        name = os.path.basename(p['terrain'].rstrip('/'))
-        source = (f"Source: {name}{_digest(p['terrain'])}, "
-                  f"lat {spherical['latitude_deg']:.4f}, lon {spherical['longitude_deg']:.4f}; "
-                  'elevation: SRTM (NASA/USGS) via Mapbox Terrain-DEM.')
+        source += (f"; origin lat {spherical['latitude_deg']:.5f}, "
+                   f"lon {spherical['longitude_deg']:.5f}; "
+                   'elevation: SRTM (NASA/USGS) via Mapbox Terrain-DEM.')
         model = TerrainModel(p['name'], HEIGHTMAP, size, offset, p['diffuse'], p['normal'],
                              p['texture_size_m'], source)
         self._write(os.path.join(model_dir, HEIGHTMAP), image)

@@ -238,6 +238,12 @@ def _rpy_to_rotation(roll: float, pitch: float, yaw: float) -> np.ndarray:
                      [-sp, cp * sr, cp * cr]])
 
 
+def placed_points(placed: Placed, points: np.ndarray) -> np.ndarray:
+    """Return points (n, 3) of an object's own frame in world coordinates."""
+    rotation = _rpy_to_rotation(placed.roll, placed.pitch, placed.yaw)
+    return points @ rotation.T + np.array([placed.x, placed.y, placed.z])
+
+
 def generate_layout(spec: Dict[str, Any], classes: Mapping[str, Dict[str, Any]],
                     bounds: Tuple[float, float, float, float], spawn: Tuple[float, float],
                     rocks: Sequence[Tuple[float, float]],

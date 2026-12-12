@@ -107,7 +107,7 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
 | SYS-SIM-01 | The system shall simulate the Unitree Go2 in Gazebo Harmonic, walking under the CHAMP controller | BR-01, BR-03 | D |
-| SYS-SIM-02 | The world shall be generated from real-world elevation data (gazebo\_terrain\_generator), cover about 200 m by 200 m and contain at least 4 terrain zones: flat, rolling hills, rocky and steep slope | BR-03 | I |
+| SYS-SIM-02 | The world shall be generated from real-world elevation data (gazebo\_terrain\_generator), cover about 100 m by 100 m (D-027) and contain at least 4 terrain zones: flat, rolling hills, rocky and steep slope | BR-03 | I |
 | SYS-SIM-03 | The world shall contain at least 10 surface hazard models along the test route, with their true positions stored in a machine-readable file | BR-03, BR-05 | I |
 | SYS-SIM-04 | The test route shall be an ordered list of waypoints that visits every zone and passes every hazard | BR-03, BR-08 | I |
 | SYS-SIM-05 | The robot shall carry a forward-facing RGB-D camera, added through an overlay without editing upstream files | BR-02, BR-05, BR-09 | I |

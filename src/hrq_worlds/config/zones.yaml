@@ -2,19 +2,19 @@
 # rocks of the rocky zone and the embankment of the steep zone. World frame, metres; polygons are
 # [x, y] corners. hrq_tools build_zone_models.py builds the rock and embankment models from this
 # file; zone_report.py checks every zone against its criteria. Chosen from the slope map of the
-# cropped terrain (D-023): flat in the north and east, rolling in the west and south-west.
-# The spawn point (30, 7) and the steep embankment sit next to the rocky zone (D-026).
+# 100 m x 100 m terrain (D-027): flat in the north-east, rolling in the west. The spawn point
+# (27, 14) faces the rocky zone; the steep embankment is just south of the rocks (D-026, D-027).
 zones:
   - name: flat
     kind: flat
-    polygon: [[-10, 45], [40, 45], [40, 95], [-10, 95]]
+    polygon: [[10, 20], [48, 20], [48, 48], [10, 48]]
     mean_slope_deg: [0, 5]            # natural ground, pass range of the mean slope
 
   - name: rocky
     kind: rocky
-    polygon: [[15, -30], [45, -30], [45, 0], [15, 0]]     # flat ground with scattered rocks
+    polygon: [[15, -15], [40, -15], [40, 10], [15, 10]]   # flat ground with scattered rocks
     rocks:
-      count: 80                       # rocks inside the polygon
+      count: 200                      # rocks inside the polygon (about 0.3 per m2)
       size_min_m: 0.08                # m, largest dimension of a rock
       size_max_m: 0.45
       buried: 0.3                     # share of each rock's height below the ground
@@ -24,11 +24,11 @@ zones:
 
   - name: steep
     kind: steep
-    polygon: [[48, -25], [72, -25], [72, -5], [48, -5]]   # just east of the rocky zone
+    polygon: [[12, -42], [40, -42], [40, -22], [12, -22]]  # just south of the rocky zone
     embankment:                       # artificial: the terrain has no slope above 20 deg (D-024)
       artificial: true
-      x: 60                           # m, centre of the footprint
-      y: -15
+      x: 26                           # m, centre of the footprint
+      y: -32
       yaw: 0.0                        # rad; the ramp rises towards +x
       height_m: 3.0
       ramp_deg: 22.0                  # climbing side
@@ -40,5 +40,5 @@ zones:
 
   - name: rolling
     kind: rolling
-    polygon: [[-95, -45], [-45, -45], [-45, 20], [-95, 20]]
+    polygon: [[-48, -45], [-20, -45], [-20, 15], [-48, 15]]
     mean_slope_deg: [5, 15]

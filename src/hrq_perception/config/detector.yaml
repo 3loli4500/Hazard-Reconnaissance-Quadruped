@@ -1,0 +1,18 @@
+# Detector parameters (SYS-DET-01 to SYS-DET-04, SYS-MOD-08). Robot-agnostic: the robot profile
+# passes the robot's image topic.
+detector:
+  ros__parameters:
+    image_topic: /camera/image_raw
+    detections_topic: /hrq/detections
+    annotated_topic: /hrq/detections/image
+    backend: onnxruntime      # a name registered with HRQ_REGISTER_BACKEND
+    # Stock model until M3 T3 trains ours: hrq_tools export_model.py writes it.
+    model_path: ~/hrq_data/models/yolo11n.onnx
+    device: auto              # auto (GPU if it works, else CPU) | cuda | cpu
+    cpu_threads: 4            # CPU inference only; 0 = every core (slows the simulator)
+    conf_threshold: 0.4       # 0 to 1: drop detections scoring below this
+    iou_threshold: 0.5        # same-class boxes overlapping more than this are one object
+    classes: ['']             # publish only these class names; [''] = every class of the model
+    max_rate_hz: 15.0         # Hz, skip frames above this rate; 0 = every frame
+    publish_annotated: true   # draw boxes on annotated_topic, only while someone subscribes
+    stats_period_s: 10.0      # s between log lines with the rate and time per frame

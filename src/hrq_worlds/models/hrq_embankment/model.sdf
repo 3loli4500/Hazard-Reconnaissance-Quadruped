@@ -3,7 +3,7 @@
 <sdf version="1.9">
   <model name="hrq_embankment">
     <static>true</static>
-    <pose>26.000 -32.000 -2.462 0 0 0.0000</pose>
+    <pose>14.000 -14.000 -1.348 0 0 0.0000</pose>
     <link name="embankment">
       <collision name="collision">
         <geometry><mesh><uri>model://hrq_embankment/meshes/embankment.obj</uri></mesh></geometry>

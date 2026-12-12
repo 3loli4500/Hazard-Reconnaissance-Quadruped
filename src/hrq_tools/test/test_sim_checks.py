@@ -7,7 +7,7 @@ GZ_OUTPUT = """
 Requesting state for world [hrq_terrain]...
 
 Model: [10]
-  - Name: go2
+  - Name: robot
   - Pose [ XYZ (m) ] [ RPY (rad) ]:
     [-174.798000 -95.070500 -3.461780]
     [0.034043 -0.005096 -0.018815]

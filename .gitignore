@@ -15,6 +15,7 @@ __pycache__/
 # data and training output (never committed; see docs/dataset.md)
 datasets/
 runs/
+elevation_maps/
 *.cache
 
 # secrets and local settings

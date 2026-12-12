@@ -12,6 +12,8 @@ Status: v0.1.0 (M1): camera overlay and launch. Started by `hrq_bringup/launch/h
   xacro argument filled from the robot profile.
 - `launch/sim.launch.py` wraps the upstream launch file without editing it (D-013): the overlay
   goes in through its `unitree_go2_description_path` argument and Gazebo flags through `world`.
+  The world file and spawn pose come from launch arguments; `hrq_bringup` fills them from the
+  `hrq_worlds` catalogue and the robot profile.
   It switches the upstream sensors off, bridges the camera, and republishes a compressed stream.
 - Keep comments in the xacro free of colon-space sequences: the upstream launch hands the URDF to
   ROS as a parameter that is parsed as YAML (`test/test_overlay_urdf.py` guards this).
@@ -28,6 +30,9 @@ The robot can walk about 35 s after launch (upstream starts its controllers on t
 |---|---|---|
 | `robot_profile` | required | path to `hrq_bringup/config/robots/<robot>.yaml` |
 | `headless` | `false` | `true`: Gazebo server only (`-s --headless-rendering`), no window |
+| `world_file` | empty | path to the Gazebo world; empty means the upstream test world |
+| `spawn_x`, `spawn_y`, `spawn_yaw` | `0.0` | spawn position (m) and heading (rad) |
+| `spawn_z` | `0.375` | spawn height of the trunk in world z (m), ground height included |
 | `gz_ip` | `127.0.0.1` | `GZ_IP` for Gazebo transport; loopback avoids lost topics on machines with several network interfaces |
 
 ## Topics

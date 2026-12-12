@@ -5,8 +5,8 @@ Data capture, automatic labelling, model training, route driving and KPI evaluat
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
 `terrain_report.py`, `import_terrain.py`,
 `sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
-`build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`. The route driver
-comes in M4 (D-034); more scripts come in M3 to M5.
+`build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`; M3 adds
+`export_model.py`. The route driver comes in M4 (D-034); more scripts come in M3 to M5.
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
 `layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,
@@ -293,6 +293,25 @@ ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds>] [--config <yaml>] 
   turning costs as much as 1 m of walking).
 - `embankment_visit_m` 3.0, `grid_cell_m` 0.25, `sample_step_m` 0.1, `start_tolerance_m` 0.3,
   `walk_speed_mps` 0.3 (time estimate only).
+
+### `export_model.py` (SYS-DET-03, D-037)
+Plain CLI. Exports a YOLO model (a trained `.pt` file, or a stock model by name) to ONNX, the
+format `hrq_perception` runs. The `.onnx` file holds the class names and the input size. Needs
+the offline training environment below, so run it with that Python, not with `ros2 run`:
+
+```bash
+~/hrq_data/venv-train/bin/python src/hrq_tools/scripts/export_model.py   # stock yolo11n
+```
+- `--weights` (`yolo11n.pt`), `--out-dir` (`~/hrq_data/models`), `--imgsz` (640).
+- It turns off Ultralytics' usage statistics and automatic package installs.
+
+#### Offline training environment
+Training and exporting need PyTorch and Ultralytics (AGPL-3.0, `docs/licenses.md`). They live in
+their own environment, never on the robot (several GB):
+```bash
+uv venv --python 3.12 ~/hrq_data/venv-train
+uv pip install --python ~/hrq_data/venv-train/bin/python -r src/hrq_tools/requirements-train.txt
+```
 
 ### `sim_rate.py` (SYS-PRF-06)
 Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a

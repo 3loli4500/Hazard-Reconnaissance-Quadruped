@@ -1,0 +1,5 @@
+# Offline training environment for hrq_tools (D-037): trains and exports the detection model.
+# Never installed on the robot. Setup: hrq_tools README, "Offline training environment".
+ultralytics==8.4.235
+torch==2.15.0
+onnx==1.23.2

@@ -10,8 +10,8 @@ comes in M4 (D-034); more scripts come in M3 to M5.
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
 `layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,
-are plain Python command-line tools: `argparse` plus a YAML file in `config/`, still started with `ros2 run`. The older Python tool nodes stay as they
-are.
+are plain Python command-line tools: `argparse` plus a YAML file in `config/`, still started
+with `ros2 run`. The older Python tool nodes stay as they are.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.

@@ -3,7 +3,9 @@ HRQ simulation: the upstream robot simulation plus HRQ's camera overlay.
 
 Wraps the upstream launch file without editing it (D-013): our overlay xacro and its arguments go
 in through `unitree_go2_description_path`, and Gazebo flags through `world`. Every robot-specific
-value comes from the robot profile given in `robot_profile`.
+value comes from the robot profile given in `robot_profile`. The world and the spawn point come
+from launch arguments (hrq_bringup reads them from the hrq_worlds catalogue); an empty
+`world_file` keeps the upstream test world.
 """
 
 import os
@@ -50,7 +52,12 @@ def _launch_setup(context):
     robot, camera, topics = profile['robot'], profile['camera'], profile['topics']
 
     overlay = os.path.join(get_package_share_directory('hrq_sim'), 'urdf', 'hrq_robot.urdf.xacro')
-    world = os.path.join(get_package_share_directory(UPSTREAM_DESCRIPTION_PKG), UPSTREAM_WORLD)
+    world = LaunchConfiguration('world_file').perform(context) or os.path.join(
+        get_package_share_directory(UPSTREAM_DESCRIPTION_PKG), UPSTREAM_WORLD)
+    if not os.path.isfile(world):
+        raise RuntimeError(f'world file not found: {world}')
+    spawn = {key: float(LaunchConfiguration(f'spawn_{key}').perform(context))
+             for key in ('x', 'y', 'z', 'yaw')}
     if headless:
         world += ' -s --headless-rendering'
 
@@ -59,10 +66,10 @@ def _launch_setup(context):
         'world': world,
         'rviz': 'false',
         'robot_name': robot['name'],
-        'world_init_x': str(robot['spawn']['x']),
-        'world_init_y': str(robot['spawn']['y']),
-        'world_init_z': str(robot['spawn']['z']),
-        'world_init_heading': str(robot['spawn']['yaw']),
+        'world_init_x': str(spawn['x']),
+        'world_init_y': str(spawn['y']),
+        'world_init_z': str(spawn['z']),
+        'world_init_heading': str(spawn['yaw']),
     }
     upstream_args.update({k: _bool(v) for k, v in robot['upstream_sensors'].items()})
     upstream = IncludeLaunchDescription(
@@ -111,6 +118,15 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument(
             'headless', default_value='false',
             description='true: Gazebo server only, no window'),
+        DeclareLaunchArgument(
+            'world_file', default_value='',
+            description='Path to the Gazebo world; empty = the upstream test world'),
+        DeclareLaunchArgument('spawn_x', default_value='0.0', description='Spawn x, m'),
+        DeclareLaunchArgument('spawn_y', default_value='0.0', description='Spawn y, m'),
+        DeclareLaunchArgument(
+            'spawn_z', default_value='0.375',
+            description='Spawn height of the trunk, m (world z, ground height included)'),
+        DeclareLaunchArgument('spawn_yaw', default_value='0.0', description='Spawn heading, rad'),
         DeclareLaunchArgument(
             'gz_ip', default_value='127.0.0.1',
             description='GZ_IP for Gazebo transport; loopback avoids lost topics on '

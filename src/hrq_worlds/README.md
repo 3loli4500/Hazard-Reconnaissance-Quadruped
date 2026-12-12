@@ -17,13 +17,14 @@ steep embankment). Hazards and the route come in T4 and T5.
 | `models/hrq_embankment/` | artificial earth embankment of the steep zone, 22 deg, 3 m high (D-024) |
 
 ## Terrain zones (SYS-SIM-02)
-World metres. Checked by `ros2 run hrq_tools zone_report.py`:
+World metres. The robot spawns at (30, 7), just north of the rocky zone and facing it (D-026).
+Checked by `ros2 run hrq_tools zone_report.py`:
 
 | Zone | Area (x, y) | Ground |
 |---|---|---|
-| flat | -10..40, 45..95 (holds the spawn) | mean slope 3.8 deg |
+| flat | -10..40, 45..95 | mean slope 3.8 deg |
 | rocky | 15..45, -30..0 | mean 4.2 deg, 80 rocks 0.09 to 0.45 m |
-| steep | -35..-5, -80..-55 | artificial embankment at (-20, -68), 22 deg ramp rising towards +x |
+| steep | 48..72, -25..-5 (east of the rocks) | artificial embankment at (60, -15), 22 deg ramp rising towards +x |
 | rolling | -95..-45, -45..20 | mean slope 7.4 deg |
 
 To change a zone, edit `config/zones.yaml`, then:
@@ -46,9 +47,12 @@ When the workspace is sourced, the environment hook adds `share/hrq_worlds/model
   from -100 to 100 m.
 - **Ground:** 51 % flat, 49 % rolling. There is no steep slope (steepest 9.1 deg); replacement
   is tracked in #21.
-- **Spawn:** (10, 70), ground z 3.473 m, maximum slope within 10 m 4.1 deg.
+- **Spawn:** (30, 7), facing south towards the rocky zone; ground z -0.078 m, maximum slope
+  within 10 m 4.5 deg (D-026).
 - **Import command:** the one below, with
-  `-p crop_size_m:=200.0 -p crop_center_x:=-137.0 -p crop_center_y:=106.0 -p spawn_search_m:=90.0`.
+  `-p crop_size_m:=200.0 -p crop_center_x:=-137.0 -p crop_center_y:=106.0`
+  `-p spawn_center_x:=30.0 -p spawn_center_y:=7.0 -p spawn_search_m:=4.0 -p spawn_step_m:=2.0`
+  `-p spawn_yaw:=-1.5708`.
 
 ## Replacing the terrain
 1. Generate a new area and save the `.zip` to `~/hrq_data/terrain_raw/`.

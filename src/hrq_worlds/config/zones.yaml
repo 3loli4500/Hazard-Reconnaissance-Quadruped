@@ -3,10 +3,11 @@
 # [x, y] corners. hrq_tools build_zone_models.py builds the rock and embankment models from this
 # file; zone_report.py checks every zone against its criteria. Chosen from the slope map of the
 # cropped terrain (D-023): flat in the north and east, rolling in the west and south-west.
+# The spawn point (30, 7) and the steep embankment sit next to the rocky zone (D-026).
 zones:
   - name: flat
     kind: flat
-    polygon: [[-10, 45], [40, 45], [40, 95], [-10, 95]]   # holds the spawn point (10, 70)
+    polygon: [[-10, 45], [40, 45], [40, 95], [-10, 95]]
     mean_slope_deg: [0, 5]            # natural ground, pass range of the mean slope
 
   - name: rocky
@@ -23,11 +24,11 @@ zones:
 
   - name: steep
     kind: steep
-    polygon: [[-35, -80], [-5, -80], [-5, -55], [-35, -55]]
+    polygon: [[48, -25], [72, -25], [72, -5], [48, -5]]   # just east of the rocky zone
     embankment:                       # artificial: the terrain has no slope above 20 deg (D-024)
       artificial: true
-      x: -20                          # m, centre of the footprint
-      y: -68
+      x: 60                           # m, centre of the footprint
+      y: -15
       yaw: 0.0                        # rad; the ramp rises towards +x
       height_m: 3.0
       ramp_deg: 22.0                  # climbing side

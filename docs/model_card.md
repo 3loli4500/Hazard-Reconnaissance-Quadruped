@@ -63,7 +63,8 @@ Each class needs 85% within its working range.
 - **Beyond 8 m it misses about half** of the mines and shells, and beyond 12 m nearly all.
 - **Test and training images look alike.** Terrain, textures, shapes and colours are the same; only
   the positions and the light differ. New terrain or new hazard shapes need new training data.
-- **Single images, not a walk.** KPI-1 and KPI-2 count confirmed alerts over a whole route (M4).
+- **Never scored on a walk.** All scores are from single images with the camera still. The run along
+  the test route, with the camera shaking, is planned for M4 (D-041), together with KPI-1 and KPI-2.
 
 ## Reproduce
 ```bash

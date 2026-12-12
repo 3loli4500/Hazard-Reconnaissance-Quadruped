@@ -15,8 +15,9 @@ from ament_index_python.packages import get_package_share_directory
 from hrq_bringup.profile import load_profile, safety_args, teleop_args
 from hrq_bringup.worlds import load_world, sim_args
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, LogInfo,
-                            OpaqueFunction, SetEnvironmentVariable)
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
+                            IncludeLaunchDescription, LogInfo, OpaqueFunction,
+                            SetEnvironmentVariable)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
@@ -50,6 +51,10 @@ def _launch_setup(context):
                        LaunchConfiguration('world').perform(context))
 
     actions = [
+        # The hrq_worlds environment hook sets this when the workspace is sourced; setting it
+        # here too keeps model:// URIs working in terminals sourced before hrq_worlds was built.
+        AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(worlds_share, 'models'),
+                                  prepend=True),
         LogInfo(msg=f'HRQ robot profile: {profile_path}'),
         LogInfo(msg=f"HRQ world: {world['world']} ({world['file'] or 'upstream test world'}), "
                     f"spawn {world['spawn']}"),

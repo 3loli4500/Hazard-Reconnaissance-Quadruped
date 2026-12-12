@@ -8,7 +8,7 @@ import_terrain:
     normal: materials/textures/ground_normal.jpg     # its normal map
     texture_size_m: 4.0         # m, one texture tile on the ground
     step_size_s: 0.001          # s, physics step (same as the world the robot was tuned on)
-    spawn_radius_m: 10.0        # m, half side of the flat patch the robot spawns on
+    spawn_radius_m: 5.0         # m, half side of the flat patch the robot spawns on
     spawn_search_m: 180.0       # m, search spawn candidates this far from the origin
     spawn_step_m: 5.0           # m, spacing of spawn candidates
     spawn_yaw: 0.0              # rad, robot heading at spawn

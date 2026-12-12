@@ -25,7 +25,7 @@ subsystems are switchable (SYS-MOD-07):
 | `enable_teleop` | `true` | joystick, joystick-to-velocity and e-stop (`hrq_teleop`) |
 | `enable_joy` | `true` | `false`: no joystick driver (tests inject `/joy`) |
 | `enable_devview` | `false` | developer view (Foxglove bridge), see below |
-| `enable_perception` | `false` | hazard detector (`hrq_perception`); needs a model file. On by default once M3 T3 adds our trained model |
+| `enable_perception` | `true` | hazard detector (`hrq_perception`) |
 | `detector_device` | `auto` | detector on the GPU if it works, else the CPU; or force `cuda` / `cpu` |
 | `enable_mapping` | `true` | not available until M4 (logs a message) |
 | `enable_operator` | `true` | not available until M4 (logs a message) |

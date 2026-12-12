@@ -17,6 +17,7 @@ Status: M2. T2 adds the terrain world `hrq_terrain`; T3 adds the terrain zones a
 | `models/hrq_embankment/` | artificial earth embankment of the steep zone, 22 deg, 2 m high (D-024, D-031) |
 | `config/hazards.yaml` | ground truth of the hazard and distractor objects: id, class, x, y, yaw, is_hazard (SYS-SIM-03) |
 | `models/hrq_objects/meshes/` | generated meshes of the object classes, at real size (D-029) |
+| `config/test_route.yaml` | the test route: ordered waypoints from the spawn past every hazard and back (SYS-SIM-04, D-035) |
 
 ## Terrain zones and rocks (SYS-SIM-02)
 World metres; the map spans -25..25 in x and y. The robot spawns at (14, 19) in the flat zone,
@@ -79,9 +80,22 @@ To change an object, edit `config/hazards.yaml`, then:
    against a running simulation).
 3. Commit the changed files.
 
+## Test route (SYS-SIM-04)
+`config/test_route.yaml` is the walk every KPI run follows: about 296 m (16 min at 0.3 m/s),
+from the spawn point past each of the 30 hazards once (2.5 m beside it, with it ahead of the
+robot on the way in) and back, through all three zones, beside the embankment but never over it
+(D-035). Each waypoint is `{name, x, y}`; `passes: <hazard id>` marks the closest approach to a
+hazard. The C++ driver that walks it comes in M4 (D-034); until then it can be walked by hand.
+
+It was written by `hrq_tools plan_route.py` and can be edited by hand. Check it after any change
+to the route, the hazards or the map:
+1. `ros2 run hrq_tools plan_route.py --worlds-dir $PWD/src/hrq_worlds` (only for a new route)
+2. `ros2 run hrq_tools route_check.py --worlds-dir $PWD/src/hrq_worlds --png route.png`
+
 ## Build order
 `import_terrain.py` (terrain, world, catalogue) → `build_zone_models.py` (rocks, embankment) →
-`layout_objects.py` (only for a fresh layout) → `build_objects.py` (hazards and distractors). A re-import writes an empty objects block, so run
+`layout_objects.py` (only for a fresh layout) → `build_objects.py` (hazards and distractors) →
+`plan_route.py` (only for a new route; else `route_check.py`). A re-import writes an empty objects block, so run
 `build_objects.py` again after it. Rerun the tools instead of editing these files by hand.
 
 When the workspace is sourced, the environment hook adds `share/hrq_worlds/models` to

@@ -4,8 +4,8 @@ import copy
 import glob
 import os
 
-from hrq_bringup.profile import (load_profile, ProfileError, safety_args, teleop_args,
-                                 validate)
+from hrq_bringup.profile import (load_profile, perception_args, ProfileError, safety_args,
+                                 teleop_args, validate)
 import pytest
 
 ROBOTS_DIR = os.path.join(os.path.dirname(__file__), '..', 'config', 'robots')
@@ -69,3 +69,7 @@ def test_teleop_args_are_float_strings():
 
 def test_safety_drives_robot_command_topic():
     assert safety_args(MINIMAL) == {'output_topic': '/robot/cmd_vel'}
+
+
+def test_detector_reads_robot_camera_topic():
+    assert perception_args(MINIMAL) == {'image_topic': MINIMAL['topics']['image']}

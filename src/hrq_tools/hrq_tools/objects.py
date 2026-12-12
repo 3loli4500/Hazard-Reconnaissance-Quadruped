@@ -19,7 +19,9 @@ from dataclasses import dataclass
 import math
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from hrq_tools.terrain import height_at, Terrain, TerrainError
+from hrq_tools.spread import spread_points, SpreadError
+from hrq_tools.terrain import height_at, Terrain, terrain_bounds, TerrainError
+from hrq_tools.zones import inside
 import numpy as np
 
 Offset = Tuple[float, float, float]
@@ -37,9 +39,11 @@ class Rules:
     """Placement rules every layout must meet (m)."""
 
     min_spacing_m: float        # between any two objects
+    min_hazard_spacing_m: float  # between any two hazards
     min_spawn_m: float          # from the robot spawn point
     min_rock_m: float           # from every rock of the rocky zone (centre to centre)
     edge_margin_m: float        # inside the terrain edge
+    embankment_clear_m: float   # outside the embankment footprint (the keep-out polygons)
     min_hazards: int
     min_distractors: int
 
@@ -103,16 +107,16 @@ def validate_objects(data: Any, classes: Mapping[str, bool]) -> List[Dict[str, A
     return result
 
 
-def terrain_bounds(terrain: Terrain, offset: Offset) -> Tuple[float, float, float, float]:
-    """Return the terrain's (min x, max x, min y, max y) in world metres."""
-    return (offset[0] - terrain.size_x / 2.0, offset[0] + terrain.size_x / 2.0,
-            offset[1] - terrain.size_y / 2.0, offset[1] + terrain.size_y / 2.0)
-
-
 def placement_errors(objects: Sequence[Dict[str, Any]], terrain: Terrain, offset: Offset,
                      spawn: Tuple[float, float], rocks: Sequence[Tuple[float, float]],
-                     rules: Rules) -> List[str]:
-    """Return every rule the layout breaks (empty = the layout is fine)."""
+                     rules: Rules, keep_out: Sequence[Sequence[Tuple[float, float]]] = ()
+                     ) -> List[str]:
+    """
+    Return every rule the layout breaks (empty = the layout is fine).
+
+    keep_out are polygons no object may stand in (the embankment, already grown by
+    rules.embankment_clear_m).
+    """
     errors = []
     hazards = sum(1 for o in objects if o['is_hazard'])
     distractors = len(objects) - hazards
@@ -136,11 +140,15 @@ def placement_errors(objects: Sequence[Dict[str, Any]], terrain: Terrain, offset
             if d_rock < rules.min_rock_m:
                 errors.append(f'{o["id"]}: {d_rock:.2f} m from a rock, '
                               f'needs >= {rules.min_rock_m:g}')
+        if any(bool(inside(polygon, x, y)) for polygon in keep_out):
+            errors.append(f'{o["id"]}: on or within {rules.embankment_clear_m:g} m of the '
+                          'embankment')
         for other in objects[i + 1:]:
             d = math.hypot(x - other['x'], y - other['y'])
-            if d < rules.min_spacing_m:
-                errors.append(f'{o["id"]} and {other["id"]}: {d:.1f} m apart, '
-                              f'needs >= {rules.min_spacing_m:g}')
+            need = (rules.min_hazard_spacing_m if o['is_hazard'] and other['is_hazard']
+                    else rules.min_spacing_m)
+            if d < need:
+                errors.append(f'{o["id"]} and {other["id"]}: {d:.1f} m apart, needs >= {need:g}')
     return errors
 
 
@@ -228,3 +236,71 @@ def _rpy_to_rotation(roll: float, pitch: float, yaw: float) -> np.ndarray:
     return np.array([[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
                      [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
                      [-sp, cp * sr, cp * cr]])
+
+
+def generate_layout(spec: Dict[str, Any], classes: Mapping[str, Dict[str, Any]],
+                    bounds: Tuple[float, float, float, float], spawn: Tuple[float, float],
+                    rocks: Sequence[Tuple[float, float]],
+                    keep_out: Sequence[Sequence[Tuple[float, float]]], rules: Rules
+                    ) -> List[Dict[str, Any]]:
+    """
+    Lay out hazards and distractors evenly over the map, seeded; return hazards.yaml entries.
+
+    spec gives the seed, the count per class (`hazards`, `distractors`), burial ranges per class,
+    the rock scale range and number of rock meshes. bounds is the map (min x, max x, min y,
+    max y). Hazards are spread first (min_hazard_spacing_m apart), then distractors around them
+    (min_spacing_m from everything). Every spot keeps the placement rules. Colour variants are
+    used in turn so each appears about equally often.
+    """
+    rng = np.random.default_rng(int(spec['seed']))
+    m = rules.edge_margin_m
+    area = (bounds[0] + m, bounds[1] - m, bounds[2] + m, bounds[3] - m)
+    rock_xy = np.array(rocks, dtype=float).reshape(-1, 2)
+
+    def accept(x: float, y: float) -> bool:
+        if math.hypot(x - spawn[0], y - spawn[1]) < rules.min_spawn_m:
+            return False
+        if len(rock_xy) and np.min(np.hypot(rock_xy[:, 0] - x, rock_xy[:, 1] - y)) \
+                < rules.min_rock_m:
+            return False
+        return not any(bool(inside(p, x, y)) for p in keep_out)
+
+    def classes_of(counts: Mapping[str, int]) -> List[str]:
+        names = [name for name, n in counts.items() for _ in range(int(n))]
+        return [names[i] for i in rng.permutation(len(names))]
+
+    hazard_classes = classes_of(spec['hazards'])
+    distractor_classes = classes_of(spec['distractors'])
+    candidates = int(spec.get('candidates', 30))
+    try:
+        hazard_xy = spread_points(rng, len(hazard_classes), area, rules.min_hazard_spacing_m,
+                                  accept, candidates=candidates)
+        other_xy = spread_points(rng, len(distractor_classes), area, rules.min_spacing_m,
+                                 accept, hazard_xy, rules.min_spacing_m, candidates=candidates)
+    except SpreadError as error:
+        raise ObjectError(f'layout: {error}') from error
+    used: Dict[str, int] = {}
+    result = []
+    for prefix, names, points in (('hz', hazard_classes, hazard_xy),
+                                  ('dx', distractor_classes, other_xy)):
+        order = sorted(range(len(points)), key=lambda i: (-round(points[i][1]), points[i][0]))
+        for k, i in enumerate(order, start=1):
+            cls = names[i]
+            spec_cls = classes[cls]
+            yaw = round(float(rng.uniform(-math.pi, math.pi)), 2)
+            obj = {'id': f'{prefix}_{k:02d}', 'class': cls, 'x': round(points[i][0], 2),
+                   'y': round(points[i][1], 2), 'yaw': yaw,
+                   'is_hazard': bool(spec_cls['hazard'])}
+            if spec_cls['shape'] == 'rock':
+                obj['variant'] = int(rng.integers(int(spec['rock_variants'])))
+                obj['scale'] = round(float(rng.uniform(*spec['rock_scale'])), 2)
+            else:
+                colours = list(spec_cls['colours'])
+                obj['variant'] = colours[used.get(cls, 0) % len(colours)]
+                used[cls] = used.get(cls, 0) + 1
+            low, high = spec['buried'].get(cls, (0.0, 0.0))
+            buried = round(float(rng.uniform(low, high)), 2)
+            if buried > 0.0:
+                obj['buried'] = buried
+            result.append(obj)
+    return result

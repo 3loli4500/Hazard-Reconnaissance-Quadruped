@@ -7,47 +7,51 @@ hazards_file: config/hazards.yaml   # inside the hrq_worlds folder
 world: hrq_terrain                  # worlds/<world>.sdf gets the objects; config/worlds/<world>.yaml
                                     # gives the spawn point
 terrain_model: hrq_terrain          # the ground the objects rest on
-rocks_model: hrq_rocks              # rock meshes and the rocky zone's rocks (kept clear)
+rocks_model: hrq_rocks              # rock meshes and the scattered rocks (kept clear)
+zones_file: config/zones.yaml       # the embankment (kept clear)
 objects_model: hrq_objects          # the generated meshes go to models/<objects_model>/meshes/
 normal_step_m: 0.25                 # m, half the baseline for the ground slope under each object
 roughness: 0.8                      # PBR roughness of the plain-colour objects
 
 rules:
   min_spacing_m: 3.0                # between any two objects
-  min_spawn_m: 5.0                  # from the robot spawn point
-  min_rock_m: 1.0                   # from every rock of the rocky zone
-  edge_margin_m: 2.0                # inside the terrain edge
+  min_hazard_spacing_m: 6.0         # between any two hazards
+  min_spawn_m: 4.0                  # from the robot spawn point
+  min_rock_m: 1.0                   # from every scattered rock
+  edge_margin_m: 1.5                # inside the terrain edge
+  embankment_clear_m: 1.0           # outside the embankment footprint
   min_hazards: 10                   # SYS-SIM-03
   min_distractors: 6                # M2 T4
 
 # shape: at_mine | ap_mine | uxo_shell | can | bottle | tyre | rock (rock meshes of rocks_model).
 # size: the shape's arguments in m (rock: size_m). colours: name -> [r, g, b] or [r, g, b, alpha];
-# the first colour is the default variant.
+# the first colour is the default variant. Colours are realistic but contrast with the green
+# ground (no olive or green, D-033).
 classes:
   at_mine:                          # anti-tank style disc mine
     hazard: true
     shape: at_mine
     size: {diameter_m: 0.32, height_m: 0.11, fuze_diameter_m: 0.10, fuze_height_m: 0.02}
     colours:
-      olive: [0.27, 0.31, 0.17]
-      sand: [0.60, 0.52, 0.36]
+      sand: [0.72, 0.63, 0.45]
       black: [0.07, 0.07, 0.07]
+      grey: [0.48, 0.49, 0.48]
   ap_mine:                          # anti-personnel style small mine
     hazard: true
     shape: ap_mine
     size: {diameter_m: 0.09, height_m: 0.05, plate_diameter_m: 0.05, plate_height_m: 0.01}
     colours:
-      green: [0.22, 0.30, 0.16]
-      tan: [0.55, 0.47, 0.33]
+      tan: [0.66, 0.55, 0.38]
       black: [0.07, 0.07, 0.07]
+      light_grey: [0.70, 0.70, 0.68]
   uxo_shell:                        # unexploded artillery shell, lying on its side
     hazard: true
     shape: uxo_shell
     size: {diameter_m: 0.12, length_m: 0.45, nose_m: 0.17}
     colours:
-      rust: [0.42, 0.24, 0.13]
-      olive: [0.30, 0.31, 0.19]
-      grey: [0.35, 0.36, 0.35]
+      rust: [0.55, 0.27, 0.12]
+      grey: [0.42, 0.43, 0.43]
+      black: [0.08, 0.08, 0.08]
   rock:
     hazard: false
     shape: rock
@@ -66,7 +70,6 @@ classes:
     size: {diameter_m: 0.07, height_m: 0.24, neck_diameter_m: 0.025}
     colours:
       clear: [0.80, 0.88, 0.92, 0.45]
-      green: [0.20, 0.50, 0.30, 0.6]
       brown: [0.35, 0.20, 0.08, 0.6]
   tyre:                             # car tyre, lying flat
     hazard: false

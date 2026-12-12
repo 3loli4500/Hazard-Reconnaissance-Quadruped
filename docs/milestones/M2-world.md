@@ -77,12 +77,12 @@ Moved to M4: the route driver's runs record pass or fail per zone with the failu
 Run `/close-milestone M2 v0.2.0`.
 
 ## Done checklist
-- [ ] World from real elevation data loads headless and in the GUI; RTF ≥ 0.5
-- [ ] 3 zones defined (D-032); ≥ 10 hazards + ≥ 6 distractors placed from `hazards.yaml`
-- [ ] Test route defined and checked (route driver in M4, D-034)
-- [ ] Mobility report written (moved to M4, D-036)
-- [ ] Tile/texture license decision logged; nothing unlicensed committed
-- [ ] `v0.2.0` released
+- [x] World from real elevation data loads headless and in the GUI; RTF ≥ 0.5
+- [x] 3 zones defined (D-032); ≥ 10 hazards + ≥ 6 distractors placed from `hazards.yaml`
+- [x] Test route defined and checked (route driver in M4, D-034)
+- [ ] ~~Mobility report written~~ (moved to M4, D-036)
+- [x] Tile/texture license decision logged; nothing unlicensed committed
+- [ ] `v0.2.0` released (checked at release)
 
 ## Out of scope for M2
 Detection, mapping, blocking, operator UI. No autonomy beyond the test route driver.

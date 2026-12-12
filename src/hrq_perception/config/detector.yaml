@@ -1,6 +1,7 @@
 # Detector parameters (SYS-DET-01 to SYS-DET-04, SYS-MOD-08). Robot-agnostic: the robot profile
 # passes the robot's image topic.
-detector:
+# The header must stay /**: with a node name here, use_sim_time makes ROS ignore launch overrides.
+/**:
   ros__parameters:
     image_topic: /camera/image_raw
     detections_topic: /hrq/detections

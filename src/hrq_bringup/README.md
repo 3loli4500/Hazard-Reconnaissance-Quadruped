@@ -35,6 +35,14 @@ setting: `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
 
 `launch/devview.launch.py` starts only the developer view (argument `devview_config`).
 
+### Adding a subsystem launch file
+- Include it with `include_file_scoped` (`hrq_bringup/includes.py`). Launch arguments are global,
+  so without the scope two subsystems that both declare `config` get the same file. Only the
+  simulation is included unscoped, because it sets `use_sim_time` for every node.
+- If the launch file overrides values from its parameter file (a topic from the robot profile,
+  for example), the parameter file must start with `/**:`, not the node's name. Otherwise ROS
+  ignores the overrides, without an error, whenever `use_sim_time` is set.
+
 ## Topics
 Starts the other packages; topics are set through the robot profile and launch arguments.
 `topics.cmd_vel` from the profile becomes the safety filter's `output_topic`; teleop speeds come

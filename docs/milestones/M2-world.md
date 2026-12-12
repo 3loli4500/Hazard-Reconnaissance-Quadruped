@@ -8,7 +8,7 @@
 | Requirements | SYS-SIM-02, SYS-SIM-03, SYS-SIM-04, SYS-SIM-06, SYS-PRF-06, SYS-MOD-08 |
 
 ## Goal
-A ~200 m × 200 m world built from real elevation data, with four terrain zones, at least 10
+A ~100 m × 100 m world (D-027; first ~200 m) built from real elevation data, with four terrain zones, at least 10
 hazards plus look-alike distractor objects, a fixed test route, and a recorded verdict on where
 the robot can and cannot walk. Hazard positions come from one ground-truth file that every
 later KPI script scores against.

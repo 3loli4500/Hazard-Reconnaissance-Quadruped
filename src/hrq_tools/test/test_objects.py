@@ -25,8 +25,6 @@ SHAPES = {
     'uxo_shell': (meshes.uxo_shell, {'diameter_m': 0.12, 'length_m': 0.45, 'nose_m': 0.17},
                   (0.45, 0.125, 0.125)),
     'can': (meshes.can, {'diameter_m': 0.066, 'height_m': 0.12}, (0.12, 0.066, 0.066)),
-    'bottle': (meshes.bottle, {'diameter_m': 0.07, 'height_m': 0.24, 'neck_diameter_m': 0.025},
-               (0.24, 0.07, 0.07)),
     'tyre': (meshes.tyre, {'diameter_m': 0.6, 'width_m': 0.2, 'rim_diameter_m': 0.38},
              (0.6, 0.6, 0.2)),
 }
@@ -67,6 +65,24 @@ def test_object_meshes_are_closed_real_sized_and_on_the_ground(name):
     assert abs(mesh.vertices[:, 2].min()) < 1e-9
     centre = (mesh.vertices.min(axis=0) + mesh.vertices.max(axis=0)) / 2.0
     assert np.allclose(centre[:2], 0.0, atol=1e-6)
+
+
+def test_bottle_parts_stay_together_on_the_ground():
+    parts = meshes.bottle(0.07, 0.24, 0.025)
+    assert list(parts) == ['body', 'label', 'cap']
+    assert _closed(parts['body']) and _volume(parts['body']) > 0.0
+    assert _closed(parts['cap']) and _volume(parts['cap']) > 0.0
+    every = np.vstack([m.vertices for m in parts.values()])
+    assert np.allclose(np.ptp(every, axis=0), (0.24, 0.0714, 0.0714), atol=0.003)
+    assert abs(parts['body'].vertices[:, 2].min()) < 1e-9          # body rests on the ground
+    cap_x = parts['cap'].vertices[:, 0]
+    assert cap_x.max() == pytest.approx(every[:, 0].max())          # cap at the neck end
+    label = parts['label']                                          # band wraps the middle
+    radius = np.hypot(label.vertices[:, 1], label.vertices[:, 2] - 0.035)
+    assert np.allclose(radius, 0.0357, atol=1e-3)
+    n = label.normals()
+    out = np.column_stack([np.zeros(len(n)), label.vertices[:, 1], label.vertices[:, 2] - 0.035])
+    assert (np.einsum('ij,ij->i', n, out) > 0).all()               # faces point outward
 
 
 def test_lathe_rejects_open_profiles():
@@ -157,11 +173,13 @@ def test_world_block_round_trip():
     objs = validate_objects({'objects': [_obj('hz_1', 'at_mine', 3, 4, 0.7),
                                          _obj('dx_1', 'can', -6, 2, -1.0)]}, CLASSES)
     placed = [place(o, terrain, (0, 0, 0), 0.1, 0.5) for o in objs]
-    block = ''.join(object_sdf(p, 'model://m/meshes/x.obj', 1.0,
-                               plain_material([0.1, 0.2, 0.3], 0.8), 0.5) for p in placed)
+    visuals = [('body', 'model://m/meshes/b.obj', plain_material([0.1, 0.2, 0.3], 0.8), 0.5),
+               ('cap', 'model://m/meshes/c.obj', plain_material([1, 1, 1], 0.8), 0.0)]
+    block = ''.join(object_sdf(p, 'model://m/meshes/b.obj', 1.0, visuals) for p in placed)
     world = f'<sdf><world name="w">\n{OBJECTS_BEGIN}\n{OBJECTS_END}\n</world></sdf>'
     world = replace_objects_block(world, block)
-    assert '<transparency>0.50</transparency>' in world
+    assert world.count('<transparency>0.50</transparency>') == 2           # body only
+    assert world.count('<visual name="cap">') == 2 and world.count('<collision') == 2
     poses = world_objects(world)
     assert set(poses) == {'hz_1', 'dx_1'}
     for p in placed:
@@ -177,6 +195,10 @@ def test_class_table():
              'rock': {'hazard': False, 'shape': 'rock', 'size': {'size_m': 0.3}}}
     check_classes(table)
     assert set(build_meshes(table)) == {'at_mine'}
+    assert list(build_meshes(table)['at_mine']) == ['']                      # one part
+    with pytest.raises(ObjectError, match='colour'):
+        check_classes({'x': {'hazard': False, 'shape': 'bottle',
+                             'colours': {'a': {'body': [1, 1]}}}})
     with pytest.raises(ObjectError, match='shape'):
         check_classes({'x': {'hazard': True, 'shape': 'cube', 'colours': {'a': [0, 0, 0]}}})
     with pytest.raises(ObjectError, match='colour'):

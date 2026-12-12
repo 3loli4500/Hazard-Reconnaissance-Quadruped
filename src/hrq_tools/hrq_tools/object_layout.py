@@ -34,7 +34,7 @@ class Layout:
     objects: List[Dict[str, Any]]
     placed: List[Placed]
     errors: List[str]                       # placement-rule breaks (empty = fine)
-    class_meshes: Dict[str, meshes.Mesh]    # generated meshes by class (rocks excluded)
+    class_meshes: Dict[str, Dict[str, meshes.Mesh]]   # by class, then part (rocks excluded)
     world_path: str
 
 
@@ -56,12 +56,40 @@ def check_classes(classes: Dict[str, Any]) -> None:
             raise ObjectError(f'class {name}: hazard must be true or false')
         if shape != ROCK_SHAPE and not spec.get('colours'):
             raise ObjectError(f'class {name}: needs at least one colour')
+        for variant, colour in (spec.get('colours') or {}).items():
+            values = colour.values() if isinstance(colour, dict) else [colour]
+            if any(not isinstance(v, list) or len(v) not in (3, 4) for v in values):
+                raise ObjectError(f'class {name}: colour {variant} must be [r, g, b(, a)] or '
+                                  'one such per part')
 
 
-def build_meshes(classes: Dict[str, Any]) -> Dict[str, meshes.Mesh]:
-    """Generate each non-rock class's mesh at its real size."""
-    return {name: SHAPES[spec['shape']](**spec['size'])
-            for name, spec in classes.items() if spec['shape'] != ROCK_SHAPE}
+SINGLE = ''          # part name of a one-part object
+
+
+def build_meshes(classes: Dict[str, Any]) -> Dict[str, Dict[str, meshes.Mesh]]:
+    """
+    Generate each non-rock class's meshes at real size: {class: {part: mesh}}.
+
+    One-part shapes have the single part ''. Multi-part shapes (the bottle) name their parts;
+    the first part is also the collision shape.
+    """
+    result = {}
+    for name, spec in classes.items():
+        if spec['shape'] == ROCK_SHAPE:
+            continue
+        made = SHAPES[spec['shape']](**spec['size'])
+        result[name] = made if isinstance(made, dict) else {SINGLE: made}
+    return result
+
+
+def mesh_file(cls: str, part: str) -> str:
+    """Return the mesh file name of one part of a class."""
+    return f'{cls}.obj' if part == SINGLE else f'{cls}_{part}.obj'
+
+
+def part_colour(colour: Any, part: str) -> List[float]:
+    """Return a part's [r, g, b(, a)]: a variant is one colour, or a colour per part."""
+    return list(colour[part]) if isinstance(colour, dict) else list(colour)
 
 
 def mesh_scale(obj: Dict[str, Any], spec: Dict[str, Any]) -> float:
@@ -119,7 +147,9 @@ def load_layout(worlds_dir: str, cfg: Dict[str, Any]) -> Layout:
             with open(path, encoding='utf-8') as handle:
                 mesh = meshes.parse_obj(handle.read())
         else:
-            mesh = class_meshes[obj['class']]
+            parts = class_meshes[obj['class']].values()
+            mesh = meshes.Mesh(np.vstack([m.vertices for m in parts]), np.zeros((0, 2)),
+                               np.zeros((0, 3), dtype=int))
         height = float(np.ptp(mesh.vertices[:, 2])) * scale
         placed.append(place(obj, terrain, offset, height, cfg['normal_step_m']))
     rules = Rules(**cfg['rules'])

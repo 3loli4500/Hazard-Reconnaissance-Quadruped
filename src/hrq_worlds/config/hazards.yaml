@@ -51,11 +51,11 @@ objects:
   - {id: dx_06, class: bottle, x: 23.12, y: 10.34, yaw: 1.42, is_hazard: false, variant: brown}
   - {id: dx_07, class: can, x: -1.76, y: 5.61, yaw: 0.54, is_hazard: false, variant: blue}
   - {id: dx_08, class: can, x: 21.58, y: 0.06, yaw: -2.28, is_hazard: false, variant: red}
-  - {id: dx_09, class: bottle, x: -15.48, y: -2.54, yaw: -0.55, is_hazard: false, variant: clear}
+  - {id: dx_09, class: bottle, x: -15.48, y: -2.54, yaw: -0.55, is_hazard: false, variant: clear_blue}
   - {id: dx_10, class: tyre, x: 12.84, y: -6.22, yaw: -1.18, is_hazard: false, variant: black, buried: 0.13}
   - {id: dx_11, class: tyre, x: 2.86, y: -7.31, yaw: 1.26, is_hazard: false, variant: worn, buried: 0.25}
-  - {id: dx_12, class: bottle, x: -7.18, y: -7.75, yaw: -1.36, is_hazard: false, variant: brown}
+  - {id: dx_12, class: bottle, x: -7.18, y: -7.75, yaw: -1.36, is_hazard: false, variant: clear}
   - {id: dx_13, class: rock, x: -19.63, y: -19.63, yaw: -0.4, is_hazard: false, variant: 1, buried: 0.37, scale: 1.01}
-  - {id: dx_14, class: bottle, x: -1.26, y: -20.93, yaw: 0.16, is_hazard: false, variant: clear}
+  - {id: dx_14, class: bottle, x: -1.26, y: -20.93, yaw: 0.16, is_hazard: false, variant: brown}
   - {id: dx_15, class: tyre, x: -10.93, y: -21.55, yaw: -1.29, is_hazard: false, variant: black, buried: 0.16}
   - {id: dx_16, class: can, x: 18.23, y: -23.06, yaw: -0.42, is_hazard: false, variant: silver}

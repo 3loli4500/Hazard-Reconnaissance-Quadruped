@@ -14,6 +14,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(onnxruntime_vendor REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc)
@@ -41,14 +42,14 @@ target_link_libraries(detector_backends PUBLIC detector_core onnxruntime::onnxru
 add_library(detector_node_core src/detector_node.cpp)
 target_link_libraries(detector_node_core PUBLIC detector_core)
 ament_target_dependencies(detector_node_core PUBLIC
-  cv_bridge rclcpp sensor_msgs std_msgs vision_msgs)
+  ament_index_cpp cv_bridge rclcpp sensor_msgs std_msgs vision_msgs)
 
 add_executable(detector_node src/main.cpp)
 target_link_libraries(detector_node detector_node_core detector_backends)
 
 install(TARGETS detector_node RUNTIME DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS scripts/setup_gpu.sh DESTINATION lib/${PROJECT_NAME})
-install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config launch models DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -67,7 +68,8 @@ if(BUILD_TESTING)
   ament_add_gtest(test_onnx_backend test/test_onnx_backend.cpp)
   target_link_libraries(test_onnx_backend detector_core detector_backends)
   target_compile_definitions(test_onnx_backend PRIVATE
-    TEST_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/test/data/tiny.onnx")
+    TEST_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/test/data/tiny.onnx"
+    SHIPPED_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/models/hrq_hazards_v1.onnx")
 
   ament_add_gtest(test_detector_node test/test_detector_node.cpp)
   target_link_libraries(test_detector_node detector_node_core)

@@ -5,11 +5,12 @@ with a swappable backend; the first backend runs YOLO models with ONNX Runtime (
 
 ## Run
 ```bash
-ros2 launch hrq_bringup hrq.launch.py enable_perception:=true        # with the full system
+ros2 launch hrq_bringup hrq.launch.py                                # with the full system
 ros2 launch hrq_perception perception.launch.py image_topic:=/my/cam # on its own, any camera
 ```
-It needs a model file (`model_path`). Until M3 T3 adds our own, use a stock one: see "Offline
-training environment" in the `hrq_tools` README.
+The trained hazard model is in `models/` (Git LFS: run `git lfs pull` if the node says the file is
+only a pointer). What it can and cannot do is in `docs/model_card.md`. To use another model, export
+it with `hrq_tools/scripts/export_model.py` and set `model_path`.
 
 ## Topics
 Every name is a parameter.
@@ -38,10 +39,10 @@ dropped, never queued.
 |---|---|---|
 | `image_topic`, `detections_topic`, `annotated_topic` | see above | topic names |
 | `backend` | `onnxruntime` | registered backend name |
-| `model_path` | `~/hrq_data/models/yolo11n.onnx` | model file |
+| `model_path` | `hrq_hazards_v1.onnx` | a file in this package's `models/`, or a full path (`~` works) |
 | `device` | `auto` | `auto` (GPU if it works, else CPU), `cuda` (fail if it does not work) or `cpu` |
 | `cpu_threads` | 4 | threads for CPU inference; 0 = every core |
-| `conf_threshold` | 0.4 | drop detections scoring below this |
+| `conf_threshold` | 0.6 | drop detections scoring below this |
 | `iou_threshold` | 0.5 | same-class boxes overlapping more than this count as one object |
 | `classes` | `['']` | publish only these classes; `['']` = all |
 | `max_rate_hz` | 15.0 | skip frames above this rate; 0 = every frame |

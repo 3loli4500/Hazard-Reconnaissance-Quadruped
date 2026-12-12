@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -24,11 +25,26 @@ namespace
 constexpr int kColourChannels = 3;
 constexpr double kPadGrey = 114.0;  // the padding colour YOLO models are trained with
 
+void check_file(const std::string & path)
+{
+  std::ifstream stream(path, std::ios::binary);
+  if (!stream) {
+    throw std::runtime_error("model file not found: " + path);
+  }
+  std::string start(64, '\0');
+  stream.read(start.data(), static_cast<std::streamsize>(start.size()));
+  if (is_lfs_pointer(start)) {
+    throw std::runtime_error(
+            path + " is only a Git LFS pointer: run 'git lfs pull' in the repository");
+  }
+}
+
 class OnnxBackend : public DetectorBackend
 {
 public:
   void load(const BackendConfig & config) override
   {
+    check_file(config.model_path);
     config_ = config;
     warning_.clear();
     if (config.device != "auto" && config.device != "cuda" && config.device != "cpu") {

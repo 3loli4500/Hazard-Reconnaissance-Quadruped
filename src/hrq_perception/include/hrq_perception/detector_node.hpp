@@ -20,9 +20,6 @@ namespace hrq_perception
 vision_msgs::msg::Detection2DArray to_message(
   const std::vector<Detection> & detections, const std_msgs::msg::Header & header);
 
-/// Replace a leading "~/" with the home folder.
-std::string expand_home(const std::string & path);
-
 /// Runs the chosen backend on a camera topic and publishes detections (SYS-DET-01 to SYS-DET-04).
 /// Robot-agnostic: every topic and number comes from parameters (config/detector.yaml).
 class DetectorNode : public rclcpp::Node

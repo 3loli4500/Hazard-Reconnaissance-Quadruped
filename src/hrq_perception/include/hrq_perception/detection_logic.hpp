@@ -70,6 +70,14 @@ std::vector<Detection> select_detections(
 /// Throws std::invalid_argument if the text is malformed or the numbers are not 0, 1, 2, ...
 std::vector<std::string> parse_class_names(const std::string & text);
 
+/// Where a model file is: a full path stays as it is, "~/" is the home folder, and anything else
+/// is a file in models_dir (the models that come with the package).
+std::string resolve_model_path(
+  const std::string & path, const std::string & home, const std::string & models_dir);
+
+/// True if the first bytes of a file are a Git LFS pointer: the real file was never fetched.
+bool is_lfs_pointer(const std::string & first_bytes);
+
 /// Lets events through at no more than a given average rate.
 class RateLimiter
 {

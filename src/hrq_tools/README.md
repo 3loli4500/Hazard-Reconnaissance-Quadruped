@@ -5,11 +5,12 @@ Data capture, automatic labelling, model training, route driving and KPI evaluat
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
 `terrain_report.py`, `import_terrain.py`,
 `sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
-`build_objects.py` and `hazard_check.py`. More scripts come in M2 to M5.
+`build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`. The route driver
+comes in M4 (D-034); more scripts come in M3 to M5.
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
-`layout_objects.py`, `build_objects.py` and `hazard_check.py`, are plain Python command-line tools: `argparse` plus a
-YAML file in `config/`, still started with `ros2 run`. The older Python tool nodes stay as they
+`layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,
+are plain Python command-line tools: `argparse` plus a YAML file in `config/`, still started with `ros2 run`. The older Python tool nodes stay as they
 are.
 
 ## Topics
@@ -246,6 +247,52 @@ The default `--worlds-dir` is the installed `hrq_worlds` share. For `--live`, th
 - World-file tolerances: `world_tolerance_m` and `world_tolerance_rad` (0.001).
 - Live tolerances: `live_xy_m`, `live_z_m` and `live_angle_rad` (0.05).
 - `gz_timeout_s` (10).
+
+### `plan_route.py` (SYS-SIM-04)
+Plain CLI. Writes a starting `hrq_worlds/config/test_route.yaml`: a walk from the spawn point
+past every hazard and back (rules: D-035). Logic in `hrq_tools/route.py`, file I/O in
+`hrq_tools/route_files.py`.
+- Visit order: a short closed tour of the hazards, by walking distance on a 0.25 m grid
+  (nearest neighbour, then 2-opt), so walls such as the embankment count.
+- Each hazard is passed once on a leg: a 3 m walk towards the pass point, on a heading turned
+  50–70 deg towards the hazard so the hazard is ahead of the robot, then a 2 m walk past it. The
+  pass point (2.5 m beside the hazard, or 2.25, 2.75, 3.0 m if a rock blocks it) is the closest
+  approach. The leg must be free and keep the hazard in view for at least 0.5 m by itself.
+- A* grid paths join the legs, shortened to straight lines while they stay free.
+- Nothing is written unless the planned route passes `route_check.py`'s rules.
+
+```bash
+ros2 run hrq_tools plan_route.py --worlds-dir $PWD/src/hrq_worlds [--config <yaml>]
+```
+
+### `route_check.py` (SYS-SIM-04, the M2 T5 check)
+Plain CLI. Checks `test_route.yaml` (hand edits included) against `route.yaml`:
+- it starts and finishes at the spawn point;
+- every hazard is named once in `passes`, the route never comes within 2.0 m of it, and
+  somewhere the hazard is 1–4 m away and within 30 deg of the walking direction;
+- the route keeps 1.0 m from distractors, 0.6 m from rock centres, 1.0 m from the embankment
+  footprint and 1.0 m from the map edge;
+- it comes within 3 m of the embankment (passes beside it) and visits every zone.
+
+Prints one line per hazard (closest distance, length of route with it in view) and per zone,
+then the length and walking time. Exit code 0 = PASS. `--png <file>` also draws a top-down map:
+shaded terrain, zones, embankment, rocks, distractors, hazards with their 2 m ring, and the route
+with arrows and the numbered hazard passes.
+
+```bash
+ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds>] [--config <yaml>] [--png <file>]
+```
+
+`config/route.yaml` (shared by both):
+- `build_objects` (''), `route_file` (`config/test_route.yaml`).
+- `clearance`: `hazard_m` 2.0, `distractor_m` 1.0, `rock_m` 0.6, `embankment_m` 1.0, `edge_m` 1.0.
+- `view`: `min_range_m` 1.0, `max_range_m` 4.0, `half_angle_deg` 30 (a test criterion, narrower
+  than the camera).
+- `pass`: `offsets_m` [2.5, 2.25, 2.75, 3.0], `approach_m` 3.0, `approach_deg` [60, 50, 70],
+  `exit_m` 2.0, `directions` 24, `min_seen_m` 0.5, `turn_cost_m` 1.0 (leg choice: 1 rad of
+  turning costs as much as 1 m of walking).
+- `embankment_visit_m` 3.0, `grid_cell_m` 0.25, `sample_step_m` 0.1, `start_tolerance_m` 0.3,
+  `walk_speed_mps` 0.3 (time estimate only).
 
 ### `sim_rate.py` (SYS-PRF-06)
 Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a

@@ -16,3 +16,4 @@ import_terrain:
     crop_center_x: 0.0          # m, crop centre in the generator's world frame
     crop_center_y: 0.0          # m
     crop_pixels: 257            # heightmap side after resampling (Gazebo needs 2^n + 1)
+    includes: [hrq_rocks, hrq_embankment]   # models added to the world (built by build_zone_models.py)

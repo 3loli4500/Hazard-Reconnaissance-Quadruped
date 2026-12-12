@@ -89,7 +89,7 @@ ros2 run hrq_tools terrain_report.py --ros-args \
 ```
 
 `config/terrain_report.yaml`: `terrain` (path), `flat_max_deg` (5), `rolling_max_deg` (15),
-`steep_min_deg` (20), `required_bit_depth` (16), `min_extent_m` (150), `max_extent_m` (300),
+`steep_min_deg` (20), `required_bit_depth` (16), `min_extent_m` (75), `max_extent_m` (150),
 `min_flat_share` (0.10), `min_rolling_share` (0.10), `min_steep_share` (0.03).
 
 ### `import_terrain.py` (SYS-SIM-02)

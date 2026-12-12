@@ -20,7 +20,9 @@ camera:
   frame_prefix: hrq_camera      # -> hrq_camera_link (body), hrq_camera_optical_frame (image frame)
   # Mount pose relative to parent_link: m and rad. Pitch 15 deg down keeps the ground from
   # ~0.2 m to several metres ahead in view, where surface hazards are.
-  mount: {x: 0.30, y: 0.0, z: 0.06, roll: 0.0, pitch: 0.26, yaw: 0.0}
+  # x must stay past the front of the head (0.332 m): further back, the camera sits inside the
+  # head and sees it in the colour and depth images (D-038).
+  mount: {x: 0.34, y: 0.0, z: 0.06, roll: 0.0, pitch: 0.26, yaw: 0.0}
   width: 640                    # px
   height: 480                   # px
   horizontal_fov: 1.489         # rad

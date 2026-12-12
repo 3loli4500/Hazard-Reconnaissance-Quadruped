@@ -82,7 +82,7 @@ Run `/close-milestone M2 v0.2.0`.
 - [x] Test route defined and checked (route driver in M4, D-034)
 - [ ] ~~Mobility report written~~ (moved to M4, D-036)
 - [x] Tile/texture license decision logged; nothing unlicensed committed
-- [ ] `v0.2.0` released (checked at release)
+- [x] `v0.2.0` released (checked at release)
 
 ## Out of scope for M2
 Detection, mapping, blocking, operator UI. No autonomy beyond the test route driver.

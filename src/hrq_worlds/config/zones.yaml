@@ -1,0 +1,43 @@
+# Terrain zones of the hrq_terrain world (SYS-SIM-02): the single source for zone areas, the
+# rocks of the rocky zone and the embankment of the steep zone. World frame, metres; polygons are
+# [x, y] corners. hrq_tools build_zone_models.py builds the rock and embankment models from this
+# file; zone_report.py checks every zone against its criteria. Chosen from the slope map of the
+# cropped terrain (D-023): flat in the north and east, rolling in the west and south-west.
+zones:
+  - name: flat
+    kind: flat
+    polygon: [[-10, 45], [40, 45], [40, 95], [-10, 95]]   # holds the spawn point (10, 70)
+    mean_slope_deg: [0, 5]            # natural ground, pass range of the mean slope
+
+  - name: rocky
+    kind: rocky
+    polygon: [[15, -30], [45, -30], [45, 0], [15, 0]]     # flat ground with scattered rocks
+    rocks:
+      count: 80                       # rocks inside the polygon
+      size_min_m: 0.08                # m, largest dimension of a rock
+      size_max_m: 0.45
+      buried: 0.3                     # share of each rock's height below the ground
+      variants: 8                     # distinct rock meshes
+      min_spacing_m: 0.6              # m, between rock centres
+      seed: 7                         # same seed = same rocks
+
+  - name: steep
+    kind: steep
+    polygon: [[-35, -80], [-5, -80], [-5, -55], [-35, -55]]
+    embankment:                       # artificial: the terrain has no slope above 20 deg (D-024)
+      artificial: true
+      x: -20                          # m, centre of the footprint
+      y: -68
+      yaw: 0.0                        # rad; the ramp rises towards +x
+      height_m: 3.0
+      ramp_deg: 22.0                  # climbing side
+      back_deg: 22.0                  # descending side
+      top_m: 3.0                      # m, flat top length
+      width_m: 6.0
+      depth_m: 0.5                    # m, reaches this far below the lowest ground underneath
+    min_slope_deg: 20                 # pass: embankment slope at least this
+
+  - name: rolling
+    kind: rolling
+    polygon: [[-95, -45], [-45, -45], [-45, 20], [-95, 20]]
+    mean_slope_deg: [5, 15]

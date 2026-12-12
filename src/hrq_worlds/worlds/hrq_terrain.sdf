@@ -50,5 +50,397 @@
     <include>
       <uri>model://hrq_embankment</uri>
     </include>
+    <!-- hrq:objects begin (written by build_objects.py from hazards.yaml) -->
+    <model name="hz_01">
+      <!-- hazard: at_mine olive -->
+      <static>true</static>
+      <pose>24.000 24.000 1.7130 0.0706 -0.0085 0.3997</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.270 0.310 0.170 1</ambient>
+            <diffuse>0.270 0.310 0.170 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_02">
+      <!-- hazard: ap_mine green -->
+      <static>true</static>
+      <pose>32.000 27.000 1.6844 0.0520 -0.0311 1.0992</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.220 0.300 0.160 1</ambient>
+            <diffuse>0.220 0.300 0.160 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_03">
+      <!-- hazard: uxo_shell rust -->
+      <static>true</static>
+      <pose>40.000 30.000 1.4601 0.0056 -0.0691 2.2998</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/uxo_shell.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/uxo_shell.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.420 0.240 0.130 1</ambient>
+            <diffuse>0.420 0.240 0.130 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_04">
+      <!-- hazard: at_mine sand -->
+      <static>true</static>
+      <pose>35.000 38.000 2.1028 0.0272 0.0650 -0.6991</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.600 0.520 0.360 1</ambient>
+            <diffuse>0.600 0.520 0.360 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_05">
+      <!-- hazard: ap_mine tan -->
+      <static>true</static>
+      <pose>26.000 42.000 2.6246 0.0648 0.0316 0.2010</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.550 0.470 0.330 1</ambient>
+            <diffuse>0.550 0.470 0.330 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_06">
+      <!-- hazard: ap_mine black -->
+      <static>true</static>
+      <pose>18.000 33.000 2.3531 -0.0366 0.0359 -1.9007</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.070 0.070 0.070 1</ambient>
+            <diffuse>0.070 0.070 0.070 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_07">
+      <!-- hazard: at_mine black -->
+      <static>true</static>
+      <pose>37.500 5.500 0.0891 0.0237 -0.0676 1.6992</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.070 0.070 0.070 1</ambient>
+            <diffuse>0.070 0.070 0.070 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_08">
+      <!-- hazard: ap_mine tan -->
+      <static>true</static>
+      <pose>28.000 -3.500 -0.2334 -0.0664 -0.0245 2.8008</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.550 0.470 0.330 1</ambient>
+            <diffuse>0.550 0.470 0.330 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_09">
+      <!-- hazard: uxo_shell olive -->
+      <static>true</static>
+      <pose>19.000 -13.000 -0.9361 0.0861 0.0413 -0.4982</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/uxo_shell.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/uxo_shell.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.300 0.310 0.190 1</ambient>
+            <diffuse>0.300 0.310 0.190 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_10">
+      <!-- hazard: at_mine sand -->
+      <static>true</static>
+      <pose>-24.000 -30.000 -3.6003 -0.0489 0.0888 -2.4022</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/at_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.600 0.520 0.360 1</ambient>
+            <diffuse>0.600 0.520 0.360 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_11">
+      <!-- hazard: uxo_shell grey -->
+      <static>true</static>
+      <pose>-34.000 -12.000 -1.7946 0.0544 -0.1202 0.8967</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/uxo_shell.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/uxo_shell.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.350 0.360 0.350 1</ambient>
+            <diffuse>0.350 0.360 0.350 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="hz_12">
+      <!-- hazard: ap_mine green -->
+      <static>true</static>
+      <pose>-28.000 6.000 0.3404 0.1123 0.0152 -0.2991</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/ap_mine.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.220 0.300 0.160 1</ambient>
+            <diffuse>0.220 0.300 0.160 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_01">
+      <!-- distractor: can red -->
+      <static>true</static>
+      <pose>29.000 33.000 2.0476 0.0750 0.0084 0.8003</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/can.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/can.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.750 0.100 0.100 1</ambient>
+            <diffuse>0.750 0.100 0.100 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_02">
+      <!-- distractor: tyre black -->
+      <static>true</static>
+      <pose>42.000 42.000 1.8590 0.0320 0.0646 0.0010</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/tyre.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/tyre.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.040 0.040 0.040 1</ambient>
+            <diffuse>0.040 0.040 0.040 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_03">
+      <!-- distractor: bottle clear -->
+      <static>true</static>
+      <pose>20.000 27.000 2.0617 -0.0006 0.0736 -1.2000</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/bottle.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/bottle.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.800 0.880 0.920 1</ambient>
+            <diffuse>0.800 0.880 0.920 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+          <transparency>0.55</transparency>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_04">
+      <!-- distractor: rock 2 -->
+      <static>true</static>
+      <pose>42.000 0.000 -0.4037 0.0715 -0.0094 0.5997</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_2.obj</uri><scale>0.300 0.300 0.300</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_2.obj</uri><scale>0.300 0.300 0.300</scale></mesh></geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+            <pbr><metal>
+              <albedo_map>model://hrq_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
+              <normal_map>model://hrq_rocks/materials/textures/rock_normal.jpg</normal_map>
+              <roughness>0.95</roughness>
+              <metalness>0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_05">
+      <!-- distractor: can silver -->
+      <static>true</static>
+      <pose>17.000 12.000 0.9925 -0.0141 -0.0724 2.0005</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/can.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/can.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.720 0.730 0.750 1</ambient>
+            <diffuse>0.720 0.730 0.750 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_06">
+      <!-- distractor: bottle green -->
+      <static>true</static>
+      <pose>5.000 -28.000 -2.4377 0.0641 -0.0474 0.2985</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/bottle.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/bottle.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.200 0.500 0.300 1</ambient>
+            <diffuse>0.200 0.500 0.300 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+          <transparency>0.40</transparency>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_07">
+      <!-- distractor: tyre worn -->
+      <static>true</static>
+      <pose>-40.000 -25.000 -3.5193 0.1280 -0.0321 -0.0021</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_objects/meshes/tyre.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_objects/meshes/tyre.obj</uri><scale>1.000 1.000 1.000</scale></mesh></geometry>
+          <material>
+            <ambient>0.120 0.120 0.110 1</ambient>
+            <diffuse>0.120 0.120 0.110 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dx_08">
+      <!-- distractor: rock 5 -->
+      <static>true</static>
+      <pose>-30.000 -2.000 -0.6410 0.0836 0.0916 -0.9962</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_5.obj</uri><scale>0.450 0.450 0.450</scale></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_5.obj</uri><scale>0.450 0.450 0.450</scale></mesh></geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+            <pbr><metal>
+              <albedo_map>model://hrq_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
+              <normal_map>model://hrq_rocks/materials/textures/rock_normal.jpg</normal_map>
+              <roughness>0.95</roughness>
+              <metalness>0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <!-- hrq:objects end -->
   </world>
 </sdf>

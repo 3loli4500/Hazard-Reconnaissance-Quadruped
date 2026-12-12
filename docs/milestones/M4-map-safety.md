@@ -5,7 +5,7 @@
 | Branch | `m4-map-safety` |
 | Release | `v0.4.0` |
 | Gate | None (KPI-1 to KPI-4 measured here, re-run at acceptance) |
-| Requirements | SYS-MAP-01..05, SYS-SAF-01..04, SYS-PRF-03, SYS-PRF-07..10, SYS-SIM-04 (route driver) |
+| Requirements | SYS-MAP-01..05, SYS-SAF-01..04, SYS-PRF-03, SYS-PRF-07..10, SYS-SIM-04 (route driver), SYS-SIM-06 (mobility report) |
 
 ## Goal
 Turn per-frame detections into a list of **confirmed** hazards with map positions, and make
@@ -53,7 +53,13 @@ robot can back away (I confirm with the DualSense).
    ROS-free library tested with gtest.
 3. Decide first (with me): steer by the simulator's true pose or by the robot's own estimate.
 
-**Check:** the driver completes the route headless (or reports exactly where it fails).
+4. Mobility report (moved from M2 T6, D-036) `[SYS-SIM-06, BR-08]`: from the driver's runs,
+   record pass or fail per zone (flat, rolling, steep beside the embankment, plus one climb over
+   it) with the failure mode (slips, stalls, falls) in `docs/test_reports/mobility.md`. If a zone
+   fails, adjust the route to avoid it and say so in the report.
+
+**Check:** the driver completes the route headless (or reports exactly where it fails), and the
+mobility report has a result for every zone.
 
 ### T4 — KPI evaluation scripts  `[SYS-PRF-03, SYS-PRF-08..10]`
 In `hrq_tools/scripts/`, each writes a Markdown result into `docs/test_reports/`:
@@ -73,7 +79,7 @@ Run `/close-milestone M4 v0.4.0`.
 - [ ] Mapper and safety filter are robot-agnostic (frames and topics from params)
 - [ ] Confirmed hazards on the map; CSV export works
 - [ ] Forward motion blocked near hazards; reverse and turning allowed; watchdog works
-- [ ] Route driver walks the test route
+- [ ] Route driver walks the test route; mobility report per zone
 - [ ] KPI-1..KPI-4 reports in `docs/test_reports/`
 - [ ] `v0.4.0` released
 

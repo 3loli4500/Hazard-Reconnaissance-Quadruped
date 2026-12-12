@@ -70,11 +70,8 @@ artificial embankment (D-024). Rocks are scattered over the whole map by a seede
 **Check:** `route_check.py --png <file>` passes: every hazard passed once and in view, every zone
 visited, all clearances kept; the map image is checked by eye.
 
-### T6 — Mobility report  `[SYS-SIM-06, BR-08]`
-Drive each zone (my manual DualSense run along the test route; the driver comes in M4, D-034)
-and record pass/fail with the failure
-mode (slips, stalls, falls) in `docs/test_reports/M2_mobility.md`. If a zone fails, adjust the
-route to avoid it (expected for CHAMP on steep or rocky ground) and say so in the report.
+### T6 — Mobility report  `[SYS-SIM-06, BR-08]` (moved to M4, D-036)
+Moved to M4: the route driver's runs record pass or fail per zone with the failure mode.
 
 ### T7 — Close the milestone
 Run `/close-milestone M2 v0.2.0`.
@@ -83,7 +80,7 @@ Run `/close-milestone M2 v0.2.0`.
 - [ ] World from real elevation data loads headless and in the GUI; RTF ≥ 0.5
 - [ ] 3 zones defined (D-032); ≥ 10 hazards + ≥ 6 distractors placed from `hazards.yaml`
 - [ ] Test route defined and checked (route driver in M4, D-034)
-- [ ] Mobility report written
+- [ ] Mobility report written (moved to M4, D-036)
 - [ ] Tile/texture license decision logged; nothing unlicensed committed
 - [ ] `v0.2.0` released
 

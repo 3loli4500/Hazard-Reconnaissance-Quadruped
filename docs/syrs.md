@@ -290,7 +290,7 @@ Every BRD requirement except the deferred BR-14 maps to at least one system requ
 | BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-01, SYS-MAP-02, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | M4 | Not started |
 | BR-06 Safety stop | SYS-TEL-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 | v0.1.0: TEL-03, PRF-05 verified. Open: SAF-01 to SAF-04, PRF-07, PRF-10 (M4; #11) |
 | BR-07 Operator view | SYS-DET-04, SYS-MAP-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 | v0.1.0: OPV-06 developer view done. Open: the rest (M5) |
-| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 | Not started |
+| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 (route), M4 (mobility report, D-036) | Not started |
 | BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) | v0.1.0: SIM-05, VID-02, MOD-01 to MOD-03, MOD-07 to MOD-09, ENV-07 verified. Open: MOD-04 to MOD-06, MOD-11, DET-03 |
 | BR-10 Easy setup | SYS-OPV-03, SYS-MOD-10, SYS-CM-01, SYS-CM-02, SYS-CM-07 to SYS-CM-09, SYS-ENV-01 to SYS-ENV-05 | KPI-6 | M1 (CI), M5 (Docker) | v0.1.0: CM-01, CM-07 to CM-09, MOD-10, ENV-01, ENV-02, ENV-04 done; CM-02 partly (D-011). Open: ENV-03, ENV-05, OPV-03 |
 | BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone | v0.1.0: CM-03 to CM-06, CM-10, CM-11 met for M1. Open: MOD-11 (M5) |

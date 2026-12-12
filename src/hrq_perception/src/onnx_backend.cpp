@@ -30,6 +30,7 @@ public:
   void load(const BackendConfig & config) override
   {
     config_ = config;
+    warning_.clear();
     if (config.device != "auto" && config.device != "cuda" && config.device != "cpu") {
       throw std::runtime_error("device must be auto, cuda or cpu, got '" + config.device + "'");
     }
@@ -46,7 +47,8 @@ public:
         throw std::runtime_error(std::string("CUDA is not usable: ") + error.what());
       }
       open(false);
-      device_ = std::string("CPU, because CUDA is not usable: ") + error.what();
+      device_ = "CPU";
+      warning_ = std::string("running on the CPU, CUDA is not usable: ") + error.what();
     }
   }
 
@@ -84,6 +86,8 @@ public:
     return config_.model_path + ", " + std::to_string(class_names_.size()) + " classes, input " +
            std::to_string(net_width_) + "x" + std::to_string(net_height_) + ", on " + device_;
   }
+
+  std::string warning() const override {return warning_;}
 
 private:
   void open(bool use_cuda)
@@ -167,6 +171,7 @@ private:
   std::string input_name_;
   std::string output_name_;
   std::string device_;
+  std::string warning_;
   std::vector<std::string> class_names_;
   std::vector<float> input_;
   int net_width_{0};

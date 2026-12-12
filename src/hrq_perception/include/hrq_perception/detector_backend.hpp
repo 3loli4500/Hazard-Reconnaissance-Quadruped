@@ -39,6 +39,9 @@ public:
 
   /// What was loaded and on which device, for the log.
   virtual std::string description() const = 0;
+
+  /// Why it runs worse than asked for (for example no GPU), or empty. Logged as a warning.
+  virtual std::string warning() const {return "";}
 };
 
 using BackendFactory = std::function<std::unique_ptr<DetectorBackend>()>;

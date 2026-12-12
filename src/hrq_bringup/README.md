@@ -54,12 +54,12 @@ from `teleop.*`. The camera topics are passed to `hrq_sim`.
 | Parameter | Value | Why |
 |---|---|---|
 | `address` | `127.0.0.1` | the bridge has no authentication; not exposed on other networks |
-| `port` | `8765` | Foxglove default |
+| `port` | `8766` | not Foxglove's default 8765, which other bridges on the machine may hold (D-038). If the port is taken, the launch prints an error and starts no bridge |
 | `capabilities` | `[connectionGraph, assets]` | read-only: no client publishing, services or parameter writes, so a viewer cannot bypass the safety filter |
 | `client_topic_whitelist` | `['(?!)']` | matches nothing |
 | `use_sim_time` | `true` | timestamps follow the simulation |
 
-Open it: Foxglove app -> Open connection -> Foxglove WebSocket `ws://localhost:8765`, then
+Open it: Foxglove app -> Open connection -> Foxglove WebSocket `ws://localhost:8766`, then
 Layouts -> Import from file -> `devview/hrq_dev.json` (installed to
 `$(ros2 pkg prefix hrq_bringup)/share/hrq_bringup/devview/`). Panels: camera (compressed), depth,
 3D with TF and robot model, velocity plot (teleop input vs robot command), `/hrq/estop`,

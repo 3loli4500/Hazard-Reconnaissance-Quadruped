@@ -102,7 +102,7 @@ def generate_launch_description() -> LaunchDescription:
                               description='false: no joystick driver (tests inject /joy)'),
         DeclareLaunchArgument('enable_devview', default_value='false',
                               description='Developer view: Foxglove bridge on '
-                                          'ws://localhost:8765 (D-018)'),
+                                          'ws://localhost:8766 (D-018, D-038)'),
         # Off until a trained model is in the repository (M3 T3), so a fresh clone still starts.
         DeclareLaunchArgument('enable_perception', default_value='false',
                               description='Hazard detector (needs a model file, see '

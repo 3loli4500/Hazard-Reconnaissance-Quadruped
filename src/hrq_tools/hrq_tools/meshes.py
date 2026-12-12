@@ -1,5 +1,9 @@
 """
-Small triangle meshes for world features: seeded rocks and an earth embankment, plus OBJ output.
+Small triangle meshes for world features and objects, plus OBJ output.
+
+World features: seeded rocks and an earth embankment. Objects (T4): hazards (anti-tank and
+anti-personnel mine, UXO shell) and distractors (can, bottle, tyre), built at real size by
+revolving a profile around the z axis.
 
 Pure logic, no ROS imports; unit tested with pytest. Meshes are (vertices, uvs, faces) with one
 uv per vertex and faces as vertex-index triples (counter-clockwise seen from outside).
@@ -7,7 +11,7 @@ uv per vertex and faces as vertex-index triples (counter-clockwise seen from out
 
 from dataclasses import dataclass
 import math
-from typing import List, Tuple
+from typing import List, Sequence, Tuple
 
 import numpy as np
 
@@ -143,6 +147,131 @@ def _outward(mesh: Mesh) -> Mesh:
         if np.dot(n, (v[a] + v[b] + v[c]) / 3.0 - centre) < 0:
             faces[i] = (a, c, b)
     return Mesh(mesh.vertices, mesh.uvs, faces)
+
+
+Profile = Sequence[Tuple[float, float]]
+
+
+def lathe(profile: Profile, segments: int = 32) -> Mesh:
+    """
+    Revolve a profile of (radius, z) points around the z axis into a closed mesh.
+
+    The profile runs from bottom to top and starts and ends on the axis (radius 0), so the mesh is
+    closed. Repeat a point to get a hard edge there (the copies get separate normals).
+    """
+    if len(profile) < 3 or profile[0][0] != 0.0 or profile[-1][0] != 0.0:
+        raise ValueError('a profile needs 3 or more points and must start and end on the axis')
+    if segments < 3 or any(r < 0.0 for r, _ in profile):
+        raise ValueError('need 3 or more segments and no negative radius')
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(np.array(profile), axis=0).T))])
+    arc /= arc[-1] if arc[-1] > 0 else 1.0
+    verts, uvs, rings = [], [], []
+    for (r, z), v in zip(profile, arc):
+        start = len(verts)
+        count = 1 if r == 0.0 else segments
+        for j in range(count):
+            theta = 2.0 * math.pi * j / segments
+            verts.append((r * math.cos(theta), r * math.sin(theta), z))
+            uvs.append((j / segments, v))
+        rings.append(list(range(start, start + count)))
+    faces = []
+    for low, high in zip(rings, rings[1:]):
+        for j in range(segments):
+            a, b = low[j % len(low)], low[(j + 1) % len(low)]
+            d, c = high[j % len(high)], high[(j + 1) % len(high)]
+            if a != b:
+                faces.append((a, b, c))
+            if c != d:
+                faces.append((a, c, d))
+    return Mesh(np.array(verts, dtype=float), np.array(uvs, dtype=float),
+                np.array(faces, dtype=int))
+
+
+def torus(major_m: float, radial_m: float, vertical_m: float, segments: int = 32,
+          sides: int = 16) -> Mesh:
+    """Return a ring lying flat (an elliptic cross-section), centred on x/y, bottom at z = 0."""
+    if min(major_m - radial_m, radial_m, vertical_m) <= 0.0:
+        raise ValueError('torus sizes must be positive and the hole must stay open')
+    verts, uvs, faces = [], [], []
+    for i in range(segments):
+        u = 2.0 * math.pi * i / segments
+        for j in range(sides):
+            w = 2.0 * math.pi * j / sides
+            radius = major_m + radial_m * math.cos(w)
+            verts.append((radius * math.cos(u), radius * math.sin(u),
+                          vertical_m * (1.0 + math.sin(w))))
+            uvs.append((i / segments, j / sides))
+    for i in range(segments):
+        for j in range(sides):
+            a = i * sides + j
+            b = ((i + 1) % segments) * sides + j
+            c = ((i + 1) % segments) * sides + (j + 1) % sides
+            d = i * sides + (j + 1) % sides
+            faces += [(a, b, c), (a, c, d)]
+    return Mesh(np.array(verts, dtype=float), np.array(uvs, dtype=float),
+                np.array(faces, dtype=int))
+
+
+def lay_down(mesh: Mesh) -> Mesh:
+    """Turn an upright mesh onto its side (its axis along x), centred on x/y, bottom at z = 0."""
+    v = mesh.vertices[:, [2, 1, 0]] * np.array([1.0, 1.0, -1.0])   # rotate +90 deg about y
+    v = v - np.array([(v[:, 0].min() + v[:, 0].max()) / 2.0, 0.0, v[:, 2].min()])
+    return Mesh(v, mesh.uvs.copy(), mesh.faces.copy())
+
+
+def at_mine(diameter_m: float, height_m: float, fuze_diameter_m: float,
+            fuze_height_m: float) -> Mesh:
+    """Anti-tank style mine: a flat disc with bevelled edges and a round fuze on top."""
+    r, body, f = diameter_m / 2.0, height_m - fuze_height_m, fuze_diameter_m / 2.0
+    bevel = min(0.02, body / 4.0)
+    return lathe([(0.0, 0.0), (r - bevel, 0.0), (r - bevel, 0.0), (r, bevel), (r, body - bevel),
+                  (r, body - bevel), (r - 2 * bevel, body), (r - 2 * bevel, body), (f, body),
+                  (f, body), (f, height_m), (f, height_m), (0.0, height_m)])
+
+
+def ap_mine(diameter_m: float, height_m: float, plate_diameter_m: float,
+            plate_height_m: float) -> Mesh:
+    """Anti-personnel style mine: a small cylinder with a raised pressure plate."""
+    r, body, p = diameter_m / 2.0, height_m - plate_height_m, plate_diameter_m / 2.0
+    return lathe([(0.0, 0.0), (r, 0.0), (r, 0.0), (r, body), (r, body), (p, body), (p, body),
+                  (p, height_m), (p, height_m), (0.0, height_m)])
+
+
+def uxo_shell(diameter_m: float, length_m: float, nose_m: float, steps: int = 8) -> Mesh:
+    """Artillery shell lying on its side: a body with a driving band and an ogive nose."""
+    r, body = diameter_m / 2.0, length_m - nose_m
+    band = (min(0.03, body / 6.0), min(0.06, body / 3.0))
+    profile = [(0.0, 0.0), (0.92 * r, 0.0), (0.92 * r, 0.0), (r, 0.01),
+               (r, band[0]), (r, band[0]), (1.04 * r, band[0]), (1.04 * r, band[1]),
+               (1.04 * r, band[1]), (r, band[1]), (r, body)]
+    for k in range(1, steps):                      # tangent ogive from the body to a blunt tip
+        phi = (math.pi / 2.0) * k / steps
+        profile.append((max(r * math.cos(phi), 0.12 * r), body + nose_m * math.sin(phi)))
+    profile += [(0.12 * r, length_m), (0.12 * r, length_m), (0.0, length_m)]
+    return lay_down(lathe(profile))
+
+
+def can(diameter_m: float, height_m: float) -> Mesh:
+    """Drinks can lying on its side, with rolled rims."""
+    r, rim = diameter_m / 2.0, min(0.008, height_m / 10.0)
+    return lay_down(lathe([(0.0, rim / 2.0), (0.85 * r, rim / 2.0), (0.85 * r, 0.0),
+                           (0.85 * r, 0.0), (r, rim), (r, height_m - rim), (0.85 * r, height_m),
+                           (0.85 * r, height_m), (0.85 * r, height_m - rim / 2.0),
+                           (0.0, height_m - rim / 2.0)]))
+
+
+def bottle(diameter_m: float, height_m: float, neck_diameter_m: float) -> Mesh:
+    """Plastic bottle lying on its side: body, shoulder, neck and cap."""
+    r, n, h = diameter_m / 2.0, neck_diameter_m / 2.0, height_m
+    return lay_down(lathe([(0.0, 0.0), (0.85 * r, 0.0), (r, 0.015 * h / 0.24), (r, 0.6 * h),
+                           (0.8 * r, 0.75 * h), (n, 0.86 * h), (n, 0.9 * h), (n, 0.9 * h),
+                           (1.15 * n, 0.9 * h), (1.15 * n, h), (1.15 * n, h), (0.0, h)]))
+
+
+def tyre(diameter_m: float, width_m: float, rim_diameter_m: float) -> Mesh:
+    """Car tyre lying flat: a ring of the given outer diameter, tread width and hole size."""
+    radial = (diameter_m - rim_diameter_m) / 4.0
+    return torus(rim_diameter_m / 2.0 + radial, radial, width_m / 2.0)
 
 
 def obj_text(mesh: Mesh, name: str) -> str:

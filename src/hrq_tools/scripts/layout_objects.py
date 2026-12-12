@@ -18,10 +18,7 @@ import os
 import sys
 
 from ament_index_python.packages import get_package_share_directory
-from hrq_tools.object_layout import check_classes, keep_out_polygons, read_yaml
-from hrq_tools.objects import generate_layout, Rules
-from hrq_tools.terrain import load_terrain, parse_offset, read_files, terrain_bounds
-from hrq_tools.zones import rock_poses
+from hrq_tools.object_layout import generate_objects, read_yaml
 import yaml
 
 HEADER = """\
@@ -63,19 +60,8 @@ def main() -> int:
     try:
         spec = read_yaml(args.config or config_path('layout_objects.yaml'))
         cfg = read_yaml(args.build_config or config_path('build_objects.yaml'))
-        check_classes(cfg['classes'])
         root = args.worlds_dir
-        terrain_dir = os.path.join(root, 'models', cfg['terrain_model'])
-        terrain = load_terrain(terrain_dir)
-        offset = parse_offset(read_files(terrain_dir)[terrain.world_file].decode('utf-8'))
-        spawn = read_yaml(os.path.join(root, 'config', 'worlds', f"{cfg['world']}.yaml"))['spawn']
-        with open(os.path.join(root, 'models', cfg['rocks_model'], 'model.sdf'),
-                  encoding='utf-8') as handle:
-            rocks = [(x, y) for x, y, _ in rock_poses(handle.read())]
-        rules = Rules(**cfg['rules'])
-        objects = generate_layout(spec, cfg['classes'], terrain_bounds(terrain, offset),
-                                  (float(spawn['x']), float(spawn['y'])), rocks,
-                                  keep_out_polygons(root, cfg, rules.embankment_clear_m), rules)
+        objects = generate_objects(root, spec, cfg)
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as error:
         print(f'FAIL: {type(error).__name__}: {error}', file=sys.stderr)
         return 1

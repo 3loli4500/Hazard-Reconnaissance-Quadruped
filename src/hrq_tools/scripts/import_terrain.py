@@ -59,6 +59,8 @@ class ImportTerrain(Node):
         self.declare_parameter('spawn_search_m', 180.0)
         self.declare_parameter('spawn_step_m', 5.0)
         self.declare_parameter('spawn_yaw', 0.0)
+        self.declare_parameter('spawn_center_x', 0.0)
+        self.declare_parameter('spawn_center_y', 0.0)
         self.declare_parameter('crop_size_m', 0.0)
         self.declare_parameter('crop_center_x', 0.0)
         self.declare_parameter('crop_center_y', 0.0)
@@ -113,7 +115,7 @@ class ImportTerrain(Node):
                 image = files[posixpath.normpath(posixpath.join(
                     posixpath.dirname(terrain.world_file), uri))]
             spawn = flattest_spot(terrain, offset, p['spawn_radius_m'], p['spawn_search_m'],
-                                  p['spawn_step_m'])
+                                  p['spawn_step_m'], p['spawn_center_x'], p['spawn_center_y'])
         except (OSError, TerrainError) as error:
             log.error(f'FAIL: {error}')
             return 1

@@ -226,12 +226,13 @@ def height_at(terrain: Terrain, offset: Tuple[float, float, float], x: float, y:
 
 
 def flattest_spot(terrain: Terrain, offset: Tuple[float, float, float], radius_m: float,
-                  search_m: float, step_m: float) -> Tuple[float, float, float, float]:
+                  search_m: float, step_m: float, center_x: float = 0.0,
+                  center_y: float = 0.0) -> Tuple[float, float, float, float]:
     """
     Find the square patch (half side radius_m) with the lowest maximum slope.
 
-    Candidates are centred within search_m of the world origin on a step_m grid; ties go to the
-    one nearest the origin. Returns (x, y, max slope in the patch in deg, ground z).
+    Candidates lie within search_m of (center_x, center_y) on a step_m grid; ties go to the one
+    nearest that centre. Returns (x, y, max slope in the patch in deg, ground z).
     """
     rows, cols = terrain.elevation.shape
     slopes = slope_deg(terrain.elevation, terrain.spacing_x, terrain.spacing_y)
@@ -241,12 +242,12 @@ def flattest_spot(terrain: Terrain, offset: Tuple[float, float, float], radius_m
     steps = int(search_m // step_m)
     for i in range(-steps, steps + 1):
         for j in range(-steps, steps + 1):
-            x, y = i * step_m, j * step_m
+            x, y = center_x + i * step_m, center_y + j * step_m
             row, col = (int(round(v)) for v in _grid_index(terrain, offset, x, y))
             if not (half_r <= row < rows - half_r and half_c <= col < cols - half_c):
                 continue
             patch = slopes[row - half_r:row + half_r + 1, col - half_c:col + half_c + 1]
-            key = (round(float(patch.max()), 6), x * x + y * y)
+            key = (round(float(patch.max()), 6), i * i + j * j)
             if best is None or key < best[0]:
                 best = (key, x, y, float(patch.max()))
     if best is None:

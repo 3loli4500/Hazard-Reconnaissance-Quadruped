@@ -121,6 +121,7 @@ ros2 run hrq_tools import_terrain.py --ros-args \
 - `texture_size_m`: 4.
 - `step_size_s`: 0.001.
 - `spawn_radius_m` (10), `spawn_search_m` (180), `spawn_step_m` (5) and `spawn_yaw` (0).
+- `spawn_center_x` and `spawn_center_y` (0): where to search for the spawn point.
 - `crop_size_m` (0 = whole terrain), `crop_center_x` and `crop_center_y` (0): crop a square from
   the terrain, in the generator's frame.
 - `crop_pixels` (257): heightmap side after resampling; Gazebo needs 2^n + 1.

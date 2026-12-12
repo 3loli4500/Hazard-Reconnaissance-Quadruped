@@ -73,6 +73,10 @@ def test_flattest_spot_finds_the_flat_corner():
     assert (abs(x0 + 30.0) <= 5.0) and (abs(y0 + 30.0) <= 5.0)
     assert slope < 0.5
     assert ground == pytest.approx(height_at(t, (0.0, 0.0, 0.0), x0, y0))
+    # A search centred elsewhere stays near its centre.
+    x1, y1, _, _ = flattest_spot(t, (0.0, 0.0, 0.0), radius_m=5.0, search_m=5.0, step_m=5.0,
+                                 center_x=30.0, center_y=30.0)
+    assert abs(x1 - 30.0) <= 5.0 and abs(y1 - 30.0) <= 5.0
     with pytest.raises(TerrainError):
         flattest_spot(t, (0.0, 0.0, 0.0), radius_m=60.0, search_m=10.0, step_m=5.0)
 

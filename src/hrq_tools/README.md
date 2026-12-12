@@ -4,7 +4,7 @@ Data capture, automatic labelling, model training, route driving and KPI evaluat
 
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
 `terrain_report.py`, `import_terrain.py`,
-`sim_rate.py` and `ground_check.py`. More scripts come in M2 to M5.
+`sim_rate.py`, `ground_check.py`, `build_zone_models.py` and `zone_report.py`. More scripts come in M2 to M5.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
@@ -124,9 +124,56 @@ ros2 run hrq_tools import_terrain.py --ros-args \
 - `crop_size_m` (0 = whole terrain), `crop_center_x` and `crop_center_y` (0): crop a square from
   the terrain, in the generator's frame.
 - `crop_pixels` (257): heightmap side after resampling; Gazebo needs 2^n + 1.
+- `includes` (`[hrq_rocks, hrq_embankment]`): models added to the world. The importer fails if
+  one is missing, so run `build_zone_models.py` first.
 
 With a crop, the square's centre becomes the world origin, with the ground at z = 0 there. The
 geographic origin moves with it.
+
+### `build_zone_models.py` (SYS-SIM-02)
+Builds the terrain-zone models from `hrq_worlds/config/zones.yaml` and writes them into the
+`hrq_worlds` source folder:
+
+- `models/hrq_rocks/`: seeded low-poly rock meshes, plus one static model holding every rock of
+  the rocky zone. Each rock rests on the heightmap and is partly buried.
+- `models/hrq_embankment/`: the steep zone's earth embankment. Its faces reach below the lowest
+  ground underneath, so no gap shows on sloping ground.
+
+The same seed gives the same rocks. No ROS topics. Logic is in `hrq_tools/zones.py` and
+`hrq_tools/meshes.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools build_zone_models.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/build_zone_models.yaml \
+  -p worlds_dir:=$PWD/src/hrq_worlds
+```
+
+`config/build_zone_models.yaml`:
+- `worlds_dir` and `zones_file`: paths.
+- `terrain_model`, `rocks_model` and `embankment_model`: model names.
+- `rock_subdivisions` (2), `rock_roughness` (0.25), `rock_flatness` (0.6): rock shape.
+- Texture paths, and `ground_texture_m` (4).
+
+### `zone_report.py` (SYS-SIM-02)
+Checks every zone in `zones.yaml` against its criteria:
+
+- flat and rolling zones: the mean slope of the heightmap inside the polygon;
+- the rocky zone: the number of generated rocks inside it, and their sizes;
+- the steep zone: the slope of the embankment's ramp faces, read from its mesh.
+
+It also prints each zone's ground slope (mean, p90, max) and area. Exit code 0 = every zone
+passes and all four kinds are present.
+
+```bash
+ros2 run hrq_tools zone_report.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/zone_report.yaml \
+  -p worlds_dir:=$(ros2 pkg prefix hrq_worlds)/share/hrq_worlds
+```
+
+`config/zone_report.yaml`:
+- `worlds_dir` and `zones_file`: paths.
+- Model names.
+- `max_walkable_face_deg` (60): faces steeper than this count as walls and are ignored.
 
 ### `sim_rate.py` (SYS-PRF-06)
 Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a

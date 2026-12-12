@@ -1,0 +1,9 @@
+# Defaults for scripts/zone_report.py (SYS-SIM-02). Criteria per zone live in zones.yaml.
+zone_report:
+  ros__parameters:
+    worlds_dir: ''                  # hrq_worlds folder (installed share or source)
+    zones_file: config/zones.yaml   # inside worlds_dir
+    terrain_model: hrq_terrain
+    rocks_model: hrq_rocks
+    embankment_model: hrq_embankment
+    max_walkable_face_deg: 60.0     # deg, embankment faces steeper than this are walls (ignored)

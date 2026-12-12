@@ -4,8 +4,10 @@ import copy
 import math
 
 from hrq_tools.terrain import height_at, Terrain
+from hrq_tools.terrain_model import rocks_sdf
 from hrq_tools.zones import (embankment_footprint, embankment_placement, inside, place_rocks,
-                             slope_stats, validate_zones, zone_verdict, ZoneError)
+                             rock_poses, RockInstance, slope_stats, validate_zones,
+                             zone_verdict, ZoneError)
 import numpy as np
 import pytest
 
@@ -104,3 +106,10 @@ def test_zone_verdicts():
     assert not zone_verdict(rocky, {'rocks': 19})[0]
     assert zone_verdict(steep, {'feature_slope_deg': 22.0})[0]
     assert not zone_verdict(steep, {'feature_slope_deg': 9.1})[0]
+
+
+def test_rock_poses_from_generated_sdf():
+    rocks = [RockInstance(0, 1.0, 2.0, 0.1, 0, 0, 0, 0.3),
+             RockInstance(1, -4.0, 5.5, 0.2, 0, 0, 1.0, 0.12)]
+    text = rocks_sdf('r', rocks, 'model://r/meshes/rock_{variant}.obj', 'a.jpg', 'n.jpg')
+    assert rock_poses(text) == [(1.0, 2.0, 0.3), (-4.0, 5.5, 0.12)]

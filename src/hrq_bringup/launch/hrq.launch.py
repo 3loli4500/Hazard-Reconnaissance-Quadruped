@@ -12,13 +12,12 @@ command passes the e-stop (D-017).
 import os
 
 from ament_index_python.packages import get_package_share_directory
+from hrq_bringup.includes import include_file, include_file_scoped, package_launch
 from hrq_bringup.profile import load_profile, perception_args, safety_args, teleop_args
 from hrq_bringup.worlds import load_world, sim_args
 from launch import LaunchDescription
-from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
-                            IncludeLaunchDescription, LogInfo, OpaqueFunction,
-                            SetEnvironmentVariable)
-from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, GroupAction,
+                            LogInfo, OpaqueFunction, SetEnvironmentVariable)
 from launch.substitutions import LaunchConfiguration
 
 # Subsystems that arrive in later milestones: the argument exists now, the launch is a no-op.
@@ -32,10 +31,8 @@ def _enabled(context, name: str) -> bool:
     return LaunchConfiguration(name).perform(context).lower() in ('true', '1')
 
 
-def _include(package: str, launch_file: str, arguments: dict) -> IncludeLaunchDescription:
-    path = os.path.join(get_package_share_directory(package), 'launch', launch_file)
-    return IncludeLaunchDescription(PythonLaunchDescriptionSource(path),
-                                    launch_arguments=list(arguments.items()))
+def _include(package: str, launch_file: str, arguments: dict) -> GroupAction:
+    return include_file_scoped(package_launch(package, launch_file), arguments)
 
 
 def _launch_setup(context):
@@ -57,7 +54,8 @@ def _launch_setup(context):
         LogInfo(msg=f'HRQ robot profile: {profile_path}'),
         LogInfo(msg=f"HRQ world: {world['world']} ({world['file'] or 'upstream test world'}), "
                     f"spawn {world['spawn']}"),
-        _include('hrq_sim', 'sim.launch.py', {
+        # Not scoped: the simulation sets use_sim_time for every node started after it.
+        include_file(package_launch('hrq_sim', 'sim.launch.py'), {
             'robot_profile': profile_path,
             'headless': LaunchConfiguration('headless').perform(context),
             **sim_args(world, profile['robot']['spawn_height']),

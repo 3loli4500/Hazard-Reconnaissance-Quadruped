@@ -41,7 +41,7 @@ def generate_launch_description() -> LaunchDescription:
     default_config = os.path.join(
         get_package_share_directory('hrq_perception'), 'config', 'detector.yaml')
     with open(default_config, encoding='utf-8') as handle:
-        defaults = yaml.safe_load(handle)['detector']['ros__parameters']
+        defaults = yaml.safe_load(handle)['/**']['ros__parameters']
     return LaunchDescription([
         DeclareLaunchArgument('config', default_value=default_config,
                               description='Detector parameter file'),

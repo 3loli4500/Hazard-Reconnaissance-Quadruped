@@ -5,8 +5,9 @@ Data capture, automatic labelling, model training, route driving and KPI evaluat
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
 `terrain_report.py`, `import_terrain.py`,
 `sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
-`build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`. The route driver
-comes in M4 (D-034); more scripts come in M3 to M5.
+`build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`; M3 adds
+`export_model.py`, `capture_dataset.py`, `dataset_report.py`, `train.py` and `score_model.py`.
+The route driver comes in M4 (D-034); more scripts come in M3 to M5.
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
 `layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,
@@ -293,6 +294,89 @@ ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds>] [--config <yaml>] 
   turning costs as much as 1 m of walking).
 - `embankment_visit_m` 3.0, `grid_cell_m` 0.25, `sample_step_m` 0.1, `start_tolerance_m` 0.3,
   `walk_speed_mps` 0.3 (time estimate only).
+
+### `capture_dataset.py` (BR-12, D-039)
+Captures a YOLO dataset of the hazards from the simulation, with labels computed automatically.
+For every object layout it writes a temporary world, runs Gazebo headless, and moves a camera from
+pose to pose. The camera has the robot's resolution, view, height and pitch, read from the robot
+profile. `hrq_worlds` is only read. No ROS topics.
+
+```bash
+ros2 run hrq_tools capture_dataset.py --worlds-dir src/hrq_worlds \
+  --robot-profile <robot profile>.yaml --out ~/hrq_data/datasets/<name>      # add --images 12 for a trial
+ros2 run hrq_tools capture_dataset.py --worlds-dir src/hrq_worlds \
+  --robot-profile <robot profile>.yaml --out ~/hrq_data/datasets/<name> --check-labels
+```
+
+- **Splits:** train and val use generated layouts (seeds in the config); test is the demo layout
+  (`hazards.yaml`), which is refused in train and val.
+- **Labels:** points on each hazard's mesh are projected into the image and compared with the depth
+  image, so the box covers only what is visible. A hazard nearer than 10 m that is visible but too
+  small or too hidden to label drops the whole image.
+- **Output:** `images/`, `labels/` and `data.yaml` in YOLO format, `manifest.jsonl` (layout, light,
+  camera pose and labels per image), `worlds/` (the temporary worlds and Gazebo's logs).
+- **`--check-labels`** captures the depth of some images with and without the objects and compares
+  the changed area with the saved labels; it writes `label_check.json`.
+- Gazebo runs in its own transport partition, so it doesn't mix with another simulator. Both share
+  the GPU, though: close other simulators first. The output folder must be new or empty.
+
+Every number is in `config/capture_dataset.yaml`, with comments. Logic is in
+`hrq_tools/labelling.py` and `hrq_tools/capture.py` (no ROS, no Gazebo, unit tested);
+`hrq_tools/sim_camera.py` talks to Gazebo. The dataset card is `docs/dataset.md`.
+
+### `dataset_report.py` (BR-12, D-039, the M3 T2 check)
+Prints images and labels per split and class, checks the dataset and draws 20 random images with
+their boxes (`spot_check.png`; `--seed` picks others). Exit code 0 = enough labelled images, every
+class in every split, no layout shared between splits, files complete and the label check passed.
+
+```bash
+ros2 run hrq_tools dataset_report.py ~/hrq_data/datasets/<name>
+```
+
+### `export_model.py` (SYS-DET-03, D-037)
+Plain CLI. Exports a YOLO model (a trained `.pt` file, or a stock model by name) to ONNX, the
+format `hrq_perception` runs. The `.onnx` file holds the class names and the input size. Needs
+the offline training environment below, so run it with that Python, not with `ros2 run`:
+
+```bash
+~/hrq_data/venv-train/bin/python src/hrq_tools/scripts/export_model.py   # stock yolo11n
+```
+- `--weights` (`yolo11n.pt`), `--out-dir` (`~/hrq_data/models`), `--imgsz` (640).
+- It turns off Ultralytics' usage statistics and automatic package installs.
+
+### `train.py` (BR-12, D-040)
+Plain CLI. Fine-tunes the stock YOLO model on a dataset of `capture_dataset.py`, exports it to ONNX
+and saves the boxes both models find in the val and test images. Training uses only the train and val
+splits. Needs a GPU and the offline training environment below. Takes about 20 minutes; keep the
+simulator closed meanwhile.
+
+```bash
+~/hrq_data/venv-train/bin/python src/hrq_tools/scripts/train.py \
+  --data ~/hrq_data/datasets/hrq_v1 --name hrq_hazards_v1
+```
+- Writes `~/hrq_data/models/<name>.pt` and `.onnx`, and `~/hrq_data/training/<name>/`. It refuses to
+  overwrite a model; `--predict-only` runs an existing one over the images again.
+- `config/train.yaml`: training settings, and the scoring rules of `score_model.py`.
+
+### `score_model.py` (BR-12, D-040)
+Plain CLI. Compares the saved boxes with the true labels: hazards found per class and distance, false
+alarms and what caused them, and mAP50, for our model and the stock one. The confidence threshold is
+chosen on val, then used unchanged on test. Logic is in `hrq_tools/scoring.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools score_model.py --data ~/hrq_data/datasets/hrq_v1 --model hrq_hazards_v1 \
+  --worlds-dir src/hrq_worlds --robot-profile src/hrq_bringup/config/robots/<robot>.yaml
+```
+Exit code 0 = better than the stock model and at least 85% found per class within the working range.
+Also writes `scores.json` next to the predictions. The results are in `docs/model_card.md`.
+
+#### Offline training environment
+Training and exporting need PyTorch and Ultralytics (AGPL-3.0, `docs/licenses.md`). They live in
+their own environment, never on the robot (several GB):
+```bash
+uv venv --python 3.12 ~/hrq_data/venv-train
+uv pip install --python ~/hrq_data/venv-train/bin/python -r src/hrq_tools/requirements-train.txt
+```
 
 ### `sim_rate.py` (SYS-PRF-06)
 Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a

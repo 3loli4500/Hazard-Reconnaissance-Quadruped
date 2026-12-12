@@ -21,43 +21,16 @@ import sys
 
 from ament_index_python.packages import get_package_share_directory
 from hrq_tools.meshes import obj_text
-from hrq_tools.object_layout import (load_layout, mesh_file, part_colour, read_yaml,
-                                     ROCK_SHAPE)
+from hrq_tools.object_layout import load_layout, mesh_file, objects_block, read_yaml
 from hrq_tools.objects import ObjectError
 from hrq_tools.terrain import TerrainError
-from hrq_tools.terrain_model import (object_sdf, plain_material,
-                                     replace_objects_block, texture_material)
+from hrq_tools.terrain_model import replace_objects_block
 import yaml
 
 
 def default_config(name: str) -> str:
     """Return the installed config file hrq_tools/config/<name>."""
     return os.path.join(get_package_share_directory('hrq_tools'), 'config', name)
-
-
-def objects_block(layout, cfg) -> str:
-    """Return the world text of every placed object."""
-    parts = []
-    for obj, placed in zip(layout.objects, layout.placed):
-        spec = cfg['classes'][obj['class']]
-        if spec['shape'] == ROCK_SHAPE:
-            base = f"model://{cfg['rocks_model']}/"
-            uri = f'{base}meshes/rock_{placed.variant}.obj'
-            material = texture_material(base + 'materials/textures/rock_diffuse.jpg',
-                                        base + 'materials/textures/rock_normal.jpg')
-            scale = float(spec['size']['size_m']) * obj['scale']
-            parts.append(object_sdf(placed, uri, scale, [('visual', uri, material, 0.0)]))
-            continue
-        base = f"model://{cfg['objects_model']}/meshes/"
-        visuals = []
-        for part in layout.class_meshes[obj['class']]:
-            colour = part_colour(spec['colours'][placed.variant], part)
-            see_through = 1.0 - colour[3] if len(colour) > 3 else 0.0
-            visuals.append((part or 'visual', base + mesh_file(obj['class'], part),
-                            plain_material(colour, cfg['roughness']), see_through))
-        collision = visuals[0][1]
-        parts.append(object_sdf(placed, collision, obj['scale'], visuals))
-    return ''.join(parts)
 
 
 def main() -> int:

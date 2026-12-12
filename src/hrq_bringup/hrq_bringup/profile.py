@@ -67,3 +67,8 @@ def teleop_args(profile: Profile) -> Dict[str, str]:
 def safety_args(profile: Profile) -> Dict[str, str]:
     """Launch arguments for hrq_safety: the filter drives the robot's command topic."""
     return {'output_topic': profile['topics']['cmd_vel']}
+
+
+def perception_args(profile: Profile) -> Dict[str, str]:
+    """Launch arguments for hrq_perception: the detector reads the robot's camera topic."""
+    return {'image_topic': profile['topics']['image']}

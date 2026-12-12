@@ -52,6 +52,7 @@ robot can back away (I confirm with the DualSense).
 2. `hrq_tools` becomes a mixed ament_cmake + ament_cmake_python package; the steering logic is a
    ROS-free library tested with gtest.
 3. Decide first (with me): steer by the simulator's true pose or by the robot's own estimate.
+   In M1 the estimate reported about 35% too little distance (#9), which speaks for the true pose.
 
 4. Mobility report (moved from M2 T6, D-036) `[SYS-SIM-06, BR-08]`: from the driver's runs,
    record pass or fail per zone (flat, rolling, steep beside the embankment, plus one climb over
@@ -67,6 +68,8 @@ In `hrq_tools/scripts/`, each writes a Markdown result into `docs/test_reports/`
   KPI-2 (≤ 2 false confirmed hazards per run), over 3 runs of the route driver (T3).
 - `kpi_map.py` — KPI-3: share of confirmed hazards within 1.0 m of `hazards.yaml` (target ≥ 90%).
 - `kpi_safety.py` — KPI-4: 10 scripted approaches toward hazards; every one must be blocked.
+- Per-image check along the route, moved from M3 T4 (D-041, #27): hazards in view that were
+  detected, and false detections on distractors.
 - Also report alert latency (hazard fully in view → confirmed), target ≤ 1.5 s (SYS-PRF-03).
 
 **Check:** all four KPI reports generated. If a KPI misses, report it honestly with the cause

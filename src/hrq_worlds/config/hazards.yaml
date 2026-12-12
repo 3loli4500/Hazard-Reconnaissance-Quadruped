@@ -5,32 +5,57 @@
 #
 # Fields: id, class, x, y (world m), yaw (rad), is_hazard (must match the class).
 # Optional: variant (colour, or rock mesh number), buried (share of the height below ground,
-# 0 to 0.6), scale (size factor, default 1). Classes and sizes: hrq_tools/config/build_objects.yaml.
+# 0 to 0.6), scale (size factor, default 1).
+# Classes and sizes: hrq_tools/config/build_objects.yaml.
 #
-# Layout: 12 hazards along the T3 loop: spawn (29, 16) -> flat zone (north-east) -> rocky zone
-# (east) -> steep embankment (south) -> rolling zone (west). 8 distractors in between.
+# Layout: written by layout_objects.py (seed 11): 30 hazards and 16 distractors
+# spread evenly over the whole map, ids numbered north to south. Hand edits are fine.
 objects:
-  # Flat zone: 6 hazards.
-  - {id: hz_01, class: at_mine, x: 24.0, y: 24.0, yaw: 0.40, is_hazard: true, variant: olive, buried: 0.3}
-  - {id: hz_02, class: ap_mine, x: 32.0, y: 27.0, yaw: 1.10, is_hazard: true, variant: green}
-  - {id: hz_03, class: uxo_shell, x: 40.0, y: 30.0, yaw: 2.30, is_hazard: true, variant: rust, buried: 0.2}
-  - {id: hz_04, class: at_mine, x: 35.0, y: 38.0, yaw: -0.70, is_hazard: true, variant: sand}
-  - {id: hz_05, class: ap_mine, x: 26.0, y: 42.0, yaw: 0.20, is_hazard: true, variant: tan, buried: 0.2}
-  - {id: hz_06, class: ap_mine, x: 18.0, y: 33.0, yaw: -1.90, is_hazard: true, variant: black}
-  # Rocky zone, among and next to the rocks: 3 hazards (the hard case for the detector).
-  - {id: hz_07, class: at_mine, x: 37.5, y: 5.5, yaw: 1.70, is_hazard: true, variant: black, buried: 0.4}
-  - {id: hz_08, class: ap_mine, x: 28.0, y: -3.5, yaw: 2.80, is_hazard: true, variant: tan}
-  - {id: hz_09, class: uxo_shell, x: 19.0, y: -13.0, yaw: -0.50, is_hazard: true, variant: olive}
-  # Rolling zone: 3 hazards.
-  - {id: hz_10, class: at_mine, x: -24.0, y: -30.0, yaw: -2.40, is_hazard: true, variant: sand, buried: 0.5}
-  - {id: hz_11, class: uxo_shell, x: -34.0, y: -12.0, yaw: 0.90, is_hazard: true, variant: grey}
-  - {id: hz_12, class: ap_mine, x: -28.0, y: 6.0, yaw: -0.30, is_hazard: true, variant: green, buried: 0.3}
+  # Hazards.
+  - {id: hz_01, class: uxo_shell, x: 11.26, y: 22.02, yaw: 0.06, is_hazard: true, variant: rust, buried: 0.08}
+  - {id: hz_02, class: uxo_shell, x: -9.87, y: 20.42, yaw: 1.54, is_hazard: true, variant: grey, buried: 0.17}
+  - {id: hz_03, class: at_mine, x: -19.59, y: 18.61, yaw: 0.53, is_hazard: true, variant: sand, buried: 0.29}
+  - {id: hz_04, class: at_mine, x: 1.82, y: 19.27, yaw: 1.36, is_hazard: true, variant: black, buried: 0.19}
+  - {id: hz_05, class: ap_mine, x: 22.61, y: 19.04, yaw: 2.0, is_hazard: true, variant: tan, buried: 0.31}
+  - {id: hz_06, class: ap_mine, x: 8.8, y: 14.52, yaw: 1.82, is_hazard: true, variant: black, buried: 0.04}
+  - {id: hz_07, class: ap_mine, x: 17.78, y: 12.32, yaw: 1.79, is_hazard: true, variant: light_grey, buried: 0.22}
+  - {id: hz_08, class: ap_mine, x: 0.89, y: 8.61, yaw: -0.2, is_hazard: true, variant: tan, buried: 0.31}
+  - {id: hz_09, class: ap_mine, x: -22.82, y: 8.17, yaw: 2.38, is_hazard: true, variant: black, buried: 0.33}
+  - {id: hz_10, class: at_mine, x: 11.62, y: 7.57, yaw: -2.82, is_hazard: true, variant: grey, buried: 0.35}
+  - {id: hz_11, class: uxo_shell, x: -9.77, y: 7.18, yaw: -2.06, is_hazard: true, variant: black, buried: 0.17}
+  - {id: hz_12, class: ap_mine, x: -15.7, y: 4.64, yaw: 2.63, is_hazard: true, variant: light_grey, buried: 0.09}
+  - {id: hz_13, class: at_mine, x: 22.93, y: 4.75, yaw: 1.11, is_hazard: true, variant: sand, buried: 0.13}
+  - {id: hz_14, class: ap_mine, x: -3.83, y: 2.89, yaw: -2.12, is_hazard: true, variant: tan, buried: 0.34}
+  - {id: hz_15, class: uxo_shell, x: 8.87, y: -0.36, yaw: 1.85, is_hazard: true, variant: rust, buried: 0.27}
+  - {id: hz_16, class: at_mine, x: -22.05, y: -0.56, yaw: -2.74, is_hazard: true, variant: black, buried: 0.08}
+  - {id: hz_17, class: at_mine, x: -10.95, y: -3.14, yaw: -2.65, is_hazard: true, variant: grey, buried: 0.03}
+  - {id: hz_18, class: uxo_shell, x: -0.89, y: -4.34, yaw: -0.05, is_hazard: true, variant: grey, buried: 0.25}
+  - {id: hz_19, class: uxo_shell, x: 19.14, y: -3.85, yaw: 2.01, is_hazard: true, variant: black}
+  - {id: hz_20, class: uxo_shell, x: 9.96, y: -8.42, yaw: -1.12, is_hazard: true, variant: rust, buried: 0.1}
+  - {id: hz_21, class: uxo_shell, x: -22.26, y: -9.95, yaw: 2.89, is_hazard: true, variant: grey, buried: 0.08}
+  - {id: hz_22, class: at_mine, x: -5.67, y: -11.09, yaw: 1.68, is_hazard: true, variant: sand, buried: 0.07}
+  - {id: hz_23, class: uxo_shell, x: 21.81, y: -11.96, yaw: -1.87, is_hazard: true, variant: black, buried: 0.2}
+  - {id: hz_24, class: at_mine, x: -13.7, y: -14.03, yaw: 0.44, is_hazard: true, variant: black, buried: 0.23}
+  - {id: hz_25, class: ap_mine, x: -0.38, y: -15.59, yaw: -2.12, is_hazard: true, variant: black, buried: 0.33}
+  - {id: hz_26, class: uxo_shell, x: -5.35, y: -20.65, yaw: 2.14, is_hazard: true, variant: rust, buried: 0.07}
+  - {id: hz_27, class: at_mine, x: 5.8, y: -20.52, yaw: 0.46, is_hazard: true, variant: grey, buried: 0.13}
+  - {id: hz_28, class: ap_mine, x: 15.36, y: -21.43, yaw: -1.94, is_hazard: true, variant: light_grey, buried: 0.38}
+  - {id: hz_29, class: ap_mine, x: 22.3, y: -21.42, yaw: 0.36, is_hazard: true, variant: tan, buried: 0.04}
+  - {id: hz_30, class: at_mine, x: -22.66, y: -22.22, yaw: -0.4, is_hazard: true, variant: sand, buried: 0.1}
   # Distractors (not hazards).
-  - {id: dx_01, class: can, x: 29.0, y: 33.0, yaw: 0.80, is_hazard: false, variant: red}
-  - {id: dx_02, class: tyre, x: 42.0, y: 42.0, yaw: 0.00, is_hazard: false, variant: black, buried: 0.2}
-  - {id: dx_03, class: bottle, x: 20.0, y: 27.0, yaw: -1.20, is_hazard: false, variant: clear}
-  - {id: dx_04, class: rock, x: 42.0, y: 0.0, yaw: 0.60, is_hazard: false, variant: 2, buried: 0.3}
-  - {id: dx_05, class: can, x: 17.0, y: 12.0, yaw: 2.00, is_hazard: false, variant: silver}
-  - {id: dx_06, class: bottle, x: 5.0, y: -28.0, yaw: 0.30, is_hazard: false, variant: green}
-  - {id: dx_07, class: tyre, x: -40.0, y: -25.0, yaw: 0.00, is_hazard: false, variant: worn, buried: 0.3}
-  - {id: dx_08, class: rock, x: -30.0, y: -2.0, yaw: -1.00, is_hazard: false, variant: 5, scale: 1.5, buried: 0.3}
+  - {id: dx_01, class: can, x: -5.25, y: 23.09, yaw: 3.0, is_hazard: false, variant: red}
+  - {id: dx_02, class: can, x: 7.13, y: 23.08, yaw: -0.14, is_hazard: false, variant: silver}
+  - {id: dx_03, class: rock, x: 22.43, y: 23.0, yaw: -2.46, is_hazard: false, variant: 7, buried: 0.38, scale: 1.7}
+  - {id: dx_04, class: bottle, x: -18.49, y: 14.18, yaw: 2.26, is_hazard: false, variant: clear}
+  - {id: dx_05, class: rock, x: 11.23, y: 12.71, yaw: 0.51, is_hazard: false, variant: 7, buried: 0.28, scale: 1.7}
+  - {id: dx_06, class: bottle, x: 23.12, y: 10.34, yaw: 1.42, is_hazard: false, variant: brown}
+  - {id: dx_07, class: can, x: -1.76, y: 5.61, yaw: 0.54, is_hazard: false, variant: blue}
+  - {id: dx_08, class: can, x: 21.58, y: 0.06, yaw: -2.28, is_hazard: false, variant: red}
+  - {id: dx_09, class: bottle, x: -15.48, y: -2.54, yaw: -0.55, is_hazard: false, variant: clear}
+  - {id: dx_10, class: tyre, x: 12.84, y: -6.22, yaw: -1.18, is_hazard: false, variant: black, buried: 0.13}
+  - {id: dx_11, class: tyre, x: 2.86, y: -7.31, yaw: 1.26, is_hazard: false, variant: worn, buried: 0.25}
+  - {id: dx_12, class: bottle, x: -7.18, y: -7.75, yaw: -1.36, is_hazard: false, variant: brown}
+  - {id: dx_13, class: rock, x: -19.63, y: -19.63, yaw: -0.4, is_hazard: false, variant: 1, buried: 0.37, scale: 1.01}
+  - {id: dx_14, class: bottle, x: -1.26, y: -20.93, yaw: 0.16, is_hazard: false, variant: clear}
+  - {id: dx_15, class: tyre, x: -10.93, y: -21.55, yaw: -1.29, is_hazard: false, variant: black, buried: 0.16}
+  - {id: dx_16, class: can, x: 18.23, y: -23.06, yaw: -0.42, is_hazard: false, variant: silver}

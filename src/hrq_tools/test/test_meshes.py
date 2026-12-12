@@ -2,7 +2,7 @@
 
 import math
 
-from hrq_tools.meshes import embankment, obj_text, rock
+from hrq_tools.meshes import embankment, obj_text, parse_obj, rock
 import numpy as np
 import pytest
 
@@ -65,3 +65,13 @@ def test_obj_text_counts():
     assert sum(line.startswith('f ') for line in lines) == len(m.faces)
     first_face = next(line for line in lines if line.startswith('f '))
     assert first_face.count('/') == 6
+
+
+def test_parse_obj_round_trip():
+    m = embankment(3.0, 22.0, 22.0, 3.0, 6.0, 0.5, 4.0)
+    back = parse_obj(obj_text(m, 'e'))
+    assert np.allclose(back.vertices, m.vertices, atol=1e-5)
+    assert np.array_equal(back.faces, m.faces)
+    assert np.allclose(back.face_slopes_deg(), m.face_slopes_deg(), atol=1e-3)
+    with pytest.raises(ValueError):
+        parse_obj('# empty')

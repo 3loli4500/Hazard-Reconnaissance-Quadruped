@@ -25,6 +25,7 @@ the terrain model in hrq_worlds). A zone file looks like:
 from dataclasses import dataclass
 import math
 from typing import Any, Dict, List, Tuple
+import xml.etree.ElementTree as ET
 
 from hrq_tools.terrain import height_at, slope_deg, Terrain
 import numpy as np
@@ -209,3 +210,16 @@ def zone_verdict(zone: Dict[str, Any], measured: Dict[str, float]) -> Tuple[bool
     ok = measured.get('feature_slope_deg', 0.0) >= need
     return ok, (f"embankment slope {measured.get('feature_slope_deg', 0.0):.1f} deg "
                 f'(needs >= {need:g})')
+
+
+def rock_poses(model_sdf: str) -> List[Tuple[float, float, float]]:
+    """Return (x, y, size) of every rock visual in a generated rocks model.sdf."""
+    root = ET.fromstring(model_sdf)
+    result = []
+    for visual in root.iter('visual'):
+        pose, scale = visual.find('pose'), visual.find('geometry/mesh/scale')
+        if pose is None or scale is None:
+            continue
+        x, y = (float(v) for v in pose.text.split()[:2])
+        result.append((x, y, float(scale.text.split()[0])))
+    return result

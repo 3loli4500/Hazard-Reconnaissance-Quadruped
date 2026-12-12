@@ -154,3 +154,18 @@ def obj_text(mesh: Mesh, name: str) -> str:
     lines += [f'vn {x:.5f} {y:.5f} {z:.5f}' for x, y, z in mesh.normals()]
     lines += ['f ' + ' '.join(f'{i + 1}/{i + 1}/{i + 1}' for i in face) for face in mesh.faces]
     return '\n'.join(lines) + '\n'
+
+
+def parse_obj(text: str) -> Mesh:
+    """Read the vertices and triangles of an OBJ text (uvs set to zero; enough for geometry)."""
+    vertices, faces = [], []
+    for line in text.splitlines():
+        if line.startswith('v '):
+            vertices.append([float(v) for v in line.split()[1:4]])
+        elif line.startswith('f '):
+            idx = [int(token.split('/')[0]) - 1 for token in line.split()[1:]]
+            faces.extend((idx[0], idx[k], idx[k + 1]) for k in range(1, len(idx) - 1))
+    if not vertices or not faces:
+        raise ValueError('OBJ text has no vertices or faces')
+    v = np.array(vertices, dtype=float)
+    return Mesh(v, np.zeros((len(v), 2)), np.array(faces, dtype=int))

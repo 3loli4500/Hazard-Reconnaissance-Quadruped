@@ -14,6 +14,7 @@ Profile = Dict[str, Any]
 # Keys every robot profile must have: (section, key) -> "number" or "text".
 REQUIRED = {
     ('robot', 'name'): 'text',
+    ('robot', 'spawn_height'): 'number',
     ('camera', 'parent_link'): 'text',
     ('camera', 'frame_prefix'): 'text',
     ('camera', 'update_rate'): 'number',

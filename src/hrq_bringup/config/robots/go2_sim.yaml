@@ -4,7 +4,9 @@
 
 robot:
   name: go2                     # model name in Gazebo
-  spawn: {x: 0.0, y: 0.0, z: 0.375, yaw: 0.0}   # m, rad
+  # Spawn height of the trunk above the ground under the spawn point (m). Where to spawn comes
+  # from the world catalogue (hrq_worlds/config/worlds/<world>.yaml), D-022.
+  spawn_height: 0.375
   # Sensors that come with the upstream model. HRQ uses its own camera (below), so these stay off
   # (also saves GPU).
   upstream_sensors:

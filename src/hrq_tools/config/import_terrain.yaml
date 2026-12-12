@@ -12,3 +12,7 @@ import_terrain:
     spawn_search_m: 180.0       # m, search spawn candidates this far from the origin
     spawn_step_m: 5.0           # m, spacing of spawn candidates
     spawn_yaw: 0.0              # rad, robot heading at spawn
+    crop_size_m: 0.0            # m, side of a square to cut out; 0 = use the whole terrain
+    crop_center_x: 0.0          # m, crop centre in the generator's world frame
+    crop_center_y: 0.0          # m
+    crop_pixels: 257            # heightmap side after resampling (Gazebo needs 2^n + 1)

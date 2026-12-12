@@ -255,6 +255,73 @@ def flattest_spot(terrain: Terrain, offset: Tuple[float, float, float], radius_m
     return x, y, max_slope, height_at(terrain, offset, x, y)
 
 
+EARTH_RADIUS_M = 6371000.0
+
+
+@dataclass
+class Crop:
+    """A square part of a terrain, resampled and moved so its centre is the world origin."""
+
+    terrain: Terrain                        # elevation in m above the crop's lowest point
+    offset: Tuple[float, float, float]      # heightmap placement in the new world frame
+    shift: Tuple[float, float, float]       # old-frame position of the new origin (x, y, ground z)
+
+
+def crop(terrain: Terrain, offset: Tuple[float, float, float], center_x: float,
+         center_y: float, size_m: float, pixels: int) -> Crop:
+    """
+    Cut a size_m square centred on (center_x, center_y) and resample it to pixels x pixels.
+
+    Gazebo needs square heightmaps of 2^n + 1 pixels. The new world frame puts the crop centre at
+    x = y = 0 with the ground there at z = 0, as the generator does for its spawn point.
+    """
+    if pixels < 3 or (pixels - 1) & (pixels - 2):
+        raise TerrainError(f'heightmap side must be 2^n + 1 pixels, got {pixels}')
+    if size_m <= 0:
+        raise TerrainError('crop size must be positive')
+    half = size_m / 2.0
+    for x, y in ((center_x - half, center_y - half), (center_x + half, center_y + half)):
+        height_at(terrain, offset, x, y)            # raises if the square leaves the terrain
+    rows, cols = terrain.elevation.shape
+    axis = np.linspace(-half, half, pixels)
+    xs, ys = np.meshgrid(center_x + axis, center_y - axis)     # row 0 is the +y edge
+    row = (0.5 - (ys - offset[1]) / terrain.size_y) * (rows - 1)
+    col = ((xs - offset[0]) / terrain.size_x + 0.5) * (cols - 1)
+    r0 = np.clip(np.floor(row).astype(int), 0, rows - 2)
+    c0 = np.clip(np.floor(col).astype(int), 0, cols - 2)
+    fr, fc = row - r0, col - c0
+    e = terrain.elevation
+    heights = offset[2] + ((e[r0, c0] * (1 - fc) + e[r0, c0 + 1] * fc) * (1 - fr)
+                           + (e[r0 + 1, c0] * (1 - fc) + e[r0 + 1, c0 + 1] * fc) * fr)
+    ground = height_at(terrain, offset, center_x, center_y)
+    low, high = float(heights.min()), float(heights.max())
+    if high - low <= 0.0:
+        raise TerrainError('the cropped area is perfectly flat; a heightmap needs some relief')
+    cropped = Terrain(heights - low, size_m, size_m, high - low, terrain.bit_depth,
+                      terrain.world_file)
+    return Crop(cropped, (0.0, 0.0, low - ground), (center_x, center_y, ground))
+
+
+def heightmap_png(terrain: Terrain) -> bytes:
+    """Encode a terrain's elevation as a 16-bit greyscale PNG (0 = lowest, 65535 = size_z)."""
+    scaled = np.round(terrain.elevation / terrain.size_z * 65535.0)
+    buffer = io.BytesIO()
+    Image.fromarray(np.clip(scaled, 0, 65535).astype(np.uint16)).save(buffer, format='PNG')
+    return buffer.getvalue()
+
+
+def shift_spherical(spherical: Dict[str, float], dx: float, dy: float,
+                    dz: float) -> Dict[str, float]:
+    """Move the geographic origin by dx east, dy north and dz up (metres; spherical Earth)."""
+    lat = spherical['latitude_deg']
+    return {
+        'latitude_deg': lat + np.degrees(dy / EARTH_RADIUS_M),
+        'longitude_deg': spherical['longitude_deg']
+        + np.degrees(dx / (EARTH_RADIUS_M * np.cos(np.radians(lat)))),
+        'elevation': spherical['elevation'] + dz,
+    }
+
+
 def evaluate(summary: Dict[str, float], required_bit_depth: int, min_extent_m: float,
              max_extent_m: float, min_shares: Dict[str, float]) -> Tuple[bool, List[str]]:
     """Check a summary against the criteria; return (passed, list of problems)."""

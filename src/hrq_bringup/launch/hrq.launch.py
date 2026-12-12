@@ -2,17 +2,22 @@
 HRQ full system: one command for simulation, camera, safety filter, teleop and dev view.
 
 `robot:=<name>` selects `config/robots/<name>.yaml`, which holds every robot-specific value
-(SYS-MOD-03). Each subsystem except the safety filter has an `enable_<subsystem>` argument
-(SYS-MOD-07); the safety filter always runs so every motion command passes the e-stop (D-017).
+(SYS-MOD-03). `world:=<name>` selects a world from the hrq_worlds catalogue
+(`config/worlds/<name>.yaml`: world file and spawn point), or `upstream` for the robot
+simulation's own test world (D-022). Each subsystem except the safety filter has an
+`enable_<subsystem>` argument (SYS-MOD-07); the safety filter always runs so every motion
+command passes the e-stop (D-017).
 """
 
 import os
 
 from ament_index_python.packages import get_package_share_directory
 from hrq_bringup.profile import load_profile, safety_args, teleop_args
+from hrq_bringup.worlds import load_world, sim_args
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, LogInfo,
-                            OpaqueFunction, SetEnvironmentVariable)
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
+                            IncludeLaunchDescription, LogInfo, OpaqueFunction,
+                            SetEnvironmentVariable)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
@@ -41,12 +46,22 @@ def _launch_setup(context):
     if not os.path.isfile(profile_path):
         raise RuntimeError(f'robot profile not found: {profile_path}')
     profile = load_profile(profile_path)
+    worlds_share = get_package_share_directory('hrq_worlds')
+    world = load_world(os.path.join(worlds_share, 'config', 'worlds'), worlds_share,
+                       LaunchConfiguration('world').perform(context))
 
     actions = [
+        # The hrq_worlds environment hook sets this when the workspace is sourced; setting it
+        # here too keeps model:// URIs working in terminals sourced before hrq_worlds was built.
+        AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(worlds_share, 'models'),
+                                  prepend=True),
         LogInfo(msg=f'HRQ robot profile: {profile_path}'),
+        LogInfo(msg=f"HRQ world: {world['world']} ({world['file'] or 'upstream test world'}), "
+                    f"spawn {world['spawn']}"),
         _include('hrq_sim', 'sim.launch.py', {
             'robot_profile': profile_path,
             'headless': LaunchConfiguration('headless').perform(context),
+            **sim_args(world, profile['robot']['spawn_height']),
         }),
         _include('hrq_safety', 'safety.launch.py', safety_args(profile)),
     ]
@@ -70,6 +85,9 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         DeclareLaunchArgument('robot', default_value='go2_sim',
                               description='Robot profile name: config/robots/<robot>.yaml'),
+        DeclareLaunchArgument('world', default_value='hrq_terrain',
+                              description='World: a name from hrq_worlds config/worlds/ '
+                                          '(hrq_terrain) or upstream (M1 test world)'),
         DeclareLaunchArgument('headless', default_value='false',
                               description='true: Gazebo server only, no window'),
         DeclareLaunchArgument(

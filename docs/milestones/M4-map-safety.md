@@ -5,7 +5,7 @@
 | Branch | `m4-map-safety` |
 | Release | `v0.4.0` |
 | Gate | None (KPI-1 to KPI-4 measured here, re-run at acceptance) |
-| Requirements | SYS-MAP-01..05, SYS-SAF-01..04, SYS-PRF-03, SYS-PRF-07..10 |
+| Requirements | SYS-MAP-01..05, SYS-SAF-01..04, SYS-PRF-03, SYS-PRF-07..10, SYS-SIM-04 (route driver), SYS-SIM-06 (mobility report) |
 
 ## Goal
 Turn per-frame detections into a list of **confirmed** hazards with map positions, and make
@@ -44,10 +44,27 @@ Extend the M1 `safety_filter` (keep the e-stop and teleop timeout logic):
 **Check:** unit tests pass; live: walking toward a confirmed hazard stops at ≈ 1.5 m and the
 robot can back away (I confirm with the DualSense).
 
-### T3 — KPI evaluation scripts  `[SYS-PRF-03, SYS-PRF-08..10]`
+### T3 — Route driver  `[SYS-SIM-04]` (moved from M2 T5, D-034)
+1. `hrq_tools/route_driver`: a C++ node (D-028) that walks `hrq_worlds/config/test_route.yaml`
+   (read with yaml-cpp) by publishing `/hrq/cmd_vel_teleop`, so every command still passes the
+   safety filter. Turn towards the next waypoint, then walk with a simple heading controller.
+   This is a **test tool** for repeatable KPI runs, not an autonomy feature.
+2. `hrq_tools` becomes a mixed ament_cmake + ament_cmake_python package; the steering logic is a
+   ROS-free library tested with gtest.
+3. Decide first (with me): steer by the simulator's true pose or by the robot's own estimate.
+
+4. Mobility report (moved from M2 T6, D-036) `[SYS-SIM-06, BR-08]`: from the driver's runs,
+   record pass or fail per zone (flat, rolling, steep beside the embankment, plus one climb over
+   it) with the failure mode (slips, stalls, falls) in `docs/test_reports/mobility.md`. If a zone
+   fails, adjust the route to avoid it and say so in the report.
+
+**Check:** the driver completes the route headless (or reports exactly where it fails), and the
+mobility report has a result for every zone.
+
+### T4 — KPI evaluation scripts  `[SYS-PRF-03, SYS-PRF-08..10]`
 In `hrq_tools/scripts/`, each writes a Markdown result into `docs/test_reports/`:
 - `kpi_detection.py` — KPI-1 (≥ 85% of hazards that entered the view were confirmed) and
-  KPI-2 (≤ 2 false confirmed hazards per run), over 3 runs of `drive_route.py`.
+  KPI-2 (≤ 2 false confirmed hazards per run), over 3 runs of the route driver (T3).
 - `kpi_map.py` — KPI-3: share of confirmed hazards within 1.0 m of `hazards.yaml` (target ≥ 90%).
 - `kpi_safety.py` — KPI-4: 10 scripted approaches toward hazards; every one must be blocked.
 - Also report alert latency (hazard fully in view → confirmed), target ≤ 1.5 s (SYS-PRF-03).
@@ -55,13 +72,14 @@ In `hrq_tools/scripts/`, each writes a Markdown result into `docs/test_reports/`
 **Check:** all four KPI reports generated. If a KPI misses, report it honestly with the cause
 and proposed fix. Don't tune thresholds just to pass without telling me.
 
-### T4 — Close the milestone
+### T5 — Close the milestone
 Run `/close-milestone M4 v0.4.0`.
 
 ## Done checklist
 - [ ] Mapper and safety filter are robot-agnostic (frames and topics from params)
 - [ ] Confirmed hazards on the map; CSV export works
 - [ ] Forward motion blocked near hazards; reverse and turning allowed; watchdog works
+- [ ] Route driver walks the test route; mobility report per zone
 - [ ] KPI-1..KPI-4 reports in `docs/test_reports/`
 - [ ] `v0.4.0` released
 

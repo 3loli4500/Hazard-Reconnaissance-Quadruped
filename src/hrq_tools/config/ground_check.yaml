@@ -1,0 +1,13 @@
+# Defaults for scripts/ground_check.py (SYS-SIM-02). model and terrain are set per run; the
+# limits are robot-agnostic: they catch sinking, floating, falling over and slow sinking.
+ground_check:
+  ros__parameters:
+    model: ''               # robot model name in Gazebo (from the robot profile)
+    terrain: ''             # terrain model folder (hrq_worlds share/models/<name>)
+    samples: 5              # pose samples
+    interval_s: 0.5         # s between samples
+    gz_timeout_s: 10.0      # s, timeout of one `gz model` call
+    min_clearance_m: 0.10   # m, base at least this far above the ground (else sunk or fallen)
+    max_clearance_m: 0.60   # m, base at most this far above the ground (else floating)
+    max_tilt_rad: 0.35      # rad, combined roll and pitch (about 20 deg)
+    max_z_change_m: 0.02    # m, clearance change across samples while standing still

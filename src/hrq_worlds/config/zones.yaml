@@ -1,0 +1,47 @@
+# Terrain zones of the hrq_terrain world (SYS-SIM-02): the single source for zone areas, the
+# embankment of the steep zone and the rocks scattered over the whole map. World frame, metres;
+# polygons are [x, y] corners. hrq_tools build_zone_models.py builds the rock and embankment
+# models from this file; zone_report.py checks every zone and the rock coverage. Chosen from the
+# 5 m slope map of the 50 m x 50 m terrain (D-031): flat in the north-east (holds the spawn
+# point (14, 19)), rolling in the west, the steep embankment in the south-east. There is no
+# separate rocky zone: rocks cover the whole map (D-032).
+zones:
+  - name: flat
+    kind: flat
+    polygon: [[-5, 5], [25, 5], [25, 25], [-5, 25]]
+    mean_slope_deg: [0, 5]            # natural ground, pass range of the mean slope
+
+  - name: steep
+    kind: steep
+    polygon: [[3, -25], [25, -25], [25, -3], [3, -3]]
+    embankment:                       # artificial: the terrain has no slope above 20 deg (D-024)
+      artificial: true
+      x: 14                           # m, centre of the footprint
+      y: -14
+      yaw: 0.0                        # rad; the ramp rises towards +x
+      height_m: 2.0
+      ramp_deg: 22.0                  # climbing side
+      back_deg: 22.0                  # descending side
+      top_m: 2.0                      # m, flat top length
+      width_m: 5.0
+      depth_m: 0.5                    # m, reaches this far below the lowest ground underneath
+    min_slope_deg: 20                 # pass: embankment slope at least this
+
+  - name: rolling
+    kind: rolling
+    polygon: [[-25, -25], [-5, -25], [-5, 5], [-25, 5]]
+    mean_slope_deg: [5, 15]
+
+rocks:                                # scattered evenly over the whole map (D-032)
+  count: 80                           # about one rock per 30 m2
+  size_min_m: 0.08                    # m, largest dimension of a rock
+  size_max_m: 0.35
+  buried: 0.3                         # share of each rock's height below the ground
+  variants: 8                         # distinct rock meshes
+  seed: 7                             # same seed = same rocks
+  min_spacing_m: 3.0                  # m, between rock centres
+  edge_margin_m: 1.0                  # m, inside the terrain edge
+  spawn_clear_m: 3.0                  # m, no rock this close to the spawn point
+  embankment_clear_m: 1.0             # m, no rock this close to the embankment footprint
+  coverage_cell_m: 10.0               # zone_report cuts the map into cells of this side...
+  min_per_cell: 1                     # ...and every cell must hold at least this many rocks

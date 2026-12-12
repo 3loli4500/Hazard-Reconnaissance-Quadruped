@@ -1,0 +1,22 @@
+# Configuration of scripts/layout_objects.py (SYS-SIM-03, D-033): writes a starting
+# hrq_worlds/config/hazards.yaml with objects spread evenly over the map. The placement rules
+# and colours come from build_objects.yaml. Plain YAML (not a ROS node, D-028).
+seed: 11
+candidates: 60                    # best-candidate sampling: spots tried per object (more = more even)
+hazards:                          # count per class
+  at_mine: 10
+  ap_mine: 10
+  uxo_shell: 10
+distractors:
+  can: 5
+  bottle: 5
+  tyre: 3
+  rock: 3
+buried:                           # [min, max] share of the height below ground, per class
+  at_mine: [0.0, 0.4]
+  ap_mine: [0.0, 0.4]
+  uxo_shell: [0.0, 0.3]
+  tyre: [0.1, 0.3]
+  rock: [0.2, 0.4]
+rock_scale: [1.0, 2.0]            # times the rock class size (0.3 m)
+rock_variants: 8                  # rock meshes in the rocks model

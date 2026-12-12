@@ -5,6 +5,49 @@ versions follow [Semantic Versioning](https://semver.org/). Each milestone is on
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+M2 World: a 50 m x 50 m world from real elevation data with three terrain zones and rocks over
+the whole map, 30 hazards and 16 distractors from one ground-truth file, and a checked test
+route past every hazard. Evidence in [docs/test_reports/M2.md](docs/test_reports/M2.md).
+
+### Features
+- `hrq_worlds` is a data-only package with a Gazebo resource-path hook; world `hrq_terrain` from
+  the provisional UKrine terrain (SRTM elevation), cropped to 50 m x 50 m, CC0 ground texture
+  [SYS-SIM-02].
+- `hrq.launch.py world:=<name>`: the world catalogue gives the spawn point and ground height, the
+  robot profile the standing height (`world:=upstream` keeps the M1 world) [SYS-SIM-02, SYS-MOD-03].
+- Terrain tools: `terrain_report.py`, `import_terrain.py` (crop, re-centre, spawn search) and
+  `ground_check.py`; `sim_rate.py` for the real-time factor [SYS-SIM-02, SYS-PRF-06].
+- Zones in `zones.yaml`: flat, rolling and a steep 22 deg artificial embankment; 80 in-house
+  rocks spread evenly over the whole map; `build_zone_models.py` and `zone_report.py`
+  [SYS-SIM-02].
+- Hazards and distractors: in-house meshes at real size (anti-tank and anti-personnel style
+  mines, UXO shells, cans, three-part bottles, tyres, rocks) with colour variants;
+  `hazards.yaml` as the single ground truth, one static model per id in the world;
+  `layout_objects.py`, `build_objects.py` and `hazard_check.py` (also against the running
+  simulation) [SYS-SIM-03].
+- Test route `test_route.yaml` (296 m, all 30 hazards passed once at 2.5 m and in view, all zones,
+  beside the embankment); `plan_route.py` and `route_check.py` with a map image [SYS-SIM-04].
+
+### Fixes
+- `hrq.launch.py` sets the Gazebo model path itself, so a shell sourced before `hrq_worlds` was
+  built still finds the world [SYS-SIM-02].
+- `terrain_report` size limits follow the world size (now 40 to 75 m) [SYS-SIM-02].
+
+### Docs
+- Requirement changes: SYS-SIM-02 and BR-03 now ask for a ~50 m world with 3 zones and rocks
+  over the whole world (D-027, D-031, D-032); new ROS nodes are C++, non-node tools Python
+  (SYS-ENV-02, D-028).
+- Decisions D-019 to D-036; texture and elevation licences in `docs/licenses.md` [SYS-ENV-07].
+- The route driver and the mobility report move to M4 (D-034, D-036) [SYS-SIM-04, SYS-SIM-06].
+
+### Known limitations
+- Provisional terrain with no natural slope above 20 deg; the embankment stands in (#21, D-024).
+- The robot sometimes falls on gentle slopes (twice in M2's check drives) (#23).
+- No mobility report and no route driver yet (M4, D-034, D-036).
+- After a teleport, a grey shape attached to the robot can appear in front of the camera
+  (diagnostic teleports only; not seen when walking).
+
 ## [0.1.0] - 2026-12-11
 M1 Foundation: the simulated Go2 walks in Gazebo under DualSense control through the HRQ safety
 filter, and the RGB-D camera streams into ROS 2. Gate 1 passed; evidence in

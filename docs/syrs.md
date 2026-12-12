@@ -107,7 +107,7 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
 | SYS-SIM-01 | The system shall simulate the Unitree Go2 in Gazebo Harmonic, walking under the CHAMP controller | BR-01, BR-03 | D |
-| SYS-SIM-02 | The world shall be generated from real-world elevation data (gazebo\_terrain\_generator), cover about 200 m by 200 m and contain at least 4 terrain zones: flat, rolling hills, rocky and steep slope | BR-03 | I |
+| SYS-SIM-02 | The world shall be generated from real-world elevation data (gazebo\_terrain\_generator), cover about 50 m by 50 m (D-031) and contain at least 3 terrain zones (flat, rolling hills, steep slope) with rocks scattered over the whole world (D-032) | BR-03 | I |
 | SYS-SIM-03 | The world shall contain at least 10 surface hazard models along the test route, with their true positions stored in a machine-readable file | BR-03, BR-05 | I |
 | SYS-SIM-04 | The test route shall be an ordered list of waypoints that visits every zone and passes every hazard | BR-03, BR-08 | I |
 | SYS-SIM-05 | The robot shall carry a forward-facing RGB-D camera, added through an overlay without editing upstream files | BR-02, BR-05, BR-09 | I |
@@ -268,7 +268,7 @@ The reference platform is Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic, pac
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
 | SYS-ENV-01 | The system shall run on Ubuntu 24.04 LTS with ROS 2 Jazzy and Gazebo Harmonic | BR-10 | I |
-| SYS-ENV-02 | Safety- and timing-critical nodes (for example the emergency stop and the safety filter) shall be written in C++; tools, scripts and launch files in Python; other nodes in Python unless C++ is clearly better, decided case by case (D-015) | BR-10 | I |
+| SYS-ENV-02 | Every new ROS node shall be written in C++, including the safety- and timing-critical ones (for example the emergency stop and the safety filter); code that is not a ROS node (tools, scripts, launch files) in Python when that meets its performance needs (D-015, D-028) | BR-10 | I |
 | SYS-ENV-03 | A Docker image with GPU access (NVIDIA Container Toolkit) and a display shall start the full demo with one command | BR-10 | T |
 | SYS-ENV-04 | The system shall also run natively, without Docker, by following the README | BR-10 | D |
 | SYS-ENV-05 | The detector shall use an NVIDIA GPU when one is present and fall back to the CPU, at a lower rate, when not | BR-10 | T |
@@ -285,15 +285,15 @@ Every BRD requirement except the deferred BR-14 maps to at least one system requ
 | --- | --- | --- | --- | --- |
 | BR-01 Joystick control | SYS-SIM-01, SYS-TEL-01, SYS-TEL-02, SYS-OPV-04, SYS-PRF-04, SYS-ENV-06 | Test route completed | M1 | v0.1.0: SIM-01, TEL-01, TEL-02, PRF-04, ENV-06 verified. Open: OPV-04 (M5) |
 | BR-02 Live video | SYS-SIM-05, SYS-VID-01, SYS-VID-02, SYS-PRF-01 | Test route completed | M1 | v0.1.0: SIM-05, VID-02, PRF-01 verified (20 Hz). Open: VID-01 gap check needs the test route (M2 onwards) |
-| BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-PRF-06 | None | M2 | Not started |
+| BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-PRF-06 | None | M2 | v0.2.0: SIM-01 (on the terrain), SIM-02 (50 m world, 3 zones, rocks over the whole map; the steep zone is an artificial embankment, #21), SIM-03 (30 hazards, 16 distractors), SIM-04 (route checked), PRF-06 (RTF 0.86 to 1.00) verified |
 | BR-04 Hazard alerts | SYS-DET-01, SYS-DET-02, SYS-DET-04, SYS-MAP-03, SYS-OPV-02, SYS-PRF-02, SYS-PRF-03, SYS-PRF-08 | KPI-1, KPI-2 | M3 | Not started |
 | BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-01, SYS-MAP-02, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | M4 | Not started |
 | BR-06 Safety stop | SYS-TEL-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 | v0.1.0: TEL-03, PRF-05 verified. Open: SAF-01 to SAF-04, PRF-07, PRF-10 (M4; #11) |
 | BR-07 Operator view | SYS-DET-04, SYS-MAP-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 | v0.1.0: OPV-06 developer view done. Open: the rest (M5) |
-| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 | Not started |
+| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 (route), M4 (mobility report, D-036) | v0.2.0: SIM-04 verified. Open: SIM-06 (M4, D-036) |
 | BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) | v0.1.0: SIM-05, VID-02, MOD-01 to MOD-03, MOD-07 to MOD-09, ENV-07 verified. Open: MOD-04 to MOD-06, MOD-11, DET-03 |
 | BR-10 Easy setup | SYS-OPV-03, SYS-MOD-10, SYS-CM-01, SYS-CM-02, SYS-CM-07 to SYS-CM-09, SYS-ENV-01 to SYS-ENV-05 | KPI-6 | M1 (CI), M5 (Docker) | v0.1.0: CM-01, CM-07 to CM-09, MOD-10, ENV-01, ENV-02, ENV-04 done; CM-02 partly (D-011). Open: ENV-03, ENV-05, OPV-03 |
-| BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone | v0.1.0: CM-03 to CM-06, CM-10, CM-11 met for M1. Open: MOD-11 (M5) |
+| BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone | v0.1.0, v0.2.0: CM-03 to CM-06, CM-10, CM-11 met for M1 and M2. Open: MOD-11 (M5) |
 | BR-12 Simulation-trained model | SYS-DET-03, SYS-MOD-06 | KPI-1 | M3 | Not started |
 | BR-13 Real-image evaluation | SYS-DET-05 | None | M3 or M5, if time allows | Not started |
 | BR-14 Physical robot | None, deferred | None | Future phase | Deferred |

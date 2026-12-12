@@ -3,7 +3,8 @@
 Build the terrain-zone models (rocks, steep embankment) from hrq_worlds/config/zones.yaml.
 
 Writes into the hrq_worlds source folder (`worlds_dir`), placed on the terrain model's ground:
-  models/<rocks_model>/      seeded rock meshes and one static model with every rock
+  models/<rocks_model>/      seeded rock meshes and one static model with every rock, scattered
+                             evenly over the whole map, clear of the spawn and the embankment
   models/<embankment_model>/ the earth embankment of the steep zone
 Rocks and the embankment rest on the heightmap (z from the terrain), rocks partly buried. Run it
 after import_terrain.py whenever zones.yaml or the terrain changes, then commit the files.
@@ -21,7 +22,8 @@ import sys
 from hrq_tools.meshes import embankment, obj_text, rock
 from hrq_tools.terrain import load_terrain, parse_offset, read_files, TerrainError
 from hrq_tools.terrain_model import embankment_sdf, feature_config, rocks_sdf
-from hrq_tools.zones import (embankment_placement, place_rocks, validate_zones, ZoneError)
+from hrq_tools.zones import (embankment_placement, embankment_polygon, place_rocks,
+                             validate_zones, ZoneError)
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -36,6 +38,7 @@ class BuildZoneModels(Node):
         self.declare_parameter('worlds_dir', '')
         self.declare_parameter('zones_file', 'config/zones.yaml')
         self.declare_parameter('terrain_model', 'hrq_terrain')
+        self.declare_parameter('catalogue', 'config/worlds/hrq_terrain.yaml')
         self.declare_parameter('rocks_model', 'hrq_rocks')
         self.declare_parameter('embankment_model', 'hrq_embankment')
         self.declare_parameter('rock_subdivisions', 2)
@@ -64,24 +67,28 @@ class BuildZoneModels(Node):
         terrain_dir = os.path.join(root, 'models', p['terrain_model'])
         try:
             with open(os.path.join(root, p['zones_file']), encoding='utf-8') as handle:
-                zones = validate_zones(yaml.safe_load(handle))
+                data = yaml.safe_load(handle)
+            zones, rock_spec = validate_zones(data), data['rocks']
             terrain = load_terrain(terrain_dir)
             offset = parse_offset(read_files(terrain_dir)[terrain.world_file].decode('utf-8'))
-            rocky = [z for z in zones if z['kind'] == 'rocky']
+            with open(os.path.join(root, p['catalogue']), encoding='utf-8') as handle:
+                spawn = yaml.safe_load(handle)['spawn']
             steep = [z for z in zones if z['kind'] == 'steep']
-            if len(rocky) != 1 or len(steep) != 1:
-                raise ZoneError('need exactly one rocky and one steep zone')
-            written = self._rocks(rocky[0], terrain, offset)
+            if len(steep) != 1:
+                raise ZoneError('need exactly one steep zone')
+            keep_out = [embankment_polygon(steep[0]['embankment'],
+                                           rock_spec['embankment_clear_m'])]
+            written = self._rocks(rock_spec, terrain, offset,
+                                  (float(spawn['x']), float(spawn['y'])), keep_out)
             self._embankment(steep[0], terrain, offset)
-        except (OSError, TerrainError, ZoneError, yaml.YAMLError) as error:
-            log.error(f'FAIL: {error}')
+        except (OSError, KeyError, TerrainError, ZoneError, yaml.YAMLError) as error:
+            log.error(f'FAIL: {type(error).__name__}: {error}')
             return 1
-        log.info(f'{written} rocks in zone {rocky[0]["name"]}; embankment in zone '
-                 f'{steep[0]["name"]}')
+        log.info(f'{written} rocks over the whole map; embankment in zone {steep[0]["name"]}')
         return 0
 
-    def _rocks(self, zone, terrain, offset) -> int:
-        p, spec = self.p, zone['rocks']
+    def _rocks(self, spec, terrain, offset, spawn, keep_out) -> int:
+        p = self.p
         name = p['rocks_model']
         mesh_rng = np.random.default_rng([int(spec['seed']), 1])
         heights = []
@@ -91,14 +98,13 @@ class BuildZoneModels(Node):
             heights.append(float(np.ptp(mesh.vertices[:, 2])))
             self._write(os.path.join('models', name, 'meshes', f'rock_{k}.obj'),
                         obj_text(mesh, f'rock_{k}'))
-        instances = place_rocks(spec, [tuple(v) for v in zone['polygon']], terrain, offset,
-                                heights)
+        instances = place_rocks(spec, terrain, offset, heights, spawn, keep_out)
         base = f'model://{name}/'
         self._write(os.path.join('models', name, 'model.sdf'), rocks_sdf(
             name, instances, base + 'meshes/rock_{variant}.obj', base + p['rock_albedo'],
             base + p['rock_normal']))
         self._write(os.path.join('models', name, 'model.config'), feature_config(
-            name, f"Rocks of zone {zone['name']}: {len(instances)} seeded instances "
+            name, f'Rocks scattered over the whole map: {len(instances)} seeded instances '
                   f"(seed {spec['seed']}). Texture: ambientCG Rock030 (CC0)."))
         return len(instances)
 

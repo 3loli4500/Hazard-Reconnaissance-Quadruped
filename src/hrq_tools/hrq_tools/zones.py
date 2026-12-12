@@ -6,31 +6,43 @@ the terrain model in hrq_worlds). A zone file looks like:
 
     zones:
       - name: flat
-        kind: flat                      # flat | rolling | rocky | steep
-        polygon: [[-10, 45], [40, 45], [40, 95], [-10, 95]]
+        kind: flat                      # flat | rolling | steep
+        polygon: [[0, 5], [25, 5], [25, 25], [0, 25]]
         mean_slope_deg: [0, 5]          # pass range of the natural ground (flat, rolling)
-      - name: rocky
-        kind: rocky
-        polygon: [...]
-        rocks: {count: 80, size_min_m: 0.08, size_max_m: 0.45, buried: 0.3, variants: 8,
-                seed: 7, min_spacing_m: 0.3}
       - name: steep
         kind: steep
         polygon: [...]
-        embankment: {x: -20, y: -68, yaw: 0, height_m: 3, ramp_deg: 22, back_deg: 22,
-                     top_m: 3, width_m: 6, depth_m: 0.5, artificial: true}
+        embankment: {x: 15, y: -15, yaw: 0, height_m: 2, ramp_deg: 22, back_deg: 22,
+                     top_m: 2, width_m: 5, depth_m: 0.5, artificial: true}
         min_slope_deg: 20
+    rocks:                              # scattered over the whole map (D-032)
+      count: 80
+      size_min_m: 0.08
+      size_max_m: 0.35
+      buried: 0.3                       # share of each rock's height below ground
+      variants: 8                       # rock meshes
+      seed: 7
+      min_spacing_m: 3.5
+      edge_margin_m: 1.0                # inside the terrain edge
+      spawn_clear_m: 3.0                # no rock this close to the spawn point
+      embankment_clear_m: 1.0           # no rock this close to the embankment footprint
+      coverage_cell_m: 10.0             # the map is cut into square cells of this side...
+      min_per_cell: 1                   # ...and every cell must hold this many rocks
 """
 
 from dataclasses import dataclass
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 import xml.etree.ElementTree as ET
 
-from hrq_tools.terrain import height_at, slope_deg, Terrain
+from hrq_tools.spread import spread_points, SpreadError
+from hrq_tools.terrain import height_at, slope_deg, Terrain, terrain_bounds
 import numpy as np
 
-KINDS = ('flat', 'rolling', 'rocky', 'steep')
+KINDS = ('flat', 'rolling', 'steep')
+ROCK_KEYS = ('count', 'size_min_m', 'size_max_m', 'variants', 'min_spacing_m',
+             'coverage_cell_m', 'min_per_cell')
+ROCK_KEYS_ZERO_OK = ('buried', 'seed', 'edge_margin_m', 'spawn_clear_m', 'embankment_clear_m')
 Polygon = List[Tuple[float, float]]
 Offset = Tuple[float, float, float]
 
@@ -69,16 +81,6 @@ def validate_zones(data: Any) -> List[Dict[str, Any]]:
             rng = zone.get('mean_slope_deg')
             if not isinstance(rng, list) or len(rng) != 2 or rng[0] >= rng[1]:
                 raise ZoneError(f'{name}: mean_slope_deg must be [min, max]')
-        if zone['kind'] == 'rocky':
-            rocks = zone.get('rocks')
-            if not isinstance(rocks, dict):
-                raise ZoneError(f'{name}: rocky zone needs a "rocks" block')
-            for key in ('count', 'size_min_m', 'size_max_m', 'variants', 'min_spacing_m'):
-                _number(rocks, key, name)
-            _number(rocks, 'buried', name, positive=False)
-            _number(rocks, 'seed', name, positive=False)
-            if rocks['size_min_m'] > rocks['size_max_m']:
-                raise ZoneError(f'{name}: size_min_m is larger than size_max_m')
         if zone['kind'] == 'steep':
             bank = zone.get('embankment')
             if not isinstance(bank, dict):
@@ -88,7 +90,21 @@ def validate_zones(data: Any) -> List[Dict[str, Any]]:
             for key in ('x', 'y', 'yaw'):
                 _number(bank, key, name, positive=False)
             _number(zone, 'min_slope_deg', name)
+    validate_rocks(data.get('rocks'))
     return data['zones']
+
+
+def validate_rocks(rocks: Any) -> Dict[str, Any]:
+    """Return the top-level rocks block if it is valid, else raise ZoneError."""
+    if not isinstance(rocks, dict):
+        raise ZoneError('zone file needs a top-level "rocks" block')
+    for key in ROCK_KEYS:
+        _number(rocks, key, 'rocks')
+    for key in ROCK_KEYS_ZERO_OK:
+        _number(rocks, key, 'rocks', positive=False)
+    if rocks['size_min_m'] > rocks['size_max_m']:
+        raise ZoneError('rocks: size_min_m is larger than size_max_m')
+    return rocks
 
 
 def inside(polygon: Polygon, x: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -138,35 +154,52 @@ class RockInstance:
     size: float
 
 
-def place_rocks(spec: Dict[str, Any], polygon: Polygon, terrain: Terrain, offset: Offset,
-                heights: List[float]) -> List[RockInstance]:
+def place_rocks(spec: Dict[str, Any], terrain: Terrain, offset: Offset, heights: List[float],
+                spawn: Tuple[float, float],
+                keep_out: Sequence[Polygon] = ()) -> List[RockInstance]:
     """
-    Scatter rocks inside the polygon, seeded; each rests on the ground, partly buried.
+    Scatter rocks evenly over the whole terrain, seeded; each rests on the ground, partly buried.
 
     heights[k] is the height of mesh variant k at size 1 (its bottom is at z = 0). Rocks keep
-    min_spacing_m between centres; a rock is buried by `buried` times its height.
+    min_spacing_m between centres, edge_margin_m inside the terrain edge, spawn_clear_m from the
+    spawn point and stay out of the keep_out polygons; a rock is buried by `buried` times its
+    height. Positions come from best-candidate sampling, so the rocks cover the map evenly.
     """
     rng = np.random.default_rng(int(spec['seed']))
-    pts = np.array(polygon, dtype=float)
-    (x_lo, y_lo), (x_hi, y_hi) = pts.min(axis=0), pts.max(axis=0)
+    x0, x1, y0, y1 = terrain_bounds(terrain, offset)
+    m = spec['edge_margin_m']
+
+    def accept(x: float, y: float) -> bool:
+        if math.hypot(x - spawn[0], y - spawn[1]) < spec['spawn_clear_m']:
+            return False
+        return not any(bool(inside(p, x, y)) for p in keep_out)
+    try:
+        points = spread_points(rng, int(spec['count']), (x0 + m, x1 - m, y0 + m, y1 - m),
+                               spec['min_spacing_m'], accept)
+    except SpreadError as error:
+        raise ZoneError(f'rocks: {error}') from error
     placed: List[RockInstance] = []
-    attempts = 0
-    while len(placed) < int(spec['count']):
-        attempts += 1
-        if attempts > 200 * int(spec['count']):
-            raise ZoneError('could not fit the rocks; lower count or min_spacing_m')
-        x, y = rng.uniform(x_lo, x_hi), rng.uniform(y_lo, y_hi)
-        if not inside(polygon, x, y) or any(
-                math.hypot(x - r.x, y - r.y) < spec['min_spacing_m'] for r in placed):
-            continue
+    for x, y in points:
         variant = int(rng.integers(int(spec['variants'])))
         size = float(rng.uniform(spec['size_min_m'], spec['size_max_m']))
-        ground = height_at(terrain, offset, x, y)
-        z = ground - spec['buried'] * heights[variant] * size
+        z = height_at(terrain, offset, x, y) - spec['buried'] * heights[variant] * size
         placed.append(RockInstance(variant, x, y, z, float(rng.uniform(-0.2, 0.2)),
                                    float(rng.uniform(-0.2, 0.2)),
                                    float(rng.uniform(-math.pi, math.pi)), size))
     return placed
+
+
+def rock_coverage(rocks: Sequence[Tuple[float, float]], bounds: Tuple[float, float, float, float],
+                  cell_m: float) -> np.ndarray:
+    """Count the rocks in each square cell of the map; returns a (rows, cols) array."""
+    x0, x1, y0, y1 = bounds
+    cols, rows = max(1, int(round((x1 - x0) / cell_m))), max(1, int(round((y1 - y0) / cell_m)))
+    counts = np.zeros((rows, cols), dtype=int)
+    for x, y in rocks:
+        col = min(cols - 1, max(0, int((x - x0) / (x1 - x0) * cols)))
+        row = min(rows - 1, max(0, int((y - y0) / (y1 - y0) * rows)))
+        counts[row, col] += 1
+    return counts
 
 
 def embankment_footprint(bank: Dict[str, Any]) -> Tuple[float, float]:
@@ -174,6 +207,15 @@ def embankment_footprint(bank: Dict[str, Any]) -> Tuple[float, float]:
     length = (bank['height_m'] / math.tan(math.radians(bank['ramp_deg'])) + bank['top_m']
               + bank['height_m'] / math.tan(math.radians(bank['back_deg'])))
     return length, bank['width_m']
+
+
+def embankment_polygon(bank: Dict[str, Any], margin_m: float = 0.0) -> Polygon:
+    """Corners of the embankment's ground footprint, grown by margin_m on every side."""
+    length, width = embankment_footprint(bank)
+    hl, hw = length / 2.0 + margin_m, width / 2.0 + margin_m
+    c, s = math.cos(bank['yaw']), math.sin(bank['yaw'])
+    return [(bank['x'] + c * u - s * w, bank['y'] + s * u + c * w)
+            for u, w in ((-hl, -hw), (hl, -hw), (hl, hw), (-hl, hw))]
 
 
 def embankment_placement(bank: Dict[str, Any], terrain: Terrain,
@@ -202,10 +244,6 @@ def zone_verdict(zone: Dict[str, Any], measured: Dict[str, float]) -> Tuple[bool
         lo, hi = zone['mean_slope_deg']
         ok = lo <= measured['mean_deg'] <= hi
         return ok, f"mean slope {measured['mean_deg']:.1f} deg (needs {lo:g} to {hi:g})"
-    if kind == 'rocky':
-        need = int(zone['rocks']['count'])
-        ok = measured.get('rocks', 0) >= need
-        return ok, f"{measured.get('rocks', 0):.0f} rocks inside (needs {need})"
     need = zone['min_slope_deg']
     ok = measured.get('feature_slope_deg', 0.0) >= need
     return ok, (f"embankment slope {measured.get('feature_slope_deg', 0.0):.1f} deg "

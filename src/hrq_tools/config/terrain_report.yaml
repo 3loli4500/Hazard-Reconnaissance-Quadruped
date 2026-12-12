@@ -6,8 +6,8 @@ terrain_report:
     rolling_max_deg: 15.0     # deg, rolling hills are flat_max_deg to this slope
     steep_min_deg: 20.0       # deg, steep slope is above this
     required_bit_depth: 16    # heightmap bits (Gazebo Harmonic output)
-    min_extent_m: 75.0        # m, each side of the area at least
-    max_extent_m: 150.0       # m, each side of the area at most (SYS-SIM-02: about 100 m, D-027)
+    min_extent_m: 40.0        # m, each side of the area at least
+    max_extent_m: 75.0        # m, each side of the area at most (SYS-SIM-02: about 50 m, D-031)
     min_flat_share: 0.10      # share of the area that must be flat
     min_rolling_share: 0.10   # share that must be rolling
     min_steep_share: 0.03     # share that must be steep

@@ -1,10 +1,11 @@
 # Defaults for scripts/build_zone_models.py (SYS-SIM-02). worlds_dir is set per run; the zone
-# layout, rock counts and embankment size live in hrq_worlds/config/zones.yaml.
+# layout, the rock scatter and the embankment size live in hrq_worlds/config/zones.yaml.
 build_zone_models:
   ros__parameters:
     worlds_dir: ''                      # hrq_worlds source folder (files are written and committed)
     zones_file: config/zones.yaml       # inside worlds_dir
     terrain_model: hrq_terrain          # the ground the models rest on
+    catalogue: config/worlds/hrq_terrain.yaml   # spawn point (rocks keep clear of it)
     rocks_model: hrq_rocks
     embankment_model: hrq_embankment
     rock_subdivisions: 2                # icosphere subdivisions: 2 = 320 triangles per rock

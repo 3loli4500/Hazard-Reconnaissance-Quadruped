@@ -211,6 +211,13 @@ def _grid_index(terrain: Terrain, offset: Tuple[float, float, float],
     return row, col
 
 
+def terrain_bounds(terrain: Terrain,
+                   offset: Tuple[float, float, float]) -> Tuple[float, float, float, float]:
+    """Return the terrain's (min x, max x, min y, max y) in world metres."""
+    return (offset[0] - terrain.size_x / 2.0, offset[0] + terrain.size_x / 2.0,
+            offset[1] - terrain.size_y / 2.0, offset[1] + terrain.size_y / 2.0)
+
+
 def height_at(terrain: Terrain, offset: Tuple[float, float, float], x: float, y: float) -> float:
     """Ground height in world coordinates at (x, y), bilinear between pixels."""
     rows, cols = terrain.elevation.shape

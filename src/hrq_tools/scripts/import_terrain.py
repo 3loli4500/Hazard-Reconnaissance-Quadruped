@@ -5,7 +5,7 @@ Import a generated terrain into hrq_worlds as a Gazebo model, world and catalogu
 Reads gazebo_terrain_generator output (`.zip` or folder) and writes, under `worlds_dir`
 (the hrq_worlds source folder):
   models/<name>/model.sdf, model.config, materials/textures/height_map.png
-  worlds/<name>.sdf
+  worlds/<name>.sdf           (the terrain plus the models listed in `includes`)
   config/worlds/<name>.yaml   (world file and spawn point for hrq_bringup)
 Only the heightmap is used: never the satellite texture or buildings (D-019, D-020). The
 ground texture files must already be in the model folder. With crop_size_m > 0 the importer cuts
@@ -30,6 +30,7 @@ from hrq_tools.terrain_model import (catalogue_entry, model_config, model_sdf, T
                                      world_sdf)
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 
 HEIGHTMAP = 'materials/textures/height_map.png'
 
@@ -62,6 +63,7 @@ class ImportTerrain(Node):
         self.declare_parameter('crop_center_x', 0.0)
         self.declare_parameter('crop_center_y', 0.0)
         self.declare_parameter('crop_pixels', 257)
+        self.declare_parameter('includes', Parameter.Type.STRING_ARRAY)
         self.p = {name: value.value for name, value in self._parameters.items()}
 
     def _write(self, rel: str, data) -> None:
@@ -79,6 +81,12 @@ class ImportTerrain(Node):
                       '(the hrq_worlds source folder)')
             return 1
         model_dir = os.path.join('models', p['name'])
+        includes = [name for name in (p['includes'] or []) if name]
+        for name in includes:
+            if not os.path.isfile(os.path.join(p['worlds_dir'], 'models', name, 'model.sdf')):
+                log.error(f'FAIL: included model missing: models/{name}/model.sdf '
+                          '(run build_zone_models.py first)')
+                return 1
         for texture in (p['diffuse'], p['normal']):
             if not os.path.isfile(os.path.join(p['worlds_dir'], model_dir, texture)):
                 log.error(f'FAIL: ground texture missing: {model_dir}/{texture}')
@@ -118,7 +126,7 @@ class ImportTerrain(Node):
         self._write(os.path.join(model_dir, 'model.sdf'), model_sdf(model))
         self._write(os.path.join(model_dir, 'model.config'), model_config(model))
         self._write(os.path.join('worlds', f"{p['name']}.sdf"),
-                    world_sdf(model, spherical, p['step_size_s']))
+                    world_sdf(model, spherical, p['step_size_s'], includes))
         self._write(os.path.join('config', 'worlds', f"{p['name']}.yaml"),
                     catalogue_entry(model, spawn, p['spawn_yaw']))
         log.info(f'terrain {size[0]:.1f} x {size[1]:.1f} m, relief {size[2]:.1f} m, '

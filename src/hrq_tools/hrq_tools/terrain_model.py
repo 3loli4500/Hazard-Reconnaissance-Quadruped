@@ -83,6 +83,10 @@ def model_config(m: TerrainModel) -> str:
 """
 
 
+OBJECTS_BEGIN = '    <!-- hrq:objects begin (written by build_objects.py from hazards.yaml) -->'
+OBJECTS_END = '    <!-- hrq:objects end -->'
+
+
 def world_sdf(m: TerrainModel, spherical: Dict[str, float], step_size_s: float,
               includes: Sequence[str] = ()) -> str:
     """
@@ -142,7 +146,9 @@ def world_sdf(m: TerrainModel, spherical: Dict[str, float], step_size_s: float,
     <include>
       <uri>model://{m.name}</uri>
     </include>
-{extra}  </world>
+{extra}{OBJECTS_BEGIN}
+{OBJECTS_END}
+  </world>
 </sdf>
 """
 
@@ -250,3 +256,60 @@ def embankment_sdf(name: str, pose: Tuple[float, float, float, float], mesh_uri:
   </model>
 </sdf>
 """
+
+
+def object_sdf(placed, mesh_uri: str, scale: float, material: str,
+               transparency: float = 0.0) -> str:
+    """
+    Return one static top-level object model, named after its id, for the world file.
+
+    placed is an hrq_tools.objects.Placed; material is a <material> element (see plain_material).
+    The mesh is both the visual and the collision; transparency 0 is opaque, 1 invisible.
+    """
+    p = placed
+    geometry = (f'<geometry><mesh><uri>{mesh_uri}</uri><scale>{scale:.3f} {scale:.3f} '
+                f'{scale:.3f}</scale></mesh></geometry>')
+    kind = 'hazard' if p.is_hazard else 'distractor'
+    see_through = (f'\n          <transparency>{transparency:.2f}</transparency>'
+                   if transparency > 0.0 else '')
+    return f"""    <model name="{p.name}">
+      <!-- {kind}: {p.cls}{'' if p.variant is None else ' ' + p.variant} -->
+      <static>true</static>
+      <pose>{p.x:.3f} {p.y:.3f} {p.z:.4f} {p.roll:.4f} {p.pitch:.4f} {p.yaw:.4f}</pose>
+      <link name="body">
+        <collision name="collision">
+          {geometry}
+        </collision>
+        <visual name="visual">
+          {geometry}
+          {material}{see_through}
+        </visual>
+      </link>
+    </model>
+"""
+
+
+def plain_material(rgba: Sequence[float], roughness: float) -> str:
+    """Return a plain-colour PBR <material> from [r, g, b] (an alpha, if given, is ignored)."""
+    r, g, b = rgba[:3]
+    return f"""<material>
+            <ambient>{r:.3f} {g:.3f} {b:.3f} 1</ambient>
+            <diffuse>{r:.3f} {g:.3f} {b:.3f} 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+            <pbr><metal><roughness>{roughness:g}</roughness><metalness>0</metalness></metal></pbr>
+          </material>"""
+
+
+def texture_material(albedo: str, normal: str) -> str:
+    """Return the textured <material> the rocks use (albedo and normal map)."""
+    return _material(albedo, normal)
+
+
+def replace_objects_block(world_xml: str, block: str) -> str:
+    """Return the world text with everything between the object markers replaced by block."""
+    start, end = world_xml.find(OBJECTS_BEGIN), world_xml.find(OBJECTS_END)
+    if start < 0 or end < start or world_xml.count(OBJECTS_BEGIN) != 1:
+        raise ValueError('the world file has no single hrq:objects marker pair; re-run '
+                         'import_terrain.py to add it')
+    head = world_xml[:start + len(OBJECTS_BEGIN)]
+    return head + '\n' + block + world_xml[end:]

@@ -1,0 +1,34 @@
+# Configuration of scripts/plan_route.py and scripts/route_check.py (SYS-SIM-04, D-035): the rules
+# of the test route hrq_worlds/config/test_route.yaml. Plain YAML (these tools are not ROS
+# nodes, D-028). Object, rock, zone and spawn files come from build_objects.yaml.
+build_objects: ''                   # '' = the installed hrq_tools/config/build_objects.yaml
+route_file: config/test_route.yaml  # inside the hrq_worlds folder
+
+clearance:                          # smallest distance from the route centre line (m)
+  hazard_m: 2.0                     # never near enough for the safety stop (1.5 m, SYS-SAF-01)
+  distractor_m: 1.0
+  rock_m: 0.6                       # from the scattered rocks' centres
+  embankment_m: 1.0                 # from the embankment footprint: the route passes beside it
+  edge_m: 1.0                       # from the map edge
+
+view:                               # a hazard counts as seen when, somewhere on the route, it is
+  min_range_m: 1.0                  # this far away...
+  max_range_m: 4.0
+  half_angle_deg: 30.0              # ...and within this angle of the walking direction (a test
+                                    # criterion, narrower than the camera)
+
+pass:                               # how each hazard is passed (plan_route.py)
+  offsets_m: [2.5, 2.25, 2.75, 3.0] # closest approach beside the hazard; the first that fits
+                                    # (a rock or object can block a spot)
+  approach_m: 3.0                   # straight walk towards the pass point...
+  approach_deg: [60.0, 50.0, 70.0]  # ...on a heading turned this far towards the hazard
+  exit_m: 2.0                       # straight walk past the hazard after the pass point
+  directions: 24                    # walking directions tried per hazard
+  min_seen_m: 0.5                   # each leg alone keeps the hazard in view this long
+  turn_cost_m: 1.0                  # leg choice: 1 rad of heading change costs this many m
+
+embankment_visit_m: 3.0             # the route comes this close to the embankment footprint
+grid_cell_m: 0.25                   # planner grid between the hazard passes
+sample_step_m: 0.1                  # route_check samples the route this often
+start_tolerance_m: 0.3              # the route starts and ends this close to the spawn point
+walk_speed_mps: 0.3                 # for the time estimate only

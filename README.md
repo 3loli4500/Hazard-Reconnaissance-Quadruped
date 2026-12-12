@@ -25,6 +25,7 @@ Built on ROS 2 Jazzy and Gazebo Harmonic, with a modular, robot-agnostic design.
 ```bash
 cd ~/HRQ_ws
 source /opt/ros/jazzy/setup.bash
+git lfs pull                                 # meshes, textures and the detection model
 vcs import src/external < hrq.repos
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
@@ -33,7 +34,8 @@ ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim
 ```
 Connect a DualSense (USB or Bluetooth). After about 30 s the robot stands: hold **R1** and use
 the left stick to move, the right stick to turn. **Circle** is the emergency stop, **Options**
-resets it. Add `enable_devview:=true` for the Foxglove developer view; all launch arguments are in
+resets it. Add `enable_devview:=true` for the Foxglove developer view (`ws://localhost:8766`), where
+`/hrq/detections/image` shows the boxes around detected hazards; all launch arguments are in
 [`hrq_bringup`](src/hrq_bringup/README.md).
 
 Architecture diagram and results are added as milestones complete.

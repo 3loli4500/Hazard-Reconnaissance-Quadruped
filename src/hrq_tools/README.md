@@ -2,8 +2,16 @@
 
 Data capture, automatic labelling, model training, route driving and KPI evaluation scripts.
 
-Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`. More scripts come in M2
-to M5.
+Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
+`terrain_report.py`, `import_terrain.py`,
+`sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
+`build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`. The route driver
+comes in M4 (D-034); more scripts come in M3 to M5.
+
+Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
+`layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,
+are plain Python command-line tools: `argparse` plus a YAML file in `config/`, still started
+with `ros2 run`. The older Python tool nodes stay as they are.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
@@ -72,6 +80,263 @@ shape of the injected message), `enable_button` (5), `forward_axis` (1), `estop_
 `reset_button` (9) (must match `hrq_teleop/config/dualsense.yaml`), `trials` (20),
 `max_drive_latency_ms` (200), `max_estop_latency_ms` (100), `moving_epsilon` (0.01 m/s),
 `publish_rate_hz` (20), `response_timeout_s` (2.0), `discovery_wait_s` (2.0).
+
+### `terrain_report.py` (SYS-SIM-02)
+Reads a gazebo_terrain_generator result (`.zip` or unpacked folder: a `.world` file with an
+inline `<heightmap>` and its 16-bit PNG) and reports the extent, metres per pixel, bit depth,
+elevation range, slope percentiles and the share of flat, rolling and steep ground. Exit code
+0 = 16-bit, both sides within the extent limits and every slope class above its minimum share;
+1 otherwise. No ROS topics. Logic in `hrq_tools/terrain.py` (no ROS, unit tested); M2 T3 reuses it
+for per-zone slopes.
+
+```bash
+ros2 run hrq_tools terrain_report.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/terrain_report.yaml \
+  -p terrain:=$HOME/hrq_data/terrain_raw/<name>.zip
+```
+
+`config/terrain_report.yaml`: `terrain` (path), `flat_max_deg` (5), `rolling_max_deg` (15),
+`steep_min_deg` (20), `required_bit_depth` (16), `min_extent_m` (75), `max_extent_m` (150),
+`min_flat_share` (0.10), `min_rolling_share` (0.10), `min_steep_share` (0.03).
+
+### `import_terrain.py` (SYS-SIM-02)
+Turns a gazebo_terrain_generator result into the `hrq_worlds` terrain, so a new area replaces
+the old one with one command (issue #21). It writes into the `hrq_worlds` source folder:
+
+- `models/<name>/model.sdf`, `model.config`, `materials/textures/height_map.png`. The
+  collision `<pose>` and the visual `<pos>` get the same offset, because DART and the renderer
+  each read only one of them. The importer refuses input where they differ.
+- `worlds/<name>.sdf`: the terrain plus the systems the robot needs.
+- `config/worlds/<name>.yaml`: the world catalogue entry, with the spawn point (the flattest
+  patch near the origin) and the ground height there.
+
+It copies only the heightmap: never the satellite texture or the buildings (D-019, D-020). The
+CC0 ground texture must already be in the model folder. No ROS topics. Exit code 0 = files
+written. Logic is in `hrq_tools/terrain.py` and `hrq_tools/terrain_model.py` (no ROS, unit
+tested). Commit the written files.
+
+```bash
+ros2 run hrq_tools import_terrain.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/import_terrain.yaml \
+  -p terrain:=$HOME/hrq_data/terrain_raw/<name>.zip -p worlds_dir:=$PWD/src/hrq_worlds
+```
+
+`config/import_terrain.yaml`:
+- `terrain` and `worlds_dir`: paths.
+- `name`: `hrq_terrain`.
+- `diffuse` and `normal`: texture paths inside the model folder.
+- `texture_size_m`: 4.
+- `step_size_s`: 0.001.
+- `spawn_radius_m` (10), `spawn_search_m` (180), `spawn_step_m` (5) and `spawn_yaw` (0).
+- `spawn_center_x` and `spawn_center_y` (0): where to search for the spawn point.
+- `crop_size_m` (0 = whole terrain), `crop_center_x` and `crop_center_y` (0): crop a square from
+  the terrain, in the generator's frame.
+- `crop_pixels` (257): heightmap side after resampling; Gazebo needs 2^n + 1.
+- `includes` (`[hrq_rocks, hrq_embankment]`): models added to the world. The importer fails if
+  one is missing, so run `build_zone_models.py` first.
+
+With a crop, the square's centre becomes the world origin, with the ground at z = 0 there. The
+geographic origin moves with it.
+
+### `build_zone_models.py` (SYS-SIM-02)
+Builds the terrain-zone models from `hrq_worlds/config/zones.yaml` and writes them into the
+`hrq_worlds` source folder:
+
+- `models/hrq_rocks/`: seeded low-poly rock meshes, plus one static model holding every rock.
+  The rocks (the `rocks:` block of `zones.yaml`) are spread evenly over the whole map by
+  best-candidate sampling, clear of the spawn point (read from the world catalogue) and the
+  embankment. Each rock rests on the heightmap and is partly buried.
+- `models/hrq_embankment/`: the steep zone's earth embankment. Its faces reach below the lowest
+  ground underneath, so no gap shows on sloping ground.
+
+The same seed gives the same rocks. No ROS topics. Logic is in `hrq_tools/zones.py` and
+`hrq_tools/meshes.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools build_zone_models.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/build_zone_models.yaml \
+  -p worlds_dir:=$PWD/src/hrq_worlds
+```
+
+`config/build_zone_models.yaml`:
+- `worlds_dir`, `zones_file` and `catalogue` (the world catalogue with the spawn point): paths.
+- `terrain_model`, `rocks_model` and `embankment_model`: model names.
+- `rock_subdivisions` (2), `rock_roughness` (0.25), `rock_flatness` (0.6): rock shape.
+- Texture paths, and `ground_texture_m` (4).
+
+### `zone_report.py` (SYS-SIM-02)
+Checks every zone in `zones.yaml` against its criteria:
+
+- flat and rolling zones: the mean slope of the heightmap inside the polygon;
+- the steep zone: the slope of the embankment's ramp faces, read from its mesh;
+- the rocks: at least `count` of them, and every `coverage_cell_m` square cell of the map holds
+  at least `min_per_cell` (D-032).
+
+It also prints each zone's ground slope (mean, p90, max) and area. Exit code 0 = every zone
+passes, all three kinds are present and the rocks cover the map.
+
+```bash
+ros2 run hrq_tools zone_report.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/zone_report.yaml \
+  -p worlds_dir:=$(ros2 pkg prefix hrq_worlds)/share/hrq_worlds
+```
+
+`config/zone_report.yaml`:
+- `worlds_dir` and `zones_file`: paths.
+- Model names.
+- `max_walkable_face_deg` (60): faces steeper than this count as walls and are ignored.
+
+### `layout_objects.py` (SYS-SIM-03)
+Plain CLI. Writes a starting `hrq_worlds/config/hazards.yaml`: the hazards and distractors spread
+evenly over the whole map by seeded best-candidate sampling (D-033). Hazards are placed first,
+then the distractors around them. Every spot keeps the placement rules of `build_objects.yaml`.
+Colour variants are used in turn, and yaw and burial are random within the configured ranges.
+The file is the ground truth from then on; re-run this only for a fresh layout. Exit code 1 (and
+nothing written) if the objects do not fit.
+
+```bash
+ros2 run hrq_tools layout_objects.py --worlds-dir $PWD/src/hrq_worlds [--config <yaml>]
+```
+
+`config/layout_objects.yaml`:
+- `seed` (11) and `candidates` (60, spots tried per object; more gives a more even spread).
+- `hazards` and `distractors`: count per class (10 + 10 + 10; 5 cans, 5 bottles, 3 tyres,
+  3 rocks).
+- `buried`: `[min, max]` per class.
+- `rock_scale` (`[1, 2]`) and `rock_variants` (8).
+
+### `build_objects.py` (SYS-SIM-03)
+Plain CLI. Reads `hrq_worlds/config/hazards.yaml`, checks it and the placement rules, and writes:
+- `models/hrq_objects/meshes/<class>.obj`: one generated mesh per class at real size (mines,
+  shell, can, bottle, tyre; rocks reuse the zone's rock meshes);
+- the `hrq:objects` block of `worlds/hrq_terrain.sdf`: one static model per object, named after
+  its id, flush with the slope (z and tilt from the heightmap), sunk by its `buried` share.
+Nothing is written if any check fails (exit code 1).
+
+```bash
+ros2 run hrq_tools build_objects.py --worlds-dir $PWD/src/hrq_worlds [--config <yaml>]
+```
+
+`config/build_objects.yaml`:
+- File names: `hazards_file`, `world`, and the `terrain_model`, `rocks_model` and
+  `objects_model` folders.
+- `normal_step_m` (0.25): half the baseline for the slope under each object.
+- `roughness` (0.8): PBR roughness of the plain colours.
+- `rules`: `min_spacing_m` (3), `min_hazard_spacing_m` (6), `min_spawn_m` (4), `min_rock_m` (1),
+  `edge_margin_m` (1.5), `embankment_clear_m` (1), `min_hazards` (10), `min_distractors` (6).
+- `zones_file`: where the embankment is (it is kept clear).
+- `classes`: for each class, `hazard`, `shape`, `size` (m) and `colours` (`[r, g, b]` or
+  `[r, g, b, alpha]`; alpha below 1 is see-through). The first colour is the default.
+
+### `hazard_check.py` (SYS-SIM-03, the M2 T4 check)
+Plain CLI. Checks that `hazards.yaml` and the world agree:
+- the file is valid, has at least 10 hazards and 6 distractors, and keeps the placement rules;
+- the world's objects block holds exactly the file's objects, each at the pose `build_objects.py`
+  computes from the file;
+- with `--live`, the running simulation (`gz model -m <id> -p`) has each object at that pose.
+Prints one line per object. Exit code 0 = PASS.
+
+```bash
+ros2 run hrq_tools hazard_check.py [--worlds-dir <hrq_worlds>] [--live] [--config <yaml>]
+```
+The default `--worlds-dir` is the installed `hrq_worlds` share. For `--live`, the shell needs
+`GZ_IP=127.0.0.1` like the simulation.
+
+`config/hazard_check.yaml`:
+- `build_objects` (''): class table and rules (empty means the installed `build_objects.yaml`).
+- World-file tolerances: `world_tolerance_m` and `world_tolerance_rad` (0.001).
+- Live tolerances: `live_xy_m`, `live_z_m` and `live_angle_rad` (0.05).
+- `gz_timeout_s` (10).
+
+### `plan_route.py` (SYS-SIM-04)
+Plain CLI. Writes a starting `hrq_worlds/config/test_route.yaml`: a walk from the spawn point
+past every hazard and back (rules: D-035). Logic in `hrq_tools/route.py`, file I/O in
+`hrq_tools/route_files.py`.
+- Visit order: a short closed tour of the hazards, by walking distance on a 0.25 m grid
+  (nearest neighbour, then 2-opt), so walls such as the embankment count.
+- Each hazard is passed once on a leg: a 3 m walk towards the pass point, on a heading turned
+  50–70 deg towards the hazard so the hazard is ahead of the robot, then a 2 m walk past it. The
+  pass point (2.5 m beside the hazard, or 2.25, 2.75, 3.0 m if a rock blocks it) is the closest
+  approach. The leg must be free and keep the hazard in view for at least 0.5 m by itself.
+- A* grid paths join the legs, shortened to straight lines while they stay free.
+- Nothing is written unless the planned route passes `route_check.py`'s rules.
+
+```bash
+ros2 run hrq_tools plan_route.py --worlds-dir $PWD/src/hrq_worlds [--config <yaml>]
+```
+
+### `route_check.py` (SYS-SIM-04, the M2 T5 check)
+Plain CLI. Checks `test_route.yaml` (hand edits included) against `route.yaml`:
+- it starts and finishes at the spawn point;
+- every hazard is named once in `passes`, the route never comes within 2.0 m of it, and
+  somewhere the hazard is 1–4 m away and within 30 deg of the walking direction;
+- the route keeps 1.0 m from distractors, 0.6 m from rock centres, 1.0 m from the embankment
+  footprint and 1.0 m from the map edge;
+- it comes within 3 m of the embankment (passes beside it) and visits every zone.
+
+Prints one line per hazard (closest distance, length of route with it in view) and per zone,
+then the length and walking time. Exit code 0 = PASS. `--png <file>` also draws a top-down map:
+shaded terrain, zones, embankment, rocks, distractors, hazards with their 2 m ring, and the route
+with arrows and the numbered hazard passes.
+
+```bash
+ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds>] [--config <yaml>] [--png <file>]
+```
+
+`config/route.yaml` (shared by both):
+- `build_objects` (''), `route_file` (`config/test_route.yaml`).
+- `clearance`: `hazard_m` 2.0, `distractor_m` 1.0, `rock_m` 0.6, `embankment_m` 1.0, `edge_m` 1.0.
+- `view`: `min_range_m` 1.0, `max_range_m` 4.0, `half_angle_deg` 30 (a test criterion, narrower
+  than the camera).
+- `pass`: `offsets_m` [2.5, 2.25, 2.75, 3.0], `approach_m` 3.0, `approach_deg` [60, 50, 70],
+  `exit_m` 2.0, `directions` 24, `min_seen_m` 0.5, `turn_cost_m` 1.0 (leg choice: 1 rad of
+  turning costs as much as 1 m of walking).
+- `embankment_visit_m` 3.0, `grid_cell_m` 0.25, `sample_step_m` 0.1, `start_tolerance_m` 0.3,
+  `walk_speed_mps` 0.3 (time estimate only).
+
+### `sim_rate.py` (SYS-PRF-06)
+Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a
+window and checks it against a minimum. Exit code 0 = pass, 1 = fail or no clock. Logic is in
+`hrq_tools/sim_checks.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools sim_rate.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/sim_rate.yaml
+```
+
+| Topic (default) | Direction | Type |
+|---|---|---|
+| `/clock` | subscribes | rosgraph_msgs/Clock |
+
+`config/sim_rate.yaml`: `clock_topic` (`/clock`), `window_s` (20), `min_rtf` (0.5),
+`first_message_timeout_s` (10).
+
+### `ground_check.py` (SYS-SIM-02)
+Checks that the robot stands on the terrain surface. It reads the robot's true pose from Gazebo
+(`gz model -m <model> -p`, so `GZ_IP` must match the simulator's) several times and compares the
+base height with the heightmap under it. It fails if the robot:
+
+- sits too low (sunk or fallen);
+- sits too high (floating);
+- is tilted (not upright);
+- keeps changing height while standing still (slowly sinking).
+
+This proves that collision matches the heightmap the camera sees. Run it while the robot stands
+still. Exit code 0 = pass, 1 = fail. Logic is in `hrq_tools/sim_checks.py` and
+`hrq_tools/terrain.py`.
+
+```bash
+ros2 run hrq_tools ground_check.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/ground_check.yaml \
+  -p model:=<robot.name from the robot profile> \
+  -p terrain:=$(ros2 pkg prefix hrq_worlds)/share/hrq_worlds/models/hrq_terrain
+```
+
+`config/ground_check.yaml`:
+- `model` and `terrain`: set per run.
+- `samples` (5), `interval_s` (0.5), `gz_timeout_s` (10).
+- Limits: `min_clearance_m` (0.10), `max_clearance_m` (0.60), `max_tilt_rad` (0.35),
+  `max_z_change_m` (0.02). They are robot-agnostic.
 
 ## Parameters
 `config/check_motion.yaml`:

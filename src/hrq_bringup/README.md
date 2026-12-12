@@ -8,6 +8,7 @@ developer view. Robot-specific package: robot values live here and in `hrq_sim` 
 ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim                       # GUI
 ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim headless:=true        # no window (checks)
 ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim enable_devview:=true  # plus Foxglove bridge
+ros2 launch hrq_bringup hrq.launch.py world:=upstream headless:=true       # M1 test world (boxes)
 ```
 The robot stands and accepts commands about 30 to 35 s after start (upstream controller timers).
 
@@ -18,6 +19,7 @@ subsystems are switchable (SYS-MOD-07):
 | Argument | Default | Meaning |
 |---|---|---|
 | `robot` | `go2_sim` | robot profile: `config/robots/<robot>.yaml` |
+| `world` | `hrq_terrain` | a world from the `hrq_worlds` catalogue (`config/worlds/<world>.yaml`), or `upstream` for the robot simulation's own flat test world |
 | `headless` | `false` | `true`: Gazebo server only, no window |
 | `discovery_range` | `LOCALHOST` | `ROS_AUTOMATIC_DISCOVERY_RANGE` for every node started here (D-016) |
 | `enable_teleop` | `true` | joystick, joystick-to-velocity and e-stop (`hrq_teleop`) |
@@ -59,12 +61,15 @@ The view is replaceable: a future visualisation tool gets its own launch file in
 
 ## Robot profiles
 `config/robots/<robot>.yaml` holds every robot-specific value. Current profile: `go2_sim.yaml`.
+The world is chosen separately (`world:=`, resolved by `hrq_bringup/worlds.py`, tested by
+`test/test_worlds.py`). The spawn z is the world's `ground_z` plus the robot's `spawn_height`.
 `hrq_bringup/profile.py` loads and validates it (required keys, positive numbers); every shipped
 profile is checked by `test/test_profile.py`.
 
 | Key | Meaning |
 |---|---|
-| `robot.name`, `robot.spawn` | Gazebo model name and spawn pose (m, rad) |
+| `robot.name` | Gazebo model name |
+| `robot.spawn_height` | trunk height above the ground at spawn (m). Where to spawn comes from the world catalogue (D-022) |
 | `robot.upstream_sensors` | switches for the sensors in the upstream model (all off: HRQ uses its own camera) |
 | `camera.parent_link`, `camera.mount` | link the camera is fixed to and its pose (m, rad) |
 | `camera.frame_prefix` | camera frame names: `<prefix>_link`, `<prefix>_optical_frame` |

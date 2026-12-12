@@ -12,7 +12,7 @@ ROBOTS_DIR = os.path.join(os.path.dirname(__file__), '..', 'config', 'robots')
 PROFILES = sorted(glob.glob(os.path.join(ROBOTS_DIR, '*.yaml')))
 
 MINIMAL = {
-    'robot': {'name': 'r'},
+    'robot': {'name': 'r', 'spawn_height': 0.4},
     'camera': {'parent_link': 'base', 'frame_prefix': 'cam', 'update_rate': 20.0},
     'teleop': {'max_linear_x': 0.3, 'max_linear_y': 0.25, 'max_angular_z': 0.5},
     'topics': {'cmd_vel': '/robot/cmd_vel', 'odom': '/odom', 'image': '/i', 'depth': '/d',

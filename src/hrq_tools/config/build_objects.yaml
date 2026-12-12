@@ -1,0 +1,82 @@
+# Configuration of scripts/build_objects.py and scripts/hazard_check.py (SYS-SIM-03): the object
+# classes (shape, real size, colours), the placement rules and the files in hrq_worlds.
+# The object list itself (id, class, x, y, yaw, is_hazard) is hrq_worlds/config/hazards.yaml.
+# Plain YAML (these tools are not ROS nodes, D-028).
+
+hazards_file: config/hazards.yaml   # inside the hrq_worlds folder
+world: hrq_terrain                  # worlds/<world>.sdf gets the objects; config/worlds/<world>.yaml
+                                    # gives the spawn point
+terrain_model: hrq_terrain          # the ground the objects rest on
+rocks_model: hrq_rocks              # rock meshes and the scattered rocks (kept clear)
+zones_file: config/zones.yaml       # the embankment (kept clear)
+objects_model: hrq_objects          # the generated meshes go to models/<objects_model>/meshes/
+normal_step_m: 0.25                 # m, half the baseline for the ground slope under each object
+roughness: 0.8                      # PBR roughness of the plain-colour objects
+
+rules:
+  min_spacing_m: 3.0                # between any two objects
+  min_hazard_spacing_m: 6.0         # between any two hazards
+  min_spawn_m: 4.0                  # from the robot spawn point
+  min_rock_m: 1.0                   # from every scattered rock
+  edge_margin_m: 1.5                # inside the terrain edge
+  embankment_clear_m: 1.0           # outside the embankment footprint
+  min_hazards: 10                   # SYS-SIM-03
+  min_distractors: 6                # M2 T4
+
+# shape: at_mine | ap_mine | uxo_shell | can | bottle | tyre | rock (rock meshes of rocks_model).
+# size: the shape's arguments in m (rock: size_m). colours: name -> [r, g, b] or [r, g, b, alpha]
+# (alpha below 1 is see-through), or for a multi-part shape (bottle) one such per part; the first
+# colour is the default variant. Colours are realistic but contrast with the green
+# ground (no olive or green, D-033).
+classes:
+  at_mine:                          # anti-tank style disc mine
+    hazard: true
+    shape: at_mine
+    size: {diameter_m: 0.32, height_m: 0.11, fuze_diameter_m: 0.10, fuze_height_m: 0.02}
+    colours:
+      sand: [0.72, 0.63, 0.45]
+      black: [0.07, 0.07, 0.07]
+      grey: [0.48, 0.49, 0.48]
+  ap_mine:                          # anti-personnel style small mine
+    hazard: true
+    shape: ap_mine
+    size: {diameter_m: 0.09, height_m: 0.05, plate_diameter_m: 0.05, plate_height_m: 0.01}
+    colours:
+      tan: [0.66, 0.55, 0.38]
+      black: [0.07, 0.07, 0.07]
+      light_grey: [0.70, 0.70, 0.68]
+  uxo_shell:                        # unexploded artillery shell, lying on its side
+    hazard: true
+    shape: uxo_shell
+    size: {diameter_m: 0.12, length_m: 0.45, nose_m: 0.17}
+    colours:
+      rust: [0.55, 0.27, 0.12]
+      grey: [0.42, 0.43, 0.43]
+      black: [0.08, 0.08, 0.08]
+  rock:
+    hazard: false
+    shape: rock
+    size: {size_m: 0.3}
+  can:                              # drinks can, lying on its side
+    hazard: false
+    shape: can
+    size: {diameter_m: 0.066, height_m: 0.12}
+    colours:
+      red: [0.75, 0.10, 0.10]
+      silver: [0.72, 0.73, 0.75]
+      blue: [0.10, 0.25, 0.65]
+  bottle:                           # plastic bottle, lying on its side
+    hazard: false
+    shape: bottle
+    size: {diameter_m: 0.07, height_m: 0.24, neck_diameter_m: 0.025}
+    colours:                        # per part: body (alpha = see-through), label, cap
+      clear: {body: [0.82, 0.90, 0.95, 0.8], label: [0.78, 0.10, 0.10], cap: [0.92, 0.92, 0.92]}
+      brown: {body: [0.40, 0.22, 0.08, 0.85], label: [0.95, 0.95, 0.92], cap: [0.85, 0.65, 0.10]}
+      clear_blue: {body: [0.82, 0.90, 0.95, 0.8], label: [0.10, 0.30, 0.75], cap: [0.10, 0.30, 0.75]}
+  tyre:                             # car tyre, lying flat
+    hazard: false
+    shape: tyre
+    size: {diameter_m: 0.60, width_m: 0.20, rim_diameter_m: 0.38}
+    colours:
+      black: [0.04, 0.04, 0.04]
+      worn: [0.12, 0.12, 0.11]

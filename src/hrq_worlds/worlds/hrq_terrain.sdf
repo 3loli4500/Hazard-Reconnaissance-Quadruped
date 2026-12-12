@@ -44,5 +44,11 @@
     <include>
       <uri>model://hrq_terrain</uri>
     </include>
+    <include>
+      <uri>model://hrq_rocks</uri>
+    </include>
+    <include>
+      <uri>model://hrq_embankment</uri>
+    </include>
   </world>
 </sdf>

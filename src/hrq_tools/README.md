@@ -3,7 +3,8 @@
 Data capture, automatic labelling, model training, route driving and KPI evaluation scripts.
 
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
-`terrain_report.py` and `import_terrain.py`. More scripts come in M2 to M5.
+`terrain_report.py`, `import_terrain.py`,
+`sim_rate.py` and `ground_check.py`. More scripts come in M2 to M5.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
@@ -120,6 +121,50 @@ ros2 run hrq_tools import_terrain.py --ros-args \
 - `texture_size_m`: 4.
 - `step_size_s`: 0.001.
 - `spawn_radius_m` (10), `spawn_search_m` (180), `spawn_step_m` (5) and `spawn_yaw` (0).
+
+### `sim_rate.py` (SYS-PRF-06)
+Measures the real-time factor (simulated seconds per wall-clock second) from `/clock` over a
+window and checks it against a minimum. Exit code 0 = pass, 1 = fail or no clock. Logic is in
+`hrq_tools/sim_checks.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools sim_rate.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/sim_rate.yaml
+```
+
+| Topic (default) | Direction | Type |
+|---|---|---|
+| `/clock` | subscribes | rosgraph_msgs/Clock |
+
+`config/sim_rate.yaml`: `clock_topic` (`/clock`), `window_s` (20), `min_rtf` (0.5),
+`first_message_timeout_s` (10).
+
+### `ground_check.py` (SYS-SIM-02)
+Checks that the robot stands on the terrain surface. It reads the robot's true pose from Gazebo
+(`gz model -m <model> -p`, so `GZ_IP` must match the simulator's) several times and compares the
+base height with the heightmap under it. It fails if the robot:
+
+- sits too low (sunk or fallen);
+- sits too high (floating);
+- is tilted (not upright);
+- keeps changing height while standing still (slowly sinking).
+
+This proves that collision matches the heightmap the camera sees. Run it while the robot stands
+still. Exit code 0 = pass, 1 = fail. Logic is in `hrq_tools/sim_checks.py` and
+`hrq_tools/terrain.py`.
+
+```bash
+ros2 run hrq_tools ground_check.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/ground_check.yaml \
+  -p model:=<robot.name from the robot profile> \
+  -p terrain:=$(ros2 pkg prefix hrq_worlds)/share/hrq_worlds/models/hrq_terrain
+```
+
+`config/ground_check.yaml`:
+- `model` and `terrain`: set per run.
+- `samples` (5), `interval_s` (0.5), `gz_timeout_s` (10).
+- Limits: `min_clearance_m` (0.10), `max_clearance_m` (0.60), `max_tilt_rad` (0.35),
+  `max_z_change_m` (0.02). They are robot-agnostic.
 
 ## Parameters
 `config/check_motion.yaml`:

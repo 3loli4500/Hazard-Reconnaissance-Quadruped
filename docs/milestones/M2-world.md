@@ -8,7 +8,7 @@
 | Requirements | SYS-SIM-02, SYS-SIM-03, SYS-SIM-04, SYS-SIM-06, SYS-PRF-06, SYS-MOD-08 |
 
 ## Goal
-A ~100 m × 100 m world (D-027; first ~200 m) built from real elevation data, with four terrain zones, at least 10
+A ~50 m × 50 m world (D-031; first ~200 m, then ~100 m) built from real elevation data, with three terrain zones and rocks over the whole map (D-032), at least 10
 hazards plus look-alike distractor objects, a fixed test route, and a recorded verdict on where
 the robot can and cannot walk. Hazard positions come from one ground-truth file that every
 later KPI script scores against.
@@ -42,9 +42,10 @@ satellite texture. Drawing the area is a GUI step, so **I do it**; you install a
 real-time factor ≥ 0.5 (if not, reduce heightmap resolution or texture size and log it).
 
 ### T3 — Terrain zones  `[SYS-SIM-02]`
-Mark four zones in `hrq_worlds/config/zones.yaml` (name, polygon or centre + radius):
-flat, rolling hills, rocky, steep slope. Natural terrain gives flat, hills and slope; make the
-**rocky zone** by scattering rock models (Gazebo Fuel, check licenses) with a seeded script.
+Mark the zones in `hrq_worlds/config/zones.yaml` (name, polygon or centre + radius):
+flat, rolling hills, steep slope. Natural terrain gives flat and hills; the steep slope is an
+artificial embankment (D-024). Rocks are scattered over the whole map by a seeded script
+(in-house models, D-025); the separate rocky zone was dropped at the T4 review (D-032).
 
 **Check:** a script prints each zone's average slope from the heightmap; I confirm it visually.
 
@@ -56,6 +57,7 @@ flat, rolling hills, rocky, steep slope. Natural terrain gives flat, hills and s
 3. **Single source of truth:** `hrq_worlds/config/hazards.yaml` lists every object
    (id, class, x, y, yaw, is_hazard). A script places them on the terrain surface (z from the
    heightmap) and writes the world includes. ≥ 10 hazards along the route, ≥ 6 distractors.
+   (Built: 30 hazards and 16 distractors spread over the whole map, D-033.)
 
 **Check:** `hazards.yaml` and the world agree (script compares spawned model poses with the file).
 

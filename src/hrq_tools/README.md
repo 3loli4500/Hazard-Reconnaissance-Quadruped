@@ -4,11 +4,11 @@ Data capture, automatic labelling, model training, route driving and KPI evaluat
 
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
 `terrain_report.py`, `import_terrain.py`,
-`sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `build_objects.py`
-and `hazard_check.py`. More scripts come in M2 to M5.
+`sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
+`build_objects.py` and `hazard_check.py`. More scripts come in M2 to M5.
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
-`build_objects.py` and `hazard_check.py`, are plain Python command-line tools: `argparse` plus a
+`layout_objects.py`, `build_objects.py` and `hazard_check.py`, are plain Python command-line tools: `argparse` plus a
 YAML file in `config/`, still started with `ros2 run`. The older Python tool nodes stay as they
 are.
 
@@ -141,8 +141,10 @@ geographic origin moves with it.
 Builds the terrain-zone models from `hrq_worlds/config/zones.yaml` and writes them into the
 `hrq_worlds` source folder:
 
-- `models/hrq_rocks/`: seeded low-poly rock meshes, plus one static model holding every rock of
-  the rocky zone. Each rock rests on the heightmap and is partly buried.
+- `models/hrq_rocks/`: seeded low-poly rock meshes, plus one static model holding every rock.
+  The rocks (the `rocks:` block of `zones.yaml`) are spread evenly over the whole map by
+  best-candidate sampling, clear of the spawn point (read from the world catalogue) and the
+  embankment. Each rock rests on the heightmap and is partly buried.
 - `models/hrq_embankment/`: the steep zone's earth embankment. Its faces reach below the lowest
   ground underneath, so no gap shows on sloping ground.
 
@@ -156,7 +158,7 @@ ros2 run hrq_tools build_zone_models.py --ros-args \
 ```
 
 `config/build_zone_models.yaml`:
-- `worlds_dir` and `zones_file`: paths.
+- `worlds_dir`, `zones_file` and `catalogue` (the world catalogue with the spawn point): paths.
 - `terrain_model`, `rocks_model` and `embankment_model`: model names.
 - `rock_subdivisions` (2), `rock_roughness` (0.25), `rock_flatness` (0.6): rock shape.
 - Texture paths, and `ground_texture_m` (4).
@@ -165,11 +167,12 @@ ros2 run hrq_tools build_zone_models.py --ros-args \
 Checks every zone in `zones.yaml` against its criteria:
 
 - flat and rolling zones: the mean slope of the heightmap inside the polygon;
-- the rocky zone: the number of generated rocks inside it, and their sizes;
-- the steep zone: the slope of the embankment's ramp faces, read from its mesh.
+- the steep zone: the slope of the embankment's ramp faces, read from its mesh;
+- the rocks: at least `count` of them, and every `coverage_cell_m` square cell of the map holds
+  at least `min_per_cell` (D-032).
 
 It also prints each zone's ground slope (mean, p90, max) and area. Exit code 0 = every zone
-passes and all four kinds are present.
+passes, all three kinds are present and the rocks cover the map.
 
 ```bash
 ros2 run hrq_tools zone_report.py --ros-args \
@@ -181,6 +184,25 @@ ros2 run hrq_tools zone_report.py --ros-args \
 - `worlds_dir` and `zones_file`: paths.
 - Model names.
 - `max_walkable_face_deg` (60): faces steeper than this count as walls and are ignored.
+
+### `layout_objects.py` (SYS-SIM-03)
+Plain CLI. Writes a starting `hrq_worlds/config/hazards.yaml`: the hazards and distractors spread
+evenly over the whole map by seeded best-candidate sampling (D-033). Hazards are placed first,
+then the distractors around them. Every spot keeps the placement rules of `build_objects.yaml`.
+Colour variants are used in turn, and yaw and burial are random within the configured ranges.
+The file is the ground truth from then on; re-run this only for a fresh layout. Exit code 1 (and
+nothing written) if the objects do not fit.
+
+```bash
+ros2 run hrq_tools layout_objects.py --worlds-dir $PWD/src/hrq_worlds [--config <yaml>]
+```
+
+`config/layout_objects.yaml`:
+- `seed` (11) and `candidates` (60, spots tried per object; more gives a more even spread).
+- `hazards` and `distractors`: count per class (10 + 10 + 10; 5 cans, 5 bottles, 3 tyres,
+  3 rocks).
+- `buried`: `[min, max]` per class.
+- `rock_scale` (`[1, 2]`) and `rock_variants` (8).
 
 ### `build_objects.py` (SYS-SIM-03)
 Plain CLI. Reads `hrq_worlds/config/hazards.yaml`, checks it and the placement rules, and writes:
@@ -199,8 +221,9 @@ ros2 run hrq_tools build_objects.py --worlds-dir $PWD/src/hrq_worlds [--config <
   `objects_model` folders.
 - `normal_step_m` (0.25): half the baseline for the slope under each object.
 - `roughness` (0.8): PBR roughness of the plain colours.
-- `rules`: `min_spacing_m` (3), `min_spawn_m` (5), `min_rock_m` (1), `edge_margin_m` (2),
-  `min_hazards` (10), `min_distractors` (6).
+- `rules`: `min_spacing_m` (3), `min_hazard_spacing_m` (6), `min_spawn_m` (4), `min_rock_m` (1),
+  `edge_margin_m` (1.5), `embankment_clear_m` (1), `min_hazards` (10), `min_distractors` (6).
+- `zones_file`: where the embankment is (it is kept clear).
 - `classes`: for each class, `hazard`, `shape`, `size` (m) and `colours` (`[r, g, b]` or
   `[r, g, b, alpha]`; alpha below 1 is see-through). The first colour is the default.
 

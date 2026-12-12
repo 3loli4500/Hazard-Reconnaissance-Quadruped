@@ -81,7 +81,7 @@ The project is accepted only if every Must requirement passes its acceptance cri
 | --- | --- | --- | --- | --- |
 | BR-01 | The operator can drive the robot with a handheld joystick: forward, backward, sideways and turning | BO-1 | Must | The operator completes the full test route using only the joystick |
 | BR-02 | The operator sees live video from a camera on the robot | BO-1 | Must | Video stays live for the whole test route, with no gap longer than 2 seconds |
-| BR-03 | The simulated world contains large outdoor terrain with zones of increasing difficulty and placed hazards | BO-4 | Must | At least 4 zones (flat, rolling hills, rocky, steep slope) and at least 10 hazards placed along the route |
+| BR-03 | The simulated world contains large outdoor terrain with zones of increasing difficulty and placed hazards | BO-4 | Must | At least 3 zones (flat, rolling hills, steep slope) with rocks scattered over the whole world, and at least 10 hazards placed along the route (D-032) |
 | BR-04 | The system alerts the operator when a likely hazard is in the camera view | BO-2 | Must | Meets KPI-1 and KPI-2 on the test route |
 | BR-05 | Each detected hazard is placed on a map at its estimated position | BO-3 | Must | Meets KPI-3 |
 | BR-06 | The robot refuses to walk forward onto a detected hazard, while still allowing the operator to back away | BO-1, BO-2 | Should | Meets KPI-4 |

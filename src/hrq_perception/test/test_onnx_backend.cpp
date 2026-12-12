@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -59,5 +60,28 @@ TEST(OnnxBackend, ReportsWhatIsWrong)
     FAIL() << "expected an exception";
   } catch (const std::invalid_argument & error) {
     EXPECT_NE(std::string(error.what()).find("onnxruntime"), std::string::npos);
+  }
+}
+
+TEST(OnnxBackend, ShippedModelKnowsOurHazards)
+{
+  auto shipped = config();
+  shipped.model_path = SHIPPED_MODEL;
+  const auto backend = create_backend("onnxruntime");
+  backend->load(shipped);
+  EXPECT_NE(backend->description().find("3 classes, input 640x640"), std::string::npos);
+  EXPECT_TRUE(backend->infer(cv::Mat(480, 640, CV_8UC3, cv::Scalar(60, 90, 80))).empty());
+}
+
+TEST(OnnxBackend, SaysWhenTheModelWasNeverFetched)
+{
+  auto pointer = config();
+  pointer.model_path = testing::TempDir() + "pointer.onnx";
+  std::ofstream(pointer.model_path) << "version https://git-lfs.github.com/spec/v1\noid sha256:0\n";
+  try {
+    create_backend("onnxruntime")->load(pointer);
+    FAIL() << "expected an exception";
+  } catch (const std::runtime_error & error) {
+    EXPECT_NE(std::string(error.what()).find("git lfs pull"), std::string::npos);
   }
 }

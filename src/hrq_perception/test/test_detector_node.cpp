@@ -25,7 +25,7 @@ class FakeBackend : public hrq_perception::DetectorBackend
 public:
   void load(const BackendConfig & config) override
   {
-    if (config.model_path != "fake.model") {
+    if (config.model_path != "/fake.model") {
       throw std::runtime_error("no model at " + config.model_path);
     }
   }
@@ -41,7 +41,7 @@ public:
 
 HRQ_REGISTER_BACKEND("fake", FakeBackend);
 
-rclcpp::NodeOptions options(const std::string & model = "fake.model")
+rclcpp::NodeOptions options(const std::string & model = "/fake.model")
 {
   return rclcpp::NodeOptions().parameter_overrides(
     {{"image_topic", "/test_detector/image"}, {"detections_topic", "/test_detector/detections"},
@@ -124,10 +124,4 @@ TEST(ToMessage, AnEmptyListKeepsTheHeader)
   const auto msg = hrq_perception::to_message({}, header);
   EXPECT_TRUE(msg.detections.empty());
   EXPECT_EQ(msg.header.frame_id, "cam");
-}
-
-TEST(ExpandHome, ReplacesOnlyALeadingTilde)
-{
-  EXPECT_EQ(hrq_perception::expand_home("/a/~/b"), "/a/~/b");
-  EXPECT_EQ(hrq_perception::expand_home("~/x").find('~'), std::string::npos);
 }

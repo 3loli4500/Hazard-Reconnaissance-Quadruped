@@ -169,6 +169,20 @@ std::vector<std::string> parse_class_names(const std::string & text)
   return names;
 }
 
+std::string resolve_model_path(
+  const std::string & path, const std::string & home, const std::string & models_dir)
+{
+  if (path.empty() || path.front() == '/') {
+    return path;
+  }
+  return path.rfind("~/", 0) == 0 ? home + path.substr(1) : models_dir + "/" + path;
+}
+
+bool is_lfs_pointer(const std::string & first_bytes)
+{
+  return first_bytes.rfind("version https://git-lfs", 0) == 0;
+}
+
 RateLimiter::RateLimiter(double max_rate_hz)
 : period_s_(max_rate_hz > 0.0 ? 1.0 / max_rate_hz : 0.0)
 {

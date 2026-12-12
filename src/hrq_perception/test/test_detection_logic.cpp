@@ -127,3 +127,18 @@ TEST(RateLimiter, ZeroMeansNoLimitAndNegativeIsRejected)
   EXPECT_TRUE(limiter.allow(1.0));
   EXPECT_THROW(RateLimiter(-1.0), std::invalid_argument);
 }
+
+TEST(ModelPath, NameInThePackageFullPathAndHome)
+{
+  using hrq_perception::resolve_model_path;
+  EXPECT_EQ(resolve_model_path("a.onnx", "/home/me", "/share/models"), "/share/models/a.onnx");
+  EXPECT_EQ(resolve_model_path("/data/a.onnx", "/home/me", "/share/models"), "/data/a.onnx");
+  EXPECT_EQ(resolve_model_path("~/a.onnx", "/home/me", "/share/models"), "/home/me/a.onnx");
+  EXPECT_EQ(resolve_model_path("", "/home/me", "/share/models"), "");
+}
+
+TEST(ModelPath, RecognisesAGitLfsPointer)
+{
+  EXPECT_TRUE(hrq_perception::is_lfs_pointer("version https://git-lfs.github.com/spec/v1\noid"));
+  EXPECT_FALSE(hrq_perception::is_lfs_pointer("\x08\x0apytorch"));
+}

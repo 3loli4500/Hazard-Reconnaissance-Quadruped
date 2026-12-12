@@ -3,7 +3,9 @@
 #include <cstdlib>
 #include <exception>
 #include <stdexcept>
+#include <string>
 
+#include "ament_index_cpp/get_package_share_directory.hpp"
 #include "cv_bridge/cv_bridge.hpp"
 #include "hrq_perception/annotate.hpp"
 
@@ -32,12 +34,6 @@ Detection2DArray to_message(
   return array;
 }
 
-std::string expand_home(const std::string & path)
-{
-  const char * home = std::getenv("HOME");
-  return path.rfind("~/", 0) == 0 && home != nullptr ? home + path.substr(1) : path;
-}
-
 DetectorNode::DetectorNode(const rclcpp::NodeOptions & options)
 : rclcpp::Node("detector", options)
 {
@@ -47,7 +43,10 @@ DetectorNode::DetectorNode(const rclcpp::NodeOptions & options)
   const auto annotated_topic = declare_parameter<std::string>("annotated_topic");
   const auto backend_name = declare_parameter<std::string>("backend");
   BackendConfig config;
-  config.model_path = expand_home(declare_parameter<std::string>("model_path"));
+  const char * home = std::getenv("HOME");
+  config.model_path = resolve_model_path(
+    declare_parameter<std::string>("model_path"), home != nullptr ? home : "",
+    ament_index_cpp::get_package_share_directory("hrq_perception") + "/models");
   config.device = declare_parameter<std::string>("device");
   config.conf_threshold = conf_threshold_ = declare_parameter<double>("conf_threshold");
   config.iou_threshold = declare_parameter<double>("iou_threshold");

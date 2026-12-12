@@ -3,7 +3,7 @@
 Data capture, automatic labelling, model training, route driving and KPI evaluation scripts.
 
 Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 adds
-`terrain_report.py`. More scripts come in M2 to M5.
+`terrain_report.py` and `import_terrain.py`. More scripts come in M2 to M5.
 
 ## Topics
 Defaults from the SyRS "Interface requirements". Every name is a parameter or a remap.
@@ -90,6 +90,36 @@ ros2 run hrq_tools terrain_report.py --ros-args \
 `config/terrain_report.yaml`: `terrain` (path), `flat_max_deg` (5), `rolling_max_deg` (15),
 `steep_min_deg` (20), `required_bit_depth` (16), `min_extent_m` (150), `max_extent_m` (300),
 `min_flat_share` (0.10), `min_rolling_share` (0.10), `min_steep_share` (0.03).
+
+### `import_terrain.py` (SYS-SIM-02)
+Turns a gazebo_terrain_generator result into the `hrq_worlds` terrain, so a new area replaces
+the old one with one command (issue #21). It writes into the `hrq_worlds` source folder:
+
+- `models/<name>/model.sdf`, `model.config`, `materials/textures/height_map.png`. The
+  collision `<pose>` and the visual `<pos>` get the same offset, because DART and the renderer
+  each read only one of them. The importer refuses input where they differ.
+- `worlds/<name>.sdf`: the terrain plus the systems the robot needs.
+- `config/worlds/<name>.yaml`: the world catalogue entry, with the spawn point (the flattest
+  patch near the origin) and the ground height there.
+
+It copies only the heightmap: never the satellite texture or the buildings (D-019, D-020). The
+CC0 ground texture must already be in the model folder. No ROS topics. Exit code 0 = files
+written. Logic is in `hrq_tools/terrain.py` and `hrq_tools/terrain_model.py` (no ROS, unit
+tested). Commit the written files.
+
+```bash
+ros2 run hrq_tools import_terrain.py --ros-args \
+  --params-file $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/import_terrain.yaml \
+  -p terrain:=$HOME/hrq_data/terrain_raw/<name>.zip -p worlds_dir:=$PWD/src/hrq_worlds
+```
+
+`config/import_terrain.yaml`:
+- `terrain` and `worlds_dir`: paths.
+- `name`: `hrq_terrain`.
+- `diffuse` and `normal`: texture paths inside the model folder.
+- `texture_size_m`: 4.
+- `step_size_s`: 0.001.
+- `spawn_radius_m` (10), `spawn_search_m` (180), `spawn_step_m` (5) and `spawn_yaw` (0).
 
 ## Parameters
 `config/check_motion.yaml`:

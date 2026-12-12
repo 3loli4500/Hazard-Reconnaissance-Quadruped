@@ -79,7 +79,7 @@ def parse_heightmap(world_xml: str) -> Tuple[str, Tuple[float, float, float]]:
     raise TerrainError('no <heightmap> with <uri> and <size> in the world file')
 
 
-def _read_files(path: str) -> Dict[str, bytes]:
+def read_files(path: str) -> Dict[str, bytes]:
     """Return {relative posix path: bytes} for a zip or a folder."""
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as archive:
@@ -99,7 +99,7 @@ def _read_files(path: str) -> Dict[str, bytes]:
 
 def load_terrain(path: str) -> Terrain:
     """Load the elevation grid of a generated terrain from a zip or folder."""
-    files = _read_files(path)
+    files = read_files(path)
     worlds = sorted(name for name in files if name.endswith(('.world', '.sdf'))
                     and b'<heightmap>' in files[name])
     if not worlds:
@@ -146,6 +146,113 @@ def summarize(terrain: Terrain, classes: SlopeClasses) -> Dict[str, float]:
                                        & (slopes <= classes.rolling_max_deg))),
         'steep_share': float(np.mean(slopes > classes.steep_min_deg)),
     }
+
+
+def _xyz(text: str, what: str) -> Tuple[float, float, float]:
+    values = [float(v) for v in text.split()]
+    if len(values) not in (3, 6):
+        raise TerrainError(f'{what} must have 3 or 6 numbers: {text}')
+    return values[0], values[1], values[2]
+
+
+def parse_offset(world_xml: str) -> Tuple[float, float, float]:
+    """
+    Return the world position (x, y, z) of the heightmap centre's lowest point.
+
+    Gazebo places the two heightmap copies differently: the renderer uses the visual
+    `<heightmap><pos>` and ignores poses, DART uses the collision `<pose>` and ignores `<pos>`.
+    The generator writes the same offset into both; anything else would make the robot walk on
+    ground it cannot see, so a mismatch raises TerrainError.
+    """
+    try:
+        root = ET.fromstring(world_xml)
+    except ET.ParseError as error:
+        raise TerrainError(f'world file is not valid XML: {error}') from error
+    visual = collision = None
+    for element in root.iter():
+        heightmap = element.find('geometry/heightmap')
+        if heightmap is None:
+            continue
+        if element.tag == 'visual' and visual is None:
+            pos = heightmap.find('pos')
+            visual = _xyz(pos.text, 'visual <pos>') if pos is not None else (0.0, 0.0, 0.0)
+        elif element.tag == 'collision' and collision is None:
+            pose = element.find('pose')
+            collision = (_xyz(pose.text, 'collision <pose>') if pose is not None
+                         else (0.0, 0.0, 0.0))
+    if visual is None or collision is None:
+        raise TerrainError('world file needs a heightmap visual and a heightmap collision')
+    if any(abs(a - b) > 1e-6 for a, b in zip(visual, collision)):
+        raise TerrainError(f'visual heightmap at {visual} but collision at {collision}')
+    return visual
+
+
+def parse_spherical(world_xml: str) -> Dict[str, float]:
+    """Return latitude_deg, longitude_deg and elevation of the world origin."""
+    root = ET.fromstring(world_xml)
+    block = root.find('.//spherical_coordinates')
+    if block is None:
+        raise TerrainError('world file has no <spherical_coordinates>')
+    result = {}
+    for key in ('latitude_deg', 'longitude_deg', 'elevation'):
+        value = block.find(key)
+        if value is None:
+            raise TerrainError(f'<spherical_coordinates> has no <{key}>')
+        result[key] = float(value.text)
+    return result
+
+
+def _grid_index(terrain: Terrain, offset: Tuple[float, float, float],
+                x: float, y: float) -> Tuple[float, float]:
+    """Fractional (row, column) of world point (x, y); row 0 is the +y edge."""
+    rows, cols = terrain.elevation.shape
+    col = ((x - offset[0]) / terrain.size_x + 0.5) * (cols - 1)
+    row = (0.5 - (y - offset[1]) / terrain.size_y) * (rows - 1)
+    return row, col
+
+
+def height_at(terrain: Terrain, offset: Tuple[float, float, float], x: float, y: float) -> float:
+    """Ground height in world coordinates at (x, y), bilinear between pixels."""
+    rows, cols = terrain.elevation.shape
+    row, col = _grid_index(terrain, offset, x, y)
+    if not (0.0 <= row <= rows - 1 and 0.0 <= col <= cols - 1):
+        raise TerrainError(f'point ({x:.1f}, {y:.1f}) is outside the terrain')
+    r0, c0 = min(int(row), rows - 2), min(int(col), cols - 2)
+    fr, fc = row - r0, col - c0
+    e = terrain.elevation
+    top = e[r0, c0] * (1 - fc) + e[r0, c0 + 1] * fc
+    bottom = e[r0 + 1, c0] * (1 - fc) + e[r0 + 1, c0 + 1] * fc
+    return float(offset[2] + top * (1 - fr) + bottom * fr)
+
+
+def flattest_spot(terrain: Terrain, offset: Tuple[float, float, float], radius_m: float,
+                  search_m: float, step_m: float) -> Tuple[float, float, float, float]:
+    """
+    Find the square patch (half side radius_m) with the lowest maximum slope.
+
+    Candidates are centred within search_m of the world origin on a step_m grid; ties go to the
+    one nearest the origin. Returns (x, y, max slope in the patch in deg, ground z).
+    """
+    rows, cols = terrain.elevation.shape
+    slopes = slope_deg(terrain.elevation, terrain.spacing_x, terrain.spacing_y)
+    half_r = max(1, int(round(radius_m / terrain.spacing_y)))
+    half_c = max(1, int(round(radius_m / terrain.spacing_x)))
+    best = None
+    steps = int(search_m // step_m)
+    for i in range(-steps, steps + 1):
+        for j in range(-steps, steps + 1):
+            x, y = i * step_m, j * step_m
+            row, col = (int(round(v)) for v in _grid_index(terrain, offset, x, y))
+            if not (half_r <= row < rows - half_r and half_c <= col < cols - half_c):
+                continue
+            patch = slopes[row - half_r:row + half_r + 1, col - half_c:col + half_c + 1]
+            key = (round(float(patch.max()), 6), x * x + y * y)
+            if best is None or key < best[0]:
+                best = (key, x, y, float(patch.max()))
+    if best is None:
+        raise TerrainError('no patch of that size fits inside the search area')
+    _, x, y, max_slope = best
+    return x, y, max_slope, height_at(terrain, offset, x, y)
 
 
 def evaluate(summary: Dict[str, float], required_bit_depth: int, min_extent_m: float,

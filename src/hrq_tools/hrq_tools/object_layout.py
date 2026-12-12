@@ -2,7 +2,8 @@
 Load the hazard layout from the hrq_worlds folder: shared by build_objects.py and hazard_check.py.
 
 Reads files only (no ROS): hazards.yaml, the terrain model, the world catalogue (spawn point), the
-rocks model and the class table of build_objects.yaml. Placement logic is in hrq_tools.objects.
+rocks model, zones.yaml (the embankment to keep clear of) and the class table of
+build_objects.yaml. Placement logic is in hrq_tools.objects.
 """
 
 from dataclasses import dataclass
@@ -15,7 +16,7 @@ from hrq_tools.objects import (ObjectError, place, Placed, placement_errors, Rul
                                validate_objects)
 from hrq_tools.terrain import load_terrain, parse_offset, read_files
 from hrq_tools.terrain_model import OBJECTS_BEGIN, OBJECTS_END
-from hrq_tools.zones import rock_poses
+from hrq_tools.zones import embankment_polygon, rock_poses, validate_zones
 import numpy as np
 import yaml
 
@@ -81,6 +82,13 @@ def variant_of(obj: Dict[str, Any], spec: Dict[str, Any]) -> str:
     return variant
 
 
+def keep_out_polygons(worlds_dir: str, cfg: Dict[str, Any],
+                      margin_m: float) -> List[List[Tuple[float, float]]]:
+    """Return the footprints (grown by margin_m) of the embankments in zones.yaml."""
+    zones = validate_zones(read_yaml(os.path.join(worlds_dir, cfg['zones_file'])))
+    return [embankment_polygon(z['embankment'], margin_m) for z in zones if 'embankment' in z]
+
+
 def load_layout(worlds_dir: str, cfg: Dict[str, Any]) -> Layout:
     """
     Read the hazards file and place every object on the terrain.
@@ -114,7 +122,9 @@ def load_layout(worlds_dir: str, cfg: Dict[str, Any]) -> Layout:
             mesh = class_meshes[obj['class']]
         height = float(np.ptp(mesh.vertices[:, 2])) * scale
         placed.append(place(obj, terrain, offset, height, cfg['normal_step_m']))
-    errors = placement_errors(objects, terrain, offset, spawn, rocks, Rules(**cfg['rules']))
+    rules = Rules(**cfg['rules'])
+    errors = placement_errors(objects, terrain, offset, spawn, rocks, rules,
+                              keep_out_polygons(worlds_dir, cfg, rules.embankment_clear_m))
     world_path = os.path.join(worlds_dir, 'worlds', f'{cfg["world"]}.sdf')
     return Layout(objects, placed, errors, class_meshes, world_path)
 

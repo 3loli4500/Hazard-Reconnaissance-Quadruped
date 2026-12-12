@@ -5,8 +5,9 @@ import math
 
 from hrq_tools import meshes
 from hrq_tools.object_layout import build_meshes, check_classes, world_objects
-from hrq_tools.objects import (angle_diff, ObjectError, place, placement_errors, pose_errors,
-                               Rules, surface_rotation, validate_objects)
+from hrq_tools.objects import (angle_diff, generate_layout, ObjectError, place,
+                               placement_errors, pose_errors, Rules, surface_rotation,
+                               validate_objects)
 from hrq_tools.terrain import Terrain
 from hrq_tools.terrain_model import (object_sdf, OBJECTS_BEGIN, OBJECTS_END, plain_material,
                                      replace_objects_block)
@@ -14,8 +15,8 @@ import numpy as np
 import pytest
 
 CLASSES = {'at_mine': True, 'ap_mine': True, 'can': False}
-RULES = Rules(min_spacing_m=3.0, min_spawn_m=5.0, min_rock_m=1.0, edge_margin_m=2.0,
-              min_hazards=2, min_distractors=1)
+RULES = Rules(min_spacing_m=3.0, min_hazard_spacing_m=6.0, min_spawn_m=5.0, min_rock_m=1.0,
+              edge_margin_m=2.0, embankment_clear_m=1.0, min_hazards=2, min_distractors=1)
 SHAPES = {
     'at_mine': (meshes.at_mine, {'diameter_m': 0.32, 'height_m': 0.11, 'fuze_diameter_m': 0.1,
                                  'fuze_height_m': 0.02}, (0.32, 0.32, 0.11)),
@@ -97,16 +98,22 @@ def test_validate_rejects(bad, message):
 
 def test_placement_rules():
     terrain = _plane(0.0)
+    box = [(-20, -20), (-10, -20), (-10, -10), (-20, -10)]
     good = validate_objects({'objects': [_obj('a', 'at_mine', 10, 10), _obj(
-        'b', 'ap_mine', 20, 10), _obj('c', 'can', 30, 10)]}, CLASSES)
-    assert placement_errors(good, terrain, (0, 0, 0), (0, 0), [(10, 15)], RULES) == []
+        'b', 'ap_mine', 20, 10), _obj('c', 'can', 23, 10)]}, CLASSES)
+    assert placement_errors(good, terrain, (0, 0, 0), (0, 0), [(10, 15)], RULES, [box]) == []
     bad = validate_objects({'objects': [_obj('a', 'at_mine', 1, 1), _obj(
-        'b', 'ap_mine', 2, 1), _obj('c', 'can', 49, 10), _obj('d', 'can', 30, 30.5)]}, CLASSES)
-    errors = '\n'.join(placement_errors(bad, terrain, (0, 0, 0), (0, 0), [(30, 30)], RULES))
+        'b', 'ap_mine', 2, 1), _obj('c', 'can', 49, 10), _obj('d', 'can', 30, 30.5),
+        _obj('e', 'at_mine', 10, 20), _obj('f', 'ap_mine', 14, 20),
+        _obj('g', 'can', -15, -15)]}, CLASSES)
+    errors = '\n'.join(placement_errors(bad, terrain, (0, 0, 0), (0, 0), [(30, 30)], RULES,
+                                        [box]))
     assert 'a: 1.4 m from the spawn' in errors
-    assert 'a and b: 1.0 m apart' in errors
+    assert 'a and b: 1.0 m apart, needs >= 6' in errors              # two hazards
     assert 'c: (49, 10) is not 2 m inside' in errors
     assert 'd: 0.50 m from a rock' in errors
+    assert 'e and f: 4.0 m apart, needs >= 6' in errors
+    assert 'g: on or within 1 m of the embankment' in errors
     few = validate_objects({'objects': [_obj('a', 'at_mine', 10, 10)]}, CLASSES)
     errors = placement_errors(few, terrain, (0, 0, 0), (0, 0), [], RULES)
     assert '1 hazards, needs >= 2' in errors and '0 distractors, needs >= 1' in errors
@@ -174,3 +181,28 @@ def test_class_table():
         check_classes({'x': {'hazard': True, 'shape': 'cube', 'colours': {'a': [0, 0, 0]}}})
     with pytest.raises(ObjectError, match='colour'):
         check_classes({'x': {'hazard': True, 'shape': 'can'}})
+
+
+def test_generate_layout_spreads_objects_and_keeps_the_rules():
+    classes = {'at_mine': {'hazard': True, 'shape': 'at_mine',
+                           'colours': {'sand': [], 'black': []}},
+               'can': {'hazard': False, 'shape': 'can', 'colours': {'red': []}},
+               'rock': {'hazard': False, 'shape': 'rock'}}
+    spec = {'seed': 3, 'candidates': 20, 'hazards': {'at_mine': 8},
+            'distractors': {'can': 3, 'rock': 2}, 'buried': {'at_mine': [0.0, 0.4]},
+            'rock_scale': [1.0, 2.0], 'rock_variants': 8}
+    box = [(5, -20), (20, -20), (20, -5), (5, -5)]
+    rocks = [(-10.0, -10.0), (0.0, 15.0)]
+    args = (spec, classes, (-25, 25, -25, 25), (0.0, 0.0), rocks, [box], RULES)
+    layout = generate_layout(*args)
+    assert layout == generate_layout(*args)                                  # seeded
+    data = validate_objects({'objects': layout}, {k: v['hazard'] for k, v in classes.items()})
+    assert sum(o['is_hazard'] for o in data) == 8 and len(data) == 13
+    assert placement_errors(data, _plane(0.0, size=50.0), (0, 0, 0), (0.0, 0.0), rocks, RULES,
+                            [box]) == []
+    mines = [o['variant'] for o in data if o['class'] == 'at_mine']
+    assert sorted(mines) == ['black'] * 4 + ['sand'] * 4                     # colours in turn
+    assert all(0.0 <= o.get('buried', 0.0) <= 0.4 for o in data)
+    assert [o['id'] for o in data if o['is_hazard']] == [f'hz_{k:02d}' for k in range(1, 9)]
+    with pytest.raises(ObjectError):
+        generate_layout(dict(spec, hazards={'at_mine': 200}), *args[1:])

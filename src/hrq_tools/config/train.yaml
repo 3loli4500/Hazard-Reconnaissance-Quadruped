@@ -1,0 +1,25 @@
+# Configuration of scripts/train.py and score_model.py (BR-12, D-040). Plain YAML (not a ROS node).
+
+base_weights: yolo11n.pt          # stock model the training starts from, and the baseline
+
+train:                            # Ultralytics training settings; anything not listed: its default
+  epochs: 100
+  patience: 25                    # stop after this many epochs without a better validation score
+  imgsz: 640                      # px, also the input size of the exported model
+  batch: 16                       # about 2.2 GB of GPU memory
+  workers: 4
+  seed: 0
+
+predict:
+  splits: [val, test]
+  min_confidence: 0.01            # low, so scoring can try every threshold
+  iou_threshold: 0.5              # same-class overlap filter, as in the detector node
+
+score:
+  match_iou: 0.3                  # a box this much over a hazard finds it. Lower than the usual 0.5:
+                                  # on a 10 x 3 px mine one pixel of difference already costs 0.3
+  object_iou: 0.1                 # a box this much over an unlabelled object is blamed on it
+  working_range_m: {default: 8.0, ap_mine: 3.0}
+  min_detection_rate: 0.85        # per class within the working range (KPI-1)
+  distance_bins_m: [3, 8, 12]
+  thresholds: [0.1, 0.9, 0.05]    # confidence thresholds tried on val: first, last, step

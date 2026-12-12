@@ -6,7 +6,8 @@ Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 a
 `terrain_report.py`, `import_terrain.py`,
 `sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
 `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`; M3 adds
-`export_model.py`. The route driver comes in M4 (D-034); more scripts come in M3 to M5.
+`export_model.py`, `capture_dataset.py`, `dataset_report.py`, `train.py` and `score_model.py`.
+The route driver comes in M4 (D-034); more scripts come in M3 to M5.
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
 `layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,
@@ -342,6 +343,32 @@ the offline training environment below, so run it with that Python, not with `ro
 ```
 - `--weights` (`yolo11n.pt`), `--out-dir` (`~/hrq_data/models`), `--imgsz` (640).
 - It turns off Ultralytics' usage statistics and automatic package installs.
+
+### `train.py` (BR-12, D-040)
+Plain CLI. Fine-tunes the stock YOLO model on a dataset of `capture_dataset.py`, exports it to ONNX
+and saves the boxes both models find in the val and test images. Training uses only the train and val
+splits. Needs a GPU and the offline training environment below. Takes about 20 minutes; keep the
+simulator closed meanwhile.
+
+```bash
+~/hrq_data/venv-train/bin/python src/hrq_tools/scripts/train.py \
+  --data ~/hrq_data/datasets/hrq_v1 --name hrq_hazards_v1
+```
+- Writes `~/hrq_data/models/<name>.pt` and `.onnx`, and `~/hrq_data/training/<name>/`. It refuses to
+  overwrite a model; `--predict-only` runs an existing one over the images again.
+- `config/train.yaml`: training settings, and the scoring rules of `score_model.py`.
+
+### `score_model.py` (BR-12, D-040)
+Plain CLI. Compares the saved boxes with the true labels: hazards found per class and distance, false
+alarms and what caused them, and mAP50, for our model and the stock one. The confidence threshold is
+chosen on val, then used unchanged on test. Logic is in `hrq_tools/scoring.py` (no ROS, unit tested).
+
+```bash
+ros2 run hrq_tools score_model.py --data ~/hrq_data/datasets/hrq_v1 --model hrq_hazards_v1 \
+  --worlds-dir src/hrq_worlds --robot-profile src/hrq_bringup/config/robots/<robot>.yaml
+```
+Exit code 0 = better than the stock model and at least 85% found per class within the working range.
+Also writes `scores.json` next to the predictions. The results are in `docs/model_card.md`.
 
 #### Offline training environment
 Training and exporting need PyTorch and Ultralytics (AGPL-3.0, `docs/licenses.md`). They live in

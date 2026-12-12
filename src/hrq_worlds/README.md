@@ -56,7 +56,7 @@ between the `hrq:objects` markers, as a static model named after its id (D-030).
 | `uxo_shell` | yes | shell 0.12 m x 0.45 m, lying | 10 | rust, grey, black |
 | `rock` | no | 0.3 to 0.6 m, the rock meshes | 3 | rock texture |
 | `can` | no | 0.066 m x 0.12 m, lying | 5 | red, silver, blue |
-| `bottle` | no | 0.07 m x 0.24 m, lying, see-through | 5 | clear, brown |
+| `bottle` | no | 0.07 m x 0.24 m, lying: lightly see-through body, label band, cap | 5 | clear with red label, brown, clear with blue label |
 | `tyre` | no | 0.6 m ring, lying flat | 3 | black, worn |
 
 Colours are realistic but contrast with the green ground (D-033). The objects are spread evenly

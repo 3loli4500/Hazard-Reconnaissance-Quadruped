@@ -11,7 +11,7 @@ uv per vertex and faces as vertex-index triples (counter-clockwise seen from out
 
 from dataclasses import dataclass
 import math
-from typing import List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -212,11 +212,36 @@ def torus(major_m: float, radial_m: float, vertical_m: float, segments: int = 32
                 np.array(faces, dtype=int))
 
 
-def lay_down(mesh: Mesh) -> Mesh:
-    """Turn an upright mesh onto its side (its axis along x), centred on x/y, bottom at z = 0."""
-    v = mesh.vertices[:, [2, 1, 0]] * np.array([1.0, 1.0, -1.0])   # rotate +90 deg about y
-    v = v - np.array([(v[:, 0].min() + v[:, 0].max()) / 2.0, 0.0, v[:, 2].min()])
-    return Mesh(v, mesh.uvs.copy(), mesh.faces.copy())
+def _turned(vertices: np.ndarray) -> np.ndarray:
+    return vertices[:, [2, 1, 0]] * np.array([1.0, 1.0, -1.0])     # rotate +90 deg about y
+
+
+def lay_down(mesh: Mesh, reference: Optional[Mesh] = None) -> Mesh:
+    """
+    Turn an upright mesh onto its side (its axis along x), centred on x/y, bottom at z = 0.
+
+    With a reference mesh, centre and ground the reference instead and move this mesh with it, so
+    the parts of one object stay together.
+    """
+    ref = _turned((reference or mesh).vertices)
+    shift = np.array([(ref[:, 0].min() + ref[:, 0].max()) / 2.0, 0.0, ref[:, 2].min()])
+    return Mesh(_turned(mesh.vertices) - shift, mesh.uvs.copy(), mesh.faces.copy())
+
+
+def band(radius_m: float, z0_m: float, z1_m: float, segments: int = 32) -> Mesh:
+    """Open tube around the z axis from z0 to z1, faces outward (a label wrapped on a body)."""
+    verts, uvs, faces = [], [], []
+    for j in range(segments):
+        theta = 2.0 * math.pi * j / segments
+        for z, v in ((z0_m, 0.0), (z1_m, 1.0)):
+            verts.append((radius_m * math.cos(theta), radius_m * math.sin(theta), z))
+            uvs.append((j / segments, v))
+    for j in range(segments):
+        a, d = 2 * j, 2 * j + 1
+        b, c = 2 * ((j + 1) % segments), 2 * ((j + 1) % segments) + 1
+        faces += [(a, b, c), (a, c, d)]
+    return Mesh(np.array(verts, dtype=float), np.array(uvs, dtype=float),
+                np.array(faces, dtype=int))
 
 
 def at_mine(diameter_m: float, height_m: float, fuze_diameter_m: float,
@@ -260,12 +285,24 @@ def can(diameter_m: float, height_m: float) -> Mesh:
                            (0.0, height_m - rim / 2.0)]))
 
 
-def bottle(diameter_m: float, height_m: float, neck_diameter_m: float) -> Mesh:
-    """Plastic bottle lying on its side: body, shoulder, neck and cap."""
+def bottle(diameter_m: float, height_m: float, neck_diameter_m: float) -> Dict[str, Mesh]:
+    """
+    Plastic drinks bottle lying on its side, in three parts with their own colours.
+
+    body: the bottle with two grip ridges, shoulder and neck (also the collision shape);
+    label: a printed band wrapped around the middle; cap: the screw cap on the neck.
+    """
     r, n, h = diameter_m / 2.0, neck_diameter_m / 2.0, height_m
-    return lay_down(lathe([(0.0, 0.0), (0.85 * r, 0.0), (r, 0.015 * h / 0.24), (r, 0.6 * h),
-                           (0.8 * r, 0.75 * h), (n, 0.86 * h), (n, 0.9 * h), (n, 0.9 * h),
-                           (1.15 * n, 0.9 * h), (1.15 * n, h), (1.15 * n, h), (0.0, h)]))
+    body = lathe([(0.0, 0.0), (0.85 * r, 0.0), (r, 0.04 * h),
+                  (r, 0.10 * h), (0.93 * r, 0.12 * h), (r, 0.14 * h),          # grip ridges
+                  (r, 0.16 * h), (0.93 * r, 0.18 * h), (r, 0.20 * h),
+                  (r, 0.60 * h), (0.80 * r, 0.75 * h), (n, 0.86 * h), (n, 0.90 * h),
+                  (0.0, 0.90 * h)])
+    label = band(1.02 * r, 0.26 * h, 0.52 * h)
+    cap = lathe([(0.0, 0.88 * h), (1.15 * n, 0.88 * h), (1.15 * n, 0.88 * h), (1.15 * n, h),
+                 (1.15 * n, h), (0.0, h)])
+    return {name: lay_down(part, body) for name, part in
+            (('body', body), ('label', label), ('cap', cap))}
 
 
 def tyre(diameter_m: float, width_m: float, rim_diameter_m: float) -> Mesh:

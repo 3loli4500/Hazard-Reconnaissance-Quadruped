@@ -258,33 +258,38 @@ def embankment_sdf(name: str, pose: Tuple[float, float, float, float], mesh_uri:
 """
 
 
-def object_sdf(placed, mesh_uri: str, scale: float, material: str,
-               transparency: float = 0.0) -> str:
+def object_sdf(placed, collision_uri: str, scale: float,
+               visuals: Sequence[Tuple[str, str, str, float]]) -> str:
     """
     Return one static top-level object model, named after its id, for the world file.
 
-    placed is an hrq_tools.objects.Placed; material is a <material> element (see plain_material).
-    The mesh is both the visual and the collision; transparency 0 is opaque, 1 invisible.
+    placed is an hrq_tools.objects.Placed. visuals are (name, mesh uri, <material> element,
+    transparency) per part (transparency 0 is opaque, 1 invisible); the collision is one mesh.
     """
     p = placed
-    geometry = (f'<geometry><mesh><uri>{mesh_uri}</uri><scale>{scale:.3f} {scale:.3f} '
+
+    def geometry(uri: str) -> str:
+        return (f'<geometry><mesh><uri>{uri}</uri><scale>{scale:.3f} {scale:.3f} '
                 f'{scale:.3f}</scale></mesh></geometry>')
+    parts = []
+    for name, uri, material, transparency in visuals:
+        see_through = (f'\n          <transparency>{transparency:.2f}</transparency>'
+                       if transparency > 0.0 else '')
+        parts.append(f"""        <visual name="{name}">
+          {geometry(uri)}
+          {material}{see_through}
+        </visual>
+""")
     kind = 'hazard' if p.is_hazard else 'distractor'
-    see_through = (f'\n          <transparency>{transparency:.2f}</transparency>'
-                   if transparency > 0.0 else '')
     return f"""    <model name="{p.name}">
       <!-- {kind}: {p.cls}{'' if p.variant is None else ' ' + p.variant} -->
       <static>true</static>
       <pose>{p.x:.3f} {p.y:.3f} {p.z:.4f} {p.roll:.4f} {p.pitch:.4f} {p.yaw:.4f}</pose>
       <link name="body">
         <collision name="collision">
-          {geometry}
+          {geometry(collision_uri)}
         </collision>
-        <visual name="visual">
-          {geometry}
-          {material}{see_through}
-        </visual>
-      </link>
+{''.join(parts)}      </link>
     </model>
 """
 

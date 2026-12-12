@@ -21,7 +21,8 @@ import sys
 
 from ament_index_python.packages import get_package_share_directory
 from hrq_tools.meshes import obj_text
-from hrq_tools.object_layout import load_layout, read_yaml, ROCK_SHAPE
+from hrq_tools.object_layout import (load_layout, mesh_file, part_colour, read_yaml,
+                                     ROCK_SHAPE)
 from hrq_tools.objects import ObjectError
 from hrq_tools.terrain import TerrainError
 from hrq_tools.terrain_model import (object_sdf, plain_material,
@@ -45,14 +46,17 @@ def objects_block(layout, cfg) -> str:
             material = texture_material(base + 'materials/textures/rock_diffuse.jpg',
                                         base + 'materials/textures/rock_normal.jpg')
             scale = float(spec['size']['size_m']) * obj['scale']
-            see_through = 0.0
-        else:
-            uri = f"model://{cfg['objects_model']}/meshes/{obj['class']}.obj"
-            colour = spec['colours'][placed.variant]
-            material = plain_material(colour, cfg['roughness'])
-            scale = obj['scale']
+            parts.append(object_sdf(placed, uri, scale, [('visual', uri, material, 0.0)]))
+            continue
+        base = f"model://{cfg['objects_model']}/meshes/"
+        visuals = []
+        for part in layout.class_meshes[obj['class']]:
+            colour = part_colour(spec['colours'][placed.variant], part)
             see_through = 1.0 - colour[3] if len(colour) > 3 else 0.0
-        parts.append(object_sdf(placed, uri, scale, material, see_through))
+            visuals.append((part or 'visual', base + mesh_file(obj['class'], part),
+                            plain_material(colour, cfg['roughness']), see_through))
+        collision = visuals[0][1]
+        parts.append(object_sdf(placed, collision, obj['scale'], visuals))
     return ''.join(parts)
 
 
@@ -74,10 +78,12 @@ def main() -> int:
         return 1
     model_dir = os.path.join(args.worlds_dir, 'models', cfg['objects_model'])
     os.makedirs(os.path.join(model_dir, 'meshes'), exist_ok=True)
-    for name, mesh in layout.class_meshes.items():
-        with open(os.path.join(model_dir, 'meshes', f'{name}.obj'), 'w', encoding='utf-8') as f:
-            f.write(obj_text(mesh, name))
-        print(f'wrote models/{cfg["objects_model"]}/meshes/{name}.obj')
+    for name, part_meshes in layout.class_meshes.items():
+        for part, mesh in part_meshes.items():
+            file_name = mesh_file(name, part)
+            with open(os.path.join(model_dir, 'meshes', file_name), 'w', encoding='utf-8') as f:
+                f.write(obj_text(mesh, file_name[:-4]))
+            print(f'wrote models/{cfg["objects_model"]}/meshes/{file_name}')
     with open(layout.world_path, 'w', encoding='utf-8') as f:
         f.write(world)
     hazards = sum(1 for p in layout.placed if p.is_hazard)

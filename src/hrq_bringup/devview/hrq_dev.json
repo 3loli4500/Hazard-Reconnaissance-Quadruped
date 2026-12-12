@@ -6,6 +6,12 @@
       },
       "cameraState": {}
     },
+    "Image!detections": {
+      "imageMode": {
+        "imageTopic": "/hrq/detections/image"
+      },
+      "cameraState": {}
+    },
     "Image!depth": {
       "imageMode": {
         "imageTopic": "/camera/depth/image_raw",
@@ -108,7 +114,12 @@
     "first": {
       "direction": "column",
       "first": "Image!rgb",
-      "second": "Image!depth"
+      "second": {
+        "direction": "column",
+        "first": "Image!detections",
+        "second": "Image!depth"
+      },
+      "splitPercentage": 34
     },
     "second": {
       "direction": "column",

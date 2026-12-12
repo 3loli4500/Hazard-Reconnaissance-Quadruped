@@ -12,7 +12,7 @@ command passes the e-stop (D-017).
 import os
 
 from ament_index_python.packages import get_package_share_directory
-from hrq_bringup.profile import load_profile, safety_args, teleop_args
+from hrq_bringup.profile import load_profile, perception_args, safety_args, teleop_args
 from hrq_bringup.worlds import load_world, sim_args
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
@@ -23,7 +23,6 @@ from launch.substitutions import LaunchConfiguration
 
 # Subsystems that arrive in later milestones: the argument exists now, the launch is a no-op.
 NOT_YET = {
-    'perception': 'M3',
     'mapping': 'M4',
     'operator': 'M4',
 }
@@ -75,6 +74,11 @@ def _launch_setup(context):
                                    'the safety filter input'))
     if _enabled(context, 'enable_devview'):
         actions.append(_include('hrq_bringup', 'devview.launch.py', {}))
+    if _enabled(context, 'enable_perception'):
+        actions.append(_include('hrq_perception', 'perception.launch.py', {
+            **perception_args(profile),
+            'device': LaunchConfiguration('detector_device').perform(context),
+        }))
     for name, milestone in NOT_YET.items():
         if _enabled(context, f'enable_{name}'):
             actions.append(LogInfo(msg=f'{name}: not available until {milestone}'))
@@ -101,6 +105,12 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('enable_devview', default_value='false',
                               description='Developer view: Foxglove bridge on '
                                           'ws://localhost:8765 (D-018)'),
+        # Off until a trained model is in the repository (M3 T3), so a fresh clone still starts.
+        DeclareLaunchArgument('enable_perception', default_value='false',
+                              description='Hazard detector (needs a model file, see '
+                                          'hrq_perception README)'),
+        DeclareLaunchArgument('detector_device', default_value='auto',
+                              description='Detector device: auto (GPU if it works), cuda, cpu'),
         *[DeclareLaunchArgument(f'enable_{name}', default_value='true',
                                 description=f'{name} (not available until {milestone})')
           for name, milestone in NOT_YET.items()],

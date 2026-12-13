@@ -3,8 +3,9 @@
 Terrain from real elevation data, terrain zones, hazard models and the fixed test route.
 Data-only `ament_cmake` package (D-021); its scripts live in `hrq_tools`.
 
-Status: M2. T2 adds the terrain world `hrq_terrain`; T3 adds the terrain zones and rocks
-(steep embankment); T4 adds 30 hazards and 16 distractors on a 50 m map (D-031 to D-033). The route comes in T5.
+The world is `hrq_terrain`: 50 m x 50 m with 30 hazards, 16 other objects and 80 rocks. Every world has
+its own files (D-049). To make another world with one command, see
+[docs/adding_a_world.md](../../docs/adding_a_world.md).
 
 ## Contents
 | Path | What it is |
@@ -12,12 +13,12 @@ Status: M2. T2 adds the terrain world `hrq_terrain`; T3 adds the terrain zones a
 | `models/hrq_terrain/` | Gazebo terrain model: 16-bit heightmap, CC0 ground texture (ambientCG Ground037), `model.sdf`, `model.config` |
 | `worlds/hrq_terrain.sdf` | world: the terrain, sun and sky, site coordinates, and the systems the robot needs |
 | `config/worlds/hrq_terrain.yaml` | world catalogue entry: world file and spawn point with its ground height (read by `hrq_bringup`) |
-| `config/zones.yaml` | the three terrain zones (polygons and pass criteria), the embankment spec and the rock scatter over the whole map |
-| `models/hrq_rocks/` | 80 seeded rocks spread over the whole map: 8 generated meshes and a CC0 rock texture (ambientCG Rock030), D-025, D-032 |
-| `models/hrq_embankment/` | artificial earth embankment of the steep zone, 22 deg, 2 m high (D-024, D-031) |
-| `config/hazards.yaml` | ground truth of the hazard and distractor objects: id, class, x, y, yaw, is_hazard (SYS-SIM-03) |
-| `models/hrq_objects/meshes/` | generated meshes of the object classes, at real size (D-029) |
-| `config/test_route.yaml` | the test route: ordered waypoints from the spawn past every hazard and back (SYS-SIM-04, D-035) |
+| `config/worlds/hrq_terrain/zones.yaml` | the three terrain zones (polygons and pass criteria), the embankment spec and the rock scatter over the whole map |
+| `models/hrq_terrain_rocks/` | 80 seeded rocks spread over the whole map: 8 generated meshes and a CC0 rock texture (ambientCG Rock030), D-025, D-032 |
+| `models/hrq_terrain_embankment/` | artificial earth embankment of the steep zone, 22 deg, 2 m high (D-024, D-031) |
+| `config/worlds/hrq_terrain/hazards.yaml` | ground truth of the hazard and distractor objects: id, class, x, y, yaw, is_hazard (SYS-SIM-03) |
+| `models/hrq_objects/meshes/` | generated meshes of the object classes, at real size, shared by all worlds (D-029) |
+| `config/worlds/hrq_terrain/test_route.yaml` | the test route: ordered waypoints from the spawn past every hazard and back (SYS-SIM-04, D-035) |
 
 ## Terrain zones and rocks (SYS-SIM-02)
 World metres; the map spans -25..25 in x and y. The robot spawns at (14, 19) in the flat zone,
@@ -33,18 +34,18 @@ There is no separate rocky zone (D-032): 80 rocks (0.08 to 0.35 m, at least 3 m 
 whole map, clear of the spawn point and the embankment. `zone_report.py` checks that every
 10 m x 10 m cell holds at least one rock.
 
-To change a zone, edit `config/zones.yaml`, then:
+To change a zone, edit the world's `zones.yaml`, then:
 1. Rebuild the zone models: `ros2 run hrq_tools build_zone_models.py ... -p worlds_dir:=$PWD/src/hrq_worlds`.
 2. Run `zone_report.py` to check the zones.
 3. Commit the changed files.
 
 `models/hrq_terrain/`, `worlds/` and `config/worlds/` are written by `hrq_tools import_terrain.py`.
-`models/hrq_rocks/` and `models/hrq_embankment/` are written by `build_zone_models.py`. Rerun
+`models/hrq_terrain_rocks/` and `models/hrq_terrain_embankment/` are written by `build_zone_models.py`. Rerun
 the tools instead of editing these files by hand. Only the heightmap comes from the terrain generator: never the
 satellite texture or the buildings (D-019, D-020).
 
 ## Hazards and distractors (SYS-SIM-03)
-`config/hazards.yaml` is the single source of truth: every object, its class, position and yaw, and
+The world's `hazards.yaml` is the single source of truth: every object, its class, position and yaw, and
 whether it is a hazard. `hrq_tools build_objects.py` puts each entry on the terrain (z and tilt
 from the heightmap, partly buried if `buried` is set) and writes it into `worlds/hrq_terrain.sdf`
 between the `hrq:objects` markers, as a static model named after its id (D-030). So
@@ -74,14 +75,14 @@ counts per class, burial ranges). From then on `hazards.yaml` is the ground trut
 edited by hand. To make a fresh even layout (for example after a map change):
 `ros2 run hrq_tools layout_objects.py --worlds-dir $PWD/src/hrq_worlds`.
 
-To change an object, edit `config/hazards.yaml`, then:
+To change an object, edit the world's `hazards.yaml`, then:
 1. `ros2 run hrq_tools build_objects.py --worlds-dir $PWD/src/hrq_worlds`
 2. `ros2 run hrq_tools hazard_check.py --worlds-dir $PWD/src/hrq_worlds` (and with `--live`
    against a running simulation).
 3. Commit the changed files.
 
 ## Test route (SYS-SIM-04)
-`config/test_route.yaml` is the walk every KPI run follows: about 296 m (16 min at 0.3 m/s),
+`test_route.yaml` is the walk every KPI run follows: about 296 m (16 min at 0.3 m/s),
 from the spawn point past each of the 30 hazards once (2.5 m beside it, with it ahead of the
 robot on the way in) and back, through all three zones, beside the embankment but never over it
 (D-035). Each waypoint is `{name, x, y}`; `passes: <hazard id>` marks the closest approach to a
@@ -93,6 +94,9 @@ to the route, the hazards or the map:
 2. `ros2 run hrq_tools route_check.py --worlds-dir $PWD/src/hrq_worlds --png route.png`
 
 ## Build order
+`make_world.py` runs all of these for a new world. By hand, with `--world <world>` or `-p world:=<world>`
+for another world than `hrq_terrain`:
+
 `import_terrain.py` (terrain, world, catalogue) → `build_zone_models.py` (rocks, embankment) →
 `layout_objects.py` (only for a fresh layout) → `build_objects.py` (hazards and distractors) →
 `plan_route.py` (only for a new route; else `route_check.py`). A re-import writes an empty objects block, so run
@@ -115,17 +119,9 @@ When the workspace is sourced, the environment hook adds `share/hrq_worlds/model
   `-p spawn_yaw:=-2.356`. Then run `build_zone_models.py` and `build_objects.py`.
 
 ## Replacing the terrain
-1. Generate a new area and save the `.zip` to `~/hrq_data/terrain_raw/`.
-2. Check it: `ros2 run hrq_tools terrain_report.py ... -p terrain:=<zip>` (see the
-   `hrq_tools` README).
-3. Import it: `ros2 run hrq_tools import_terrain.py ... -p terrain:=<zip> -p worlds_dir:=$PWD/src/hrq_worlds`.
-   To use only part of a larger area, add `crop_size_m`, `crop_center_x` and `crop_center_y`.
-4. Check the zones in `config/zones.yaml` against the new slope map, then run
-   `build_zone_models.py` and `zone_report.py`.
-5. Make a fresh object layout with `layout_objects.py` (or check the old positions by hand),
-   then run `build_objects.py` and `hazard_check.py`.
-6. Rebuild, then run `ground_check.py` and `check_motion.py` on the new world. Commit the written
-   files.
+Make a new world with `make_world.py` and keep this one, or overwrite it with `--replace`
+([docs/adding_a_world.md](../../docs/adding_a_world.md)). Then build, and run `ground_check.py` and
+`system_check.py` on it.
 
 ## Topics
 None: this package holds data only.

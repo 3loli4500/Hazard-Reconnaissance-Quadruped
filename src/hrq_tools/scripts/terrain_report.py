@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Report a generated terrain's size, elevation and slopes, and check it is usable (SYS-SIM-02).
+"""Report a generated terrain's size, elevation and slopes, and check it is usable (SYS-SIM-02).
 
 Reads gazebo_terrain_generator output (`.zip` or folder). Usage:
   ros2 run hrq_tools terrain_report.py --ros-args --params-file \
@@ -36,6 +35,7 @@ class TerrainReport(Node):
         self.p = {name: value.value for name, value in self._parameters.items()}
 
     def run(self) -> int:
+        """Print the report and return the exit code."""
         p = self.p
         log = self.get_logger()
         if not p['terrain']:
@@ -71,6 +71,7 @@ class TerrainReport(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = TerrainReport()
     try:

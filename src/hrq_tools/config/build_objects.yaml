@@ -1,15 +1,9 @@
 # Configuration of scripts/build_objects.py and scripts/hazard_check.py (SYS-SIM-03): the object
-# classes (shape, real size, colours), the placement rules and the files in hrq_worlds.
-# The object list itself (id, class, x, y, yaw, is_hazard) is hrq_worlds/config/hazards.yaml.
+# classes (shape, real size, colours) and the placement rules. The object list itself (id, class,
+# x, y, yaw, is_hazard) is hrq_worlds/config/worlds/<world>/hazards.yaml.
 # Plain YAML (these tools are not ROS nodes, D-028).
 
-hazards_file: config/hazards.yaml   # inside the hrq_worlds folder
-world: hrq_terrain                  # worlds/<world>.sdf gets the objects; config/worlds/<world>.yaml
-                                    # gives the spawn point
-terrain_model: hrq_terrain          # the ground the objects rest on
-rocks_model: hrq_rocks              # rock meshes and the scattered rocks (kept clear)
-zones_file: config/zones.yaml       # the embankment (kept clear)
-objects_model: hrq_objects          # the generated meshes go to models/<objects_model>/meshes/
+world: hrq_terrain                  # default world; every tool takes --world <name> instead
 normal_step_m: 0.25                 # m, half the baseline for the ground slope under each object
 roughness: 0.8                      # PBR roughness of the plain-colour objects
 

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Check the test route against its rules (M2 T5 check, SYS-SIM-04).
+"""Check the test route against its rules (M2 T5 check, SYS-SIM-04).
 
 Reads test_route.yaml and the world's objects, rocks and zones, then checks: the route starts and
 finishes at the spawn point, passes every hazard once at a safe distance with it in view, keeps
@@ -9,8 +8,8 @@ visits every zone (rules in route.yaml, D-035). Prints one line per hazard and z
 and the walking time. With --png, also draws a top-down map of the route. A plain command-line
 tool, not a ROS node (D-028).
 Usage:
-  ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds folder>] [--config <route.yaml>]
-  [--png <file>]   (defaults: installed hrq_worlds share, installed config)
+  ros2 run hrq_tools route_check.py [--worlds-dir <hrq_worlds folder>] [--world <name>]
+  [--config <route.yaml>] [--png <file>]   (defaults: installed hrq_worlds share, installed config)
 
 Exit code 0 = PASS; 1 = FAIL.
 """
@@ -25,6 +24,7 @@ from hrq_tools.object_layout import read_yaml
 from hrq_tools.route import check_route, parse_route, Report, Scene
 from hrq_tools.route_files import load_scene, read_route, rules
 from hrq_tools.terrain import load_terrain
+from hrq_tools.world_files import WorldFiles
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import yaml
@@ -100,17 +100,21 @@ def draw_map(path: str, scene: Scene, elevation: np.ndarray, route, passes, repo
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Check every rule and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--worlds-dir', default='', help='hrq_worlds folder (default: installed)')
+    parser.add_argument('--world', default='', help='world name (default: build_objects.yaml)')
     parser.add_argument('--config', default='', help='route.yaml')
     parser.add_argument('--png', default='', help='also draw the route map to this PNG file')
     args = parser.parse_args()
     try:
         cfg = read_yaml(args.config or config_path('route.yaml'))
         build_cfg = read_yaml(cfg['build_objects'] or config_path('build_objects.yaml'))
+        build_cfg['world'] = args.world or build_cfg['world']
         worlds_dir = args.worlds_dir or get_package_share_directory('hrq_worlds')
+        files = WorldFiles(worlds_dir, build_cfg['world'])
         scene = load_scene(worlds_dir, build_cfg)
-        route, passes = parse_route(read_route(os.path.join(worlds_dir, cfg['route_file'])))
+        route, passes = parse_route(read_route(files.route))
         clearance, view, _ = rules(cfg)
         report = check_route(route, passes, scene, clearance, view, cfg['embankment_visit_m'],
                              cfg['sample_step_m'], cfg['start_tolerance_m'])
@@ -129,7 +133,7 @@ def main() -> int:
     print(f'length {report.length_m:.1f} m, about {minutes:.0f} min at '
           f'{cfg["walk_speed_mps"]:g} m/s')
     if args.png:
-        terrain = load_terrain(os.path.join(worlds_dir, 'models', build_cfg['terrain_model']))
+        terrain = load_terrain(files.model_dir(files.terrain_model))
         draw_map(args.png, scene, terrain.elevation, route, passes, report)
         print(f'map: {args.png}')
     for error in report.errors:

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Export a YOLO model to ONNX, the format the detector node runs (SYS-DET-03, D-037).
+"""Export a YOLO model to ONNX, the format the detector node runs (SYS-DET-03, D-037).
 
 Takes a trained .pt file, or the name of a stock Ultralytics model (downloaded next to the
 output). The .onnx file holds the class names and the input size, so the detector needs nothing
@@ -21,7 +20,8 @@ OPSET = 17                          # ONNX operator set; ONNX Runtime 1.24 runs 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Export the model and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--weights', default='yolo11n.pt', help='.pt file or stock model name')
     parser.add_argument('--out-dir', default='~/hrq_data/models', help='folder for the result')
     parser.add_argument('--imgsz', type=int, default=640, help='network input size (px)')

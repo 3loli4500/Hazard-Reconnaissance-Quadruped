@@ -1,5 +1,4 @@
-"""
-Label objects in a simulated camera image from their mesh, pose and the depth image (BR-12).
+"""Label objects in a simulated camera image from their mesh, pose and the depth image (BR-12).
 
 The object's surface points are projected into the image and compared with the depth there: a
 point counts as visible only where the depth camera sees it at that distance. The box covers the
@@ -91,8 +90,7 @@ def _pixels(u: np.ndarray, v: np.ndarray) -> int:
 
 def label_object(points_world: np.ndarray, position: np.ndarray, rotation: np.ndarray,
                  camera: Camera, depth: np.ndarray, rules: LabelRules) -> Label:
-    """
-    Decide whether an object seen from a camera pose gets a box, and which.
+    """Decide whether an object seen from a camera pose gets a box, and which.
 
     points_world are surface points (n, 3). rotation turns camera-frame vectors into the world.
     depth is the depth image, m along the view axis; not finite means nothing was hit.
@@ -154,8 +152,7 @@ def box_iou(a: Box, b: Box) -> float:
 
 def difference_box(with_objects: np.ndarray, without: np.ndarray, near: Box, margin_px: int,
                    min_change_m: float, min_change_share: float) -> Optional[Box]:
-    """
-    Return the box of the pixels near a label that an object brings closer in the depth image.
+    """Return the box of the pixels near a label that an object brings closer in the depth image.
 
     Compares the same view with and without the objects, so it needs no label geometry: an
     independent check of label_object. The change must exceed min_change_m plus a share of the

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure teleop latency end to end: injected /joy -> teleop -> safety filter -> cmd topic.
+"""Measure teleop latency end to end: injected /joy -> teleop -> safety filter -> cmd topic.
 
 Run the teleop launch with enable_joy:=false (no real joystick driver) and the safety filter.
 Each trial: (1) idle, then enable + full forward stick, time until a forward command appears
@@ -48,6 +47,7 @@ class TeleopLatency(Node):
 
     def _joy(self, enable: bool = False, forward: float = 0.0, estop: bool = False,
              reset: bool = False) -> Joy:
+        """Return a joystick message with the given stick and buttons."""
         msg = Joy()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.axes = [0.0] * self.p['joy_axes']
@@ -86,6 +86,7 @@ class TeleopLatency(Node):
         return abs(cmd.linear.x) <= self.p['moving_epsilon']
 
     def run(self) -> int:
+        """Run all drive and e-stop trials and return the exit code."""
         p = self.p
         log = self.get_logger()
         self._hold(self._joy(), p['discovery_wait_s'])
@@ -128,6 +129,7 @@ class TeleopLatency(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = TeleopLatency()
     try:

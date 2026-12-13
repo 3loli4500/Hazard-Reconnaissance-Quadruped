@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Drive forward for a fixed time and check that odometry moved far enough.
+"""Drive forward for a fixed time and check that odometry moved far enough.
 
 Usage:
   ros2 run hrq_tools check_motion.py --ros-args \
@@ -47,6 +46,7 @@ class CheckMotion(Node):
         self.pose = (msg.pose.pose.position.x, msg.pose.pose.position.y)
 
     def _spin_until(self, done, wall_timeout: float) -> bool:
+        """Handle messages until done() is true; return False after the timeout."""
         deadline = time.monotonic() + wall_timeout
         while rclpy.ok() and not done():
             if time.monotonic() > deadline:
@@ -55,6 +55,7 @@ class CheckMotion(Node):
         return True
 
     def _drive(self, speed: float, duration: float) -> bool:
+        """Send a forward speed for a while, in simulation time; return False when it stalls."""
         cmd = Twist()
         cmd.linear.x = speed
         period = 1.0 / self.p['rate_hz']
@@ -74,6 +75,7 @@ class CheckMotion(Node):
         return False
 
     def run(self) -> int:
+        """Drive, stop and compare the positions; return the exit code."""
         p = self.p
         log = self.get_logger()
         # A new publisher is matched 0.2 to 2 s after it starts; commands sent before that are
@@ -107,6 +109,7 @@ class CheckMotion(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = CheckMotion()
     try:

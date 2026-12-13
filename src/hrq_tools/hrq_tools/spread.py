@@ -1,5 +1,4 @@
-"""
-Spread points evenly over a rectangle: seeded best-candidate (Mitchell) sampling.
+"""Spread points evenly over a rectangle: seeded best-candidate (Mitchell) sampling.
 
 Pure logic, no ROS imports; unit tested with pytest. Used to scatter rocks over the whole map and
 to lay out the hazard and distractor objects so they cover it evenly, without clumps or gaps.
@@ -28,8 +27,7 @@ def spread_points(rng: np.random.Generator, count: int, bounds: Bounds, min_gap_
                   accept: Optional[Callable[[float, float], bool]] = None,
                   others: Sequence[Point] = (), others_gap_m: float = 0.0,
                   candidates: int = 30, max_tries: int = 2000) -> List[Point]:
-    """
-    Return count points inside bounds, each as far as possible from the ones before it.
+    """Return count points inside bounds, each as far as possible from the ones before it.
 
     For every point, `candidates` random spots are drawn; spots that `accept` rejects or that lie
     closer than others_gap_m to a point in `others` are dropped, and the spot farthest from the

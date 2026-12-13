@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""
-Write a starting hazards.yaml: hazards and distractors spread evenly over the map (D-033).
+"""Write a starting hazards.yaml: hazards and distractors spread evenly over the map (D-033).
 
 Seeded best-candidate layout that keeps the placement rules of build_objects.yaml (spacing, spawn,
 rocks, embankment, edge). The written file is the ground truth from then on and can be edited by
 hand; re-run this only to start a new layout, for example after a map change. Then run
 build_objects.py. A plain command-line tool, not a ROS node (D-028).
 Usage:
-  ros2 run hrq_tools layout_objects.py --worlds-dir $PWD/src/hrq_worlds
+  ros2 run hrq_tools layout_objects.py --worlds-dir $PWD/src/hrq_worlds [--world <name>]
   [--config <layout_objects.yaml>] [--build-config <build_objects.yaml>]
 
 Exit code 0 = file written; 1 = the objects do not fit (nothing written).
@@ -19,6 +18,7 @@ import sys
 
 from ament_index_python.packages import get_package_share_directory
 from hrq_tools.object_layout import generate_objects, read_yaml
+from hrq_tools.world_files import WorldFiles
 import yaml
 
 HEADER = """\
@@ -52,16 +52,19 @@ def entry(obj) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Write the layout and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--worlds-dir', required=True, help='hrq_worlds source folder')
+    parser.add_argument('--world', default='', help='world name (default: build_objects.yaml)')
     parser.add_argument('--config', default='', help='layout_objects.yaml')
     parser.add_argument('--build-config', default='', help='build_objects.yaml')
     args = parser.parse_args()
     try:
         spec = read_yaml(args.config or config_path('layout_objects.yaml'))
         cfg = read_yaml(args.build_config or config_path('build_objects.yaml'))
-        root = args.worlds_dir
-        objects = generate_objects(root, spec, cfg)
+        cfg['world'] = args.world or cfg['world']
+        files = WorldFiles(args.worlds_dir, cfg['world'])
+        objects = generate_objects(args.worlds_dir, spec, cfg)
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as error:
         print(f'FAIL: {type(error).__name__}: {error}', file=sys.stderr)
         return 1
@@ -71,10 +74,10 @@ def main() -> int:
     text += '  # Hazards.\n' + ''.join(entry(o) for o in hazards)
     text += '  # Distractors (not hazards).\n' + ''.join(
         entry(o) for o in objects if not o['is_hazard'])
-    path = os.path.join(root, cfg['hazards_file'])
-    with open(path, 'w', encoding='utf-8') as handle:
+    os.makedirs(files.layout_dir, exist_ok=True)
+    with open(files.hazards, 'w', encoding='utf-8') as handle:
         handle.write(text)
-    print(f'wrote {cfg["hazards_file"]}: {len(hazards)} hazards, '
+    print(f'wrote {files.relative(files.hazards)}: {len(hazards)} hazards, '
           f'{len(objects) - len(hazards)} distractors')
     return 0
 

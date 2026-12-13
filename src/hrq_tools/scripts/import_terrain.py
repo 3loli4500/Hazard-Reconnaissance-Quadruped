@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""
-Import a generated terrain into hrq_worlds as a Gazebo model, world and catalogue entry.
+"""Import a generated terrain into hrq_worlds as a Gazebo model, world and catalogue entry.
 
 Reads gazebo_terrain_generator output (`.zip` or folder) and writes, under `worlds_dir`
 (the hrq_worlds source folder):
   models/<name>/model.sdf, model.config, materials/textures/height_map.png
-  worlds/<name>.sdf           (the terrain plus the models listed in `includes`)
+  worlds/<name>.sdf           (the terrain plus <name>_rocks and <name>_embankment, which
+                               build_zone_models.py builds next)
   config/worlds/<name>.yaml   (world file and spawn point for hrq_bringup)
 Only the heightmap is used: never the satellite texture or buildings (D-019, D-020). The
 ground texture files must already be in the model folder. With crop_size_m > 0 the importer cuts
@@ -28,9 +28,9 @@ from hrq_tools.terrain import (crop, flattest_spot, heightmap_png, load_terrain,
                                shift_spherical, TerrainError)
 from hrq_tools.terrain_model import (catalogue_entry, model_config, model_sdf, TerrainModel,
                                      world_sdf)
+from hrq_tools.world_files import WorldFiles
 import rclpy
 from rclpy.node import Node
-from rclpy.parameter import Parameter
 
 HEIGHTMAP = 'materials/textures/height_map.png'
 
@@ -65,10 +65,10 @@ class ImportTerrain(Node):
         self.declare_parameter('crop_center_x', 0.0)
         self.declare_parameter('crop_center_y', 0.0)
         self.declare_parameter('crop_pixels', 257)
-        self.declare_parameter('includes', Parameter.Type.STRING_ARRAY)
         self.p = {name: value.value for name, value in self._parameters.items()}
 
     def _write(self, rel: str, data) -> None:
+        """Write text or bytes to a file below worlds_dir."""
         path = os.path.join(self.p['worlds_dir'], rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         mode = 'wb' if isinstance(data, bytes) else 'w'
@@ -77,18 +77,14 @@ class ImportTerrain(Node):
         self.get_logger().info(f'wrote {rel}')
 
     def run(self) -> int:
+        """Write the model, world and catalogue entry; return the exit code."""
         p, log = self.p, self.get_logger()
         if not p['terrain'] or not os.path.isdir(p['worlds_dir']):
             log.error('FAIL: set terrain (generator zip or folder) and worlds_dir '
                       '(the hrq_worlds source folder)')
             return 1
+        world_files = WorldFiles(p['worlds_dir'], p['name'])
         model_dir = os.path.join('models', p['name'])
-        includes = [name for name in (p['includes'] or []) if name]
-        for name in includes:
-            if not os.path.isfile(os.path.join(p['worlds_dir'], 'models', name, 'model.sdf')):
-                log.error(f'FAIL: included model missing: models/{name}/model.sdf '
-                          '(run build_zone_models.py first)')
-                return 1
         for texture in (p['diffuse'], p['normal']):
             if not os.path.isfile(os.path.join(p['worlds_dir'], model_dir, texture)):
                 log.error(f'FAIL: ground texture missing: {model_dir}/{texture}')
@@ -128,7 +124,8 @@ class ImportTerrain(Node):
         self._write(os.path.join(model_dir, 'model.sdf'), model_sdf(model))
         self._write(os.path.join(model_dir, 'model.config'), model_config(model))
         self._write(os.path.join('worlds', f"{p['name']}.sdf"),
-                    world_sdf(model, spherical, p['step_size_s'], includes))
+                    world_sdf(model, spherical, p['step_size_s'],
+                              [world_files.rocks_model, world_files.embankment_model]))
         self._write(os.path.join('config', 'worlds', f"{p['name']}.yaml"),
                     catalogue_entry(model, spawn, p['spawn_yaw']))
         log.info(f'terrain {size[0]:.1f} x {size[1]:.1f} m, relief {size[2]:.1f} m, '
@@ -139,6 +136,7 @@ class ImportTerrain(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = ImportTerrain()
     try:

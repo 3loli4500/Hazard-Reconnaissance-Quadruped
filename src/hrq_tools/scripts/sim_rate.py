@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure the simulation's real-time factor from /clock and check it against a minimum.
+"""Measure the simulation's real-time factor from /clock and check it against a minimum.
 
 Real-time factor = simulated seconds per wall-clock second (SYS-PRF-06: at least 0.5 with the
 camera and all nodes running). Usage:
@@ -36,6 +35,7 @@ class SimRate(Node):
         self.samples.append((time.monotonic(), msg.clock.sec + msg.clock.nanosec * 1e-9))
 
     def run(self) -> int:
+        """Compare simulation time with real time and return the exit code."""
         p, log = self.p, self.get_logger()
         self.create_subscription(Clock, p['clock_topic'], self._on_clock, qos_profile_sensor_data)
         deadline = time.monotonic() + p['first_message_timeout_s']
@@ -58,6 +58,7 @@ class SimRate(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = SimRate()
     try:

@@ -1,5 +1,5 @@
 # Configuration of scripts/hazard_check.py (SYS-SIM-03). Plain YAML (not a ROS node, D-028).
-# The object classes, rules and file names come from build_objects.yaml (build_objects key).
+# The object classes and rules come from build_objects.yaml (build_objects key).
 build_objects: ''                   # '' = the installed hrq_tools/config/build_objects.yaml
 world_tolerance_m: 0.001            # world file vs hazards.yaml (both written by the same code)
 world_tolerance_rad: 0.001

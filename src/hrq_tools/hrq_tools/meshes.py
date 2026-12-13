@@ -1,5 +1,4 @@
-"""
-Small triangle meshes for world features and objects, plus OBJ output.
+"""Small triangle meshes for world features and objects, plus OBJ output.
 
 World features: seeded rocks and an earth embankment. Objects (T4): hazards (anti-tank and
 anti-personnel mine, UXO shell) and distractors (can, bottle, tyre), built at real size by
@@ -73,8 +72,7 @@ def _icosphere(subdivisions: int) -> Tuple[np.ndarray, np.ndarray]:
 
 def rock(rng: np.random.Generator, subdivisions: int = 2, roughness: float = 0.25,
          flatness: float = 0.6, base_cut: float = 0.55) -> Mesh:
-    """
-    Return a seeded lumpy rock: largest dimension 1 m, centred on x/y, bottom at z = 0.
+    """Return a seeded lumpy rock: largest dimension 1 m, centred on x/y, bottom at z = 0.
 
     roughness scales the radial bumps, flatness squashes it vertically (1 = round), base_cut
     flattens the underside (share of the lower half kept) so it rests on the ground.
@@ -100,8 +98,7 @@ def rock(rng: np.random.Generator, subdivisions: int = 2, roughness: float = 0.2
 
 def embankment(height_m: float, ramp_deg: float, back_deg: float, top_m: float, width_m: float,
                depth_m: float, texture_m: float) -> Mesh:
-    """
-    Return an earth embankment: ramp up along +x, flat top, slope down; z = 0 is ground level.
+    """Return an earth embankment: ramp up along +x, flat top, slope down; z = 0 is ground level.
 
     The footprint at z = 0 is centred on x = y = 0. Faces continue below z = 0 to z = -depth_m
     at the same angles, so the model reaches into sloping ground without a gap. UVs repeat every
@@ -153,8 +150,7 @@ Profile = Sequence[Tuple[float, float]]
 
 
 def lathe(profile: Profile, segments: int = 32) -> Mesh:
-    """
-    Revolve a profile of (radius, z) points around the z axis into a closed mesh.
+    """Revolve a profile of (radius, z) points around the z axis into a closed mesh.
 
     The profile runs from bottom to top and starts and ends on the axis (radius 0), so the mesh is
     closed. Repeat a point to get a hard edge there (the copies get separate normals).
@@ -217,8 +213,7 @@ def _turned(vertices: np.ndarray) -> np.ndarray:
 
 
 def lay_down(mesh: Mesh, reference: Optional[Mesh] = None) -> Mesh:
-    """
-    Turn an upright mesh onto its side (its axis along x), centred on x/y, bottom at z = 0.
+    """Turn an upright mesh onto its side (its axis along x), centred on x/y, bottom at z = 0.
 
     With a reference mesh, centre and ground the reference instead and move this mesh with it, so
     the parts of one object stay together.
@@ -286,8 +281,7 @@ def can(diameter_m: float, height_m: float) -> Mesh:
 
 
 def bottle(diameter_m: float, height_m: float, neck_diameter_m: float) -> Dict[str, Mesh]:
-    """
-    Plastic drinks bottle lying on its side, in three parts with their own colours.
+    """Plastic drinks bottle lying on its side, in three parts with their own colours.
 
     body: the bottle with two grip ridges, shoulder and neck (also the collision shape);
     label: a printed band wrapped around the middle; cap: the screw cap on the neck.

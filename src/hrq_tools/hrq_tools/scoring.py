@@ -1,5 +1,4 @@
-"""
-Score detections against the true hazards, per class and distance (BR-12). No ROS.
+"""Score detections against the true hazards, per class and distance (BR-12). No ROS.
 
 A hazard is found when a box of its class overlaps it by at least a given share (IoU). Each box
 and each hazard is used once, best score first.
@@ -66,8 +65,7 @@ def _best(box: Box, truths: Sequence[Truth], used: Sequence[bool], min_iou: floa
 
 def score_frames(frames: Sequence[Frame], threshold: float, min_iou: float,
                  any_class: bool = False) -> Score:
-    """
-    Match every box at or above the threshold with the hazards.
+    """Match every box at or above the threshold with the hazards.
 
     any_class ignores the class names, to score a model that doesn't know our classes.
     """
@@ -125,8 +123,7 @@ def f1(score: Score, ranges_m: Dict[str, float]) -> float:
 
 
 def average_precision(frames: Sequence[Frame], cls: Optional[str], min_iou: float = 0.5) -> float:
-    """
-    Return the standard average precision (area under precision over recall) of a class.
+    """Return the standard average precision (area under precision over recall) of a class.
 
     None means every class together, names ignored.
     """
@@ -180,8 +177,7 @@ def what_is_there(box: Box, outlines: Sequence[Outline], min_iou: float) -> Opti
 
 
 def drop_unlabelled(frame: Frame, outlines: Sequence[Outline], min_iou: float) -> Frame:
-    """
-    Return the frame without boxes on hazards that have no label (too far, too small).
+    """Return the frame without boxes on hazards that have no label (too far, too small).
 
     Such a box is right, but there is no label to match, so it counts neither for nor against.
     """

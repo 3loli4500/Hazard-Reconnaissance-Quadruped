@@ -1,5 +1,4 @@
-"""
-Load, generate and write the object layout of an hrq_worlds world: shared by the object tools.
+"""Load, generate and write the object layout of an hrq_worlds world: shared by the object tools.
 
 Reads files only (no ROS): hazards.yaml, the terrain model, the world catalogue (spawn point), the
 rocks model, zones.yaml (the embankment to keep clear of) and the class table of
@@ -17,6 +16,7 @@ from hrq_tools.objects import (generate_layout, ObjectError, place, Placed, plac
 from hrq_tools.terrain import load_terrain, parse_offset, read_files, Terrain, terrain_bounds
 from hrq_tools.terrain_model import (object_sdf, OBJECTS_BEGIN, OBJECTS_END, plain_material,
                                      texture_material)
+from hrq_tools.world_files import OBJECTS_MODEL, WorldFiles
 from hrq_tools.zones import embankment_polygon, rock_poses, validate_zones
 import numpy as np
 import yaml
@@ -80,8 +80,7 @@ SINGLE = ''          # part name of a one-part object
 
 
 def build_meshes(classes: Dict[str, Any]) -> Dict[str, Dict[str, meshes.Mesh]]:
-    """
-    Generate each non-rock class's meshes at real size: {class: {part: mesh}}.
+    """Generate each non-rock class's meshes at real size: {class: {part: mesh}}.
 
     One-part shapes have the single part ''. Multi-part shapes (the bottle) name their parts;
     the first part is also the collision shape.
@@ -126,19 +125,20 @@ def variant_of(obj: Dict[str, Any], spec: Dict[str, Any]) -> str:
 def keep_out_polygons(worlds_dir: str, cfg: Dict[str, Any],
                       margin_m: float) -> List[List[Tuple[float, float]]]:
     """Return the footprints (grown by margin_m) of the embankments in zones.yaml."""
-    zones = validate_zones(read_yaml(os.path.join(worlds_dir, cfg['zones_file'])))
+    zones = validate_zones(read_yaml(WorldFiles(worlds_dir, cfg['world']).zones))
     return [embankment_polygon(z['embankment'], margin_m) for z in zones if 'embankment' in z]
 
 
 def load_site(worlds_dir: str, cfg: Dict[str, Any]) -> Site:
     """Read the terrain, spawn point, scattered rocks and embankment of the configured world."""
-    terrain_dir = os.path.join(worlds_dir, 'models', cfg['terrain_model'])
+    files = WorldFiles(worlds_dir, cfg['world'])
+    terrain_dir = files.model_dir(files.terrain_model)
     terrain = load_terrain(terrain_dir)
     offset = parse_offset(read_files(terrain_dir)[terrain.world_file].decode('utf-8'))
-    catalogue = read_yaml(os.path.join(worlds_dir, 'config', 'worlds', f'{cfg["world"]}.yaml'))
+    catalogue = read_yaml(files.catalogue)
     spawn = (float(catalogue['spawn']['x']), float(catalogue['spawn']['y']))
-    rocks_dir = os.path.join(worlds_dir, 'models', cfg['rocks_model'])
-    with open(os.path.join(rocks_dir, 'model.sdf'), encoding='utf-8') as handle:
+    rocks_sdf = os.path.join(files.model_dir(files.rocks_model), 'model.sdf')
+    with open(rocks_sdf, encoding='utf-8') as handle:
         rocks = [(x, y) for x, y, _ in rock_poses(handle.read())]
     return Site(terrain, offset, spawn, rocks,
                 keep_out_polygons(worlds_dir, cfg, float(cfg['rules']['embankment_clear_m'])))
@@ -155,19 +155,18 @@ def generate_objects(worlds_dir: str, spec: Dict[str, Any],
 
 def load_layout(worlds_dir: str, cfg: Dict[str, Any],
                 objects: Optional[List[Dict[str, Any]]] = None) -> Layout:
-    """
-    Place every object on the terrain: the given ones, or by default those of the hazards file.
+    """Place every object on the terrain: the given ones, or by default those of the hazards file.
 
     cfg is the build_objects configuration (file names, class table, rules). Raises ObjectError,
     TerrainError, OSError or yaml.YAMLError on unreadable or invalid input.
     """
     classes = cfg['classes']
     check_classes(classes)
-    data = (read_yaml(os.path.join(worlds_dir, cfg['hazards_file'])) if objects is None
-            else {'objects': objects})
+    files = WorldFiles(worlds_dir, cfg['world'])
+    data = read_yaml(files.hazards) if objects is None else {'objects': objects}
     objects = validate_objects(data, {name: spec['hazard'] for name, spec in classes.items()})
     site = load_site(worlds_dir, cfg)
-    rocks_dir = os.path.join(worlds_dir, 'models', cfg['rocks_model'])
+    rocks_dir = files.model_dir(files.rocks_model)
     class_meshes = build_meshes(classes)
     placed = []
     for obj in objects:
@@ -187,8 +186,7 @@ def load_layout(worlds_dir: str, cfg: Dict[str, Any],
     rules = Rules(**cfg['rules'])
     errors = placement_errors(objects, site.terrain, site.offset, site.spawn, site.rocks, rules,
                               site.keep_out)
-    world_path = os.path.join(worlds_dir, 'worlds', f'{cfg["world"]}.sdf')
-    return Layout(objects, placed, errors, class_meshes, world_path, site)
+    return Layout(objects, placed, errors, class_meshes, files.sdf, site)
 
 
 def objects_block(layout: Layout, cfg: Dict[str, Any]) -> str:
@@ -197,14 +195,14 @@ def objects_block(layout: Layout, cfg: Dict[str, Any]) -> str:
     for obj, placed in zip(layout.objects, layout.placed):
         spec = cfg['classes'][obj['class']]
         if spec['shape'] == ROCK_SHAPE:
-            base = f"model://{cfg['rocks_model']}/"
+            base = f"model://{WorldFiles('', cfg['world']).rocks_model}/"
             uri = f'{base}meshes/rock_{placed.variant}.obj'
             material = texture_material(base + 'materials/textures/rock_diffuse.jpg',
                                         base + 'materials/textures/rock_normal.jpg')
             scale = float(spec['size']['size_m']) * obj['scale']
             parts.append(object_sdf(placed, uri, scale, [('visual', uri, material, 0.0)]))
             continue
-        base = f"model://{cfg['objects_model']}/meshes/"
+        base = f'model://{OBJECTS_MODEL}/meshes/'
         visuals = []
         for part in layout.class_meshes[obj['class']]:
             colour = part_colour(spec['colours'][placed.variant], part)

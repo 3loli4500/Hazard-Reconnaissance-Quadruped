@@ -1,5 +1,4 @@
-"""
-Hazard and distractor objects: load `hazards.yaml`, check the layout, place objects on the ground.
+"""Hazard and distractor objects: load and check `hazards.yaml`, place objects on the ground.
 
 Pure logic, no ROS imports; unit tested with pytest. Coordinates are world metres (the frame of
 the terrain model in hrq_worlds). A hazards file looks like:
@@ -65,8 +64,7 @@ class Placed:
 
 
 def validate_objects(data: Any, classes: Mapping[str, bool]) -> List[Dict[str, Any]]:
-    """
-    Check a loaded hazards file and return its objects.
+    """Check a loaded hazards file and return its objects.
 
     classes maps each known class name to whether it is a hazard. Raises ObjectError naming the
     first problem.
@@ -111,8 +109,7 @@ def placement_errors(objects: Sequence[Dict[str, Any]], terrain: Terrain, offset
                      spawn: Tuple[float, float], rocks: Sequence[Tuple[float, float]],
                      rules: Rules, keep_out: Sequence[Sequence[Tuple[float, float]]] = ()
                      ) -> List[str]:
-    """
-    Return every rule the layout breaks (empty = the layout is fine).
+    """Return every rule the layout breaks (empty = the layout is fine).
 
     keep_out are polygons no object may stand in (the embankment, already grown by
     rules.embankment_clear_m).
@@ -187,8 +184,7 @@ def ground_normal(terrain: Terrain, offset: Offset, x: float, y: float,
 
 def place(obj: Dict[str, Any], terrain: Terrain, offset: Offset, height_m: float,
           normal_step_m: float) -> Placed:
-    """
-    Put one object on the ground at its (x, y): flush with the slope, sunk by its buried share.
+    """Put one object on the ground at its (x, y): flush with the slope, sunk by its buried share.
 
     height_m is the object's height as it lies (its mesh's z extent). The model origin is the
     bottom centre of the object.
@@ -231,6 +227,7 @@ def pose_errors(expected: Placed, actual: Sequence[float], max_xy_m: float, max_
 
 
 def _rpy_to_rotation(roll: float, pitch: float, yaw: float) -> np.ndarray:
+    """Return the rotation matrix for roll, pitch and yaw (rad)."""
     cr, sr, cp, sp = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch)
     cy, sy = math.cos(yaw), math.sin(yaw)
     return np.array([[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
@@ -249,8 +246,7 @@ def generate_layout(spec: Dict[str, Any], classes: Mapping[str, Dict[str, Any]],
                     rocks: Sequence[Tuple[float, float]],
                     keep_out: Sequence[Sequence[Tuple[float, float]]], rules: Rules
                     ) -> List[Dict[str, Any]]:
-    """
-    Lay out hazards and distractors evenly over the map, seeded; return hazards.yaml entries.
+    """Lay out hazards and distractors evenly over the map, seeded; return hazards.yaml entries.
 
     spec gives the seed, the count per class (`hazards`, `distractors`), burial ranges per class,
     the rock scale range and number of rock meshes. bounds is the map (min x, max x, min y,
@@ -264,6 +260,7 @@ def generate_layout(spec: Dict[str, Any], classes: Mapping[str, Dict[str, Any]],
     rock_xy = np.array(rocks, dtype=float).reshape(-1, 2)
 
     def accept(x: float, y: float) -> bool:
+        """Tell whether a spot is clear of the spawn, the rocks and the keep-out areas."""
         if math.hypot(x - spawn[0], y - spawn[1]) < rules.min_spawn_m:
             return False
         if len(rock_xy) and np.min(np.hypot(rock_xy[:, 0] - x, rock_xy[:, 1] - y)) \

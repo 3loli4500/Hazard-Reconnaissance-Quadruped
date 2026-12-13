@@ -1,5 +1,5 @@
 # Configuration of scripts/layout_objects.py (SYS-SIM-03, D-033): writes a starting
-# hrq_worlds/config/hazards.yaml with objects spread evenly over the map. The placement rules
+# hazards.yaml for a world, with objects spread evenly over the map. The placement rules
 # and colours come from build_objects.yaml. Plain YAML (not a ROS node, D-028).
 seed: 11
 candidates: 60                    # best-candidate sampling: spots tried per object (more = more even)

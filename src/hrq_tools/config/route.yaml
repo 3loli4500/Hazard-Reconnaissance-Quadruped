@@ -1,8 +1,7 @@
 # Configuration of scripts/plan_route.py and scripts/route_check.py (SYS-SIM-04, D-035): the rules
-# of the test route hrq_worlds/config/test_route.yaml. Plain YAML (these tools are not ROS
-# nodes, D-028). Object, rock, zone and spawn files come from build_objects.yaml.
+# of every world's test route (hrq_worlds/config/worlds/<world>/test_route.yaml). Plain YAML (these
+# tools are not ROS nodes, D-028). The object classes come from build_objects.yaml.
 build_objects: ''                   # '' = the installed hrq_tools/config/build_objects.yaml
-route_file: config/test_route.yaml  # inside the hrq_worlds folder
 
 clearance:                          # smallest distance from the route centre line (m)
   hazard_m: 2.0                     # never near enough for the safety stop (1.5 m, SYS-SAF-01)

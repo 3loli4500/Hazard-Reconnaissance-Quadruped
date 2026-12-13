@@ -10,6 +10,9 @@ robot:
   # Height of the trunk above the ground while standing (m), measured with ground_check.py. Places
   # the camera of the training images at the robot's own eye height (capture_dataset.py).
   stand_height: 0.24
+  # How the robot walks: a file in hrq_sim/config (D-042). '' = the upstream gait, which steps over
+  # 3 cm ledges but shakes the camera more.
+  gait_file: go2_gait.yaml
   # Sensors that come with the upstream model. HRQ uses its own camera (below), so these stay off
   # (also saves GPU).
   upstream_sensors:

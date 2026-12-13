@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/). Each milestone is on
 
 ## [Unreleased]
 
+### Features
+- The robot walks more smoothly: its body, and so its camera, shakes about 40% less. It no longer
+  steps over 3 cm ledges. `robot.gait_file` in the robot profile picks the walk (D-042)
+  [SYS-SIM-01, SYS-MOD-03, SYS-MOD-09]. Measurements in
+  [docs/test_reports/gait.md](docs/test_reports/gait.md).
+
 ## [0.3.0] - 2026-12-12
 M3 Detection: a hazard detector that reads any camera topic, and a model trained on images captured
 and labelled automatically from our own simulation. It finds 94 to 99% of each hazard type within

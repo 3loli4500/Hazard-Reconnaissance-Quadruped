@@ -4,8 +4,8 @@ import copy
 import glob
 import os
 
-from hrq_bringup.profile import (load_profile, perception_args, ProfileError, safety_args,
-                                 teleop_args, validate)
+from hrq_bringup.profile import (load_profile, mapping_args, perception_args, ProfileError,
+                                 safety_args, teleop_args, validate)
 import pytest
 
 ROBOTS_DIR = os.path.join(os.path.dirname(__file__), '..', 'config', 'robots')
@@ -15,8 +15,8 @@ MINIMAL = {
     'robot': {'name': 'r', 'spawn_height': 0.4},
     'camera': {'parent_link': 'base', 'frame_prefix': 'cam', 'update_rate': 20.0},
     'teleop': {'max_linear_x': 0.3, 'max_linear_y': 0.25, 'max_angular_z': 0.5},
-    'topics': {'cmd_vel': '/robot/cmd_vel', 'odom': '/odom', 'image': '/i', 'depth': '/d',
-               'camera_info': '/ci'},
+    'topics': {'cmd_vel': '/robot/cmd_vel', 'odom': '/odom', 'pose': '/gnss',
+               'image': '/i', 'depth': '/d', 'camera_info': '/ci'},
 }
 
 
@@ -67,8 +67,15 @@ def test_teleop_args_are_float_strings():
                                     'max_angular_z': '0.5'}
 
 
-def test_safety_drives_robot_command_topic():
-    assert safety_args(MINIMAL) == {'output_topic': '/robot/cmd_vel'}
+@pytest.mark.parametrize('blocking,text', [(True, 'true'), (False, 'false')])
+def test_safety_gets_command_and_position_topics(blocking, text):
+    assert safety_args(MINIMAL, blocking) == {
+        'output_topic': '/robot/cmd_vel', 'pose_topic': '/gnss', 'hazard_blocking': text}
+
+
+def test_hazard_list_gets_depth_camera_and_position_topics():
+    assert mapping_args(MINIMAL) == {
+        'depth_topic': '/d', 'camera_info_topic': '/ci', 'pose_topic': '/gnss'}
 
 
 def test_detector_reads_robot_camera_topic():

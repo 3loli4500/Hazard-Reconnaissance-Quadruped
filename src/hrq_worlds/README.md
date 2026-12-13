@@ -85,7 +85,7 @@ To change an object, edit `config/hazards.yaml`, then:
 from the spawn point past each of the 30 hazards once (2.5 m beside it, with it ahead of the
 robot on the way in) and back, through all three zones, beside the embankment but never over it
 (D-035). Each waypoint is `{name, x, y}`; `passes: <hazard id>` marks the closest approach to a
-hazard. The C++ driver that walks it comes in M4 (D-034); until then it can be walked by hand.
+hazard. The C++ driver that walks it is deferred (D-043, #34); until then it can be walked by hand.
 
 It was written by `hrq_tools plan_route.py` and can be edited by hand. Check it after any change
 to the route, the hazards or the map:

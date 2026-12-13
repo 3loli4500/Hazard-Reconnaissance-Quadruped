@@ -25,10 +25,10 @@ subsystems are switchable (SYS-MOD-07):
 | `enable_teleop` | `true` | joystick, joystick-to-velocity and e-stop (`hrq_teleop`) |
 | `enable_joy` | `true` | `false`: no joystick driver (tests inject `/joy`) |
 | `enable_devview` | `false` | developer view (Foxglove bridge), see below |
-| `enable_perception` | `true` | hazard detector (`hrq_perception`) |
+| `enable_perception` | `true` | hazard detector (`hrq_perception`); `false` also turns hazard blocking off |
 | `detector_device` | `auto` | detector on the GPU if it works, else the CPU; or force `cuda` / `cpu` |
-| `enable_mapping` | `true` | not available until M4 (logs a message) |
-| `enable_operator` | `true` | not available until M4 (logs a message) |
+| `enable_mapping` | `true` | hazard list (`hrq_mapping`); `false` also turns hazard blocking off, and the launch warns about it |
+| `enable_operator` | `true` | not available until M5 (logs a message) |
 
 Terminals you open yourself (for `ros2 topic`, Foxglove, scripts) need the same discovery
 setting: `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
@@ -47,6 +47,9 @@ setting: `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
 Starts the other packages; topics are set through the robot profile and launch arguments.
 `topics.cmd_vel` from the profile becomes the safety filter's `output_topic`; teleop speeds come
 from `teleop.*`. The camera topics are passed to `hrq_sim`.
+
+`topics.pose` is the robot position for the hazard list and the safety filter. In `go2_sim` it is the
+simulator's true pose, **for the simulation only: a real robot will use GNSS** (D-044).
 
 ## Developer view (SYS-OPV-06, D-018)
 `enable_devview:=true` starts `foxglove_bridge` with `config/devview.yaml`:

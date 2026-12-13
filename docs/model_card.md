@@ -64,7 +64,7 @@ Each class needs 85% within its working range.
 - **Test and training images look alike.** Terrain, textures, shapes and colours are the same; only
   the positions and the light differ. New terrain or new hazard shapes need new training data.
 - **Never scored on a walk.** All scores are from single images with the camera still. The run along
-  the test route, with the camera shaking, is planned for M4 (D-041), together with KPI-1 and KPI-2.
+  the test route, with the camera shaking, is deferred until the project is extended (D-043, #27), together with KPI-1 and KPI-2.
 
 ## Reproduce
 ```bash

@@ -3,7 +3,7 @@
 
 uint32 id                            # stable ID, unique within a run
 string class_name                    # detector class, e.g. "at_mine"
-geometry_msgs/Point position         # estimated position in the map frame, metres
+geometry_msgs/Point position         # estimated position, metres
 float32 confidence                   # detector confidence, 0.0 to 1.0
 uint32 observations                  # number of detections merged into this hazard
 builtin_interfaces/Time first_seen

@@ -133,6 +133,9 @@ private:
     const auto & q = pose_->pose.pose.orientation;
     const Pose robot{p.x, p.y,
       std::atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))};
+    if (!std::isfinite(robot.x) || !std::isfinite(robot.y) || !std::isfinite(robot.yaw)) {
+      return;  // a position source without a fix counts as missing data
+    }
     for (const auto & hazard : hazards_->hazards) {
       input_.hazards.push_back(
         seen_from(robot, hazard.id, hazard.position.x, hazard.position.y));

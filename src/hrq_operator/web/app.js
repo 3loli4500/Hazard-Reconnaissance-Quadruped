@@ -15,10 +15,12 @@ const metres = (value) => `${value.toFixed(1)} m`;
 let lastAnswer = -Infinity;     // when the robot last answered
 let videoLive = false;
 let connected = false;
+// Keys of the hazards the operator confirmed with OK; they no longer beep.
 const acknowledged = new Set();
 
 // ---- Banner ----------------------------------------------------------------------------------
 
+// The banner for a state: [colour name, title, text].
 function bannerFor(state) {
   const nearest = state.nearest_m === null ? '' : `Nearest hazard ${metres(state.nearest_m)} away.`;
   switch (state.safety) {
@@ -50,6 +52,7 @@ function showBanner([kind, title, text]) {
 
 const rows = new Map();         // hazard key -> list item
 
+// A new line in the alert list, with its OK button.
 function makeRow(hazard) {
   const row = document.createElement('li');
   const name = document.createElement('span');
@@ -71,6 +74,7 @@ function makeRow(hazard) {
   return row;
 }
 
+// Bring the list on the page in line with the robot's hazard list.
 function showAlerts(hazards) {
   const list = byId('alert-list');
   const keys = new Set(hazards.map((hazard) => hazard.key));
@@ -99,6 +103,7 @@ function showAlerts(hazards) {
 
 let audio = null;
 
+// Two short tones; silent until sound is turned on.
 function beep() {
   if (!audio || audio.state !== 'running') return;
   for (const start of [0, 0.22]) {
@@ -134,18 +139,21 @@ byId('sound').addEventListener('click', async () => {
   showSound();
 });
 
+// Keep beeping until every hazard is confirmed.
 setInterval(() => {
   if (connected && [...rows.keys()].some((key) => !acknowledged.has(key))) beep();
 }, SOUND_REPEAT_MS);
 
 // ---- State -----------------------------------------------------------------------------------
 
+// GET from the robot; throws on an error or when the answer takes too long.
 async function ask(target) {
   const answer = await fetch(target, {cache: 'no-store', signal: AbortSignal.timeout(linkTimeoutMs)});
   if (!answer.ok) throw new Error(`${target}: ${answer.status}`);
   return answer;
 }
 
+// Put a fresh answer on the screen.
 function show(state) {
   connected = true;
   pollMs = state.poll_period_s * 1000;
@@ -183,6 +191,7 @@ async function stateLoop() {
   }
 }
 
+// Runs on its own, so it also works while a request hangs.
 setInterval(() => {
   if (performance.now() - lastAnswer > linkTimeoutMs) showLost();
   byId('no-video').hidden = videoLive;
@@ -190,6 +199,7 @@ setInterval(() => {
 
 // ---- Video -----------------------------------------------------------------------------------
 
+// Show the newest picture, then ask for the next. The robot sends no picture twice.
 async function pictureLoop() {
   const picture = byId('picture');
   let shown = '';

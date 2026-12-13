@@ -34,6 +34,7 @@ public:
   Session(tcp::socket && socket, const WebServer::Handler & handler)
   : stream_(std::move(socket)), handler_(handler) {}
 
+  /// Wait for the next request on this connection.
   void read()
   {
     parser_.emplace();
@@ -50,6 +51,7 @@ public:
   }
 
 private:
+  /// Get the handler's answer; anything but GET is refused.
   Reply reply_to(const http::request<http::string_body> & request) const
   {
     if (request.method() != http::verb::get) {
@@ -62,6 +64,7 @@ private:
     }
   }
 
+  /// Send the answer, then wait for the next request.
   void answer()
   {
     const auto & request = parser_->get();

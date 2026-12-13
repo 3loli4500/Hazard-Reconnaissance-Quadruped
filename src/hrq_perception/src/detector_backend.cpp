@@ -10,7 +10,8 @@ namespace hrq_perception
 namespace
 {
 
-// Function-local static: safe to use from other files' static initialisers.
+/// All backends by name. Function-local static: safe to use from other files' static
+/// initialisers.
 std::map<std::string, BackendFactory> & registry()
 {
   static std::map<std::string, BackendFactory> backends;

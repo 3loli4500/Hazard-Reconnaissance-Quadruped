@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Write tiny.onnx: a stand-in for a YOLO export, small enough to commit and to check by hand.
+"""Write tiny.onnx: a stand-in for a YOLO export, small enough to commit and to check by hand.
 
 Input [1, 3, 32, 32]. Output [1, 6, 2]: two anchors with fixed boxes (centre 16, 16, size 8 x 8)
 and two classes whose scores are the mean of the red and of the blue input plane (halved for the

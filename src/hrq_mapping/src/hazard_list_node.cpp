@@ -16,7 +16,7 @@ namespace hrq_mapping
 namespace
 {
 constexpr int kLogPeriodMs = 2000;
-constexpr int kSyncQueue = 10;
+constexpr int kSyncQueue = 10;  // messages kept while waiting for the matching one
 }  // namespace
 
 HazardListNode::HazardListNode(const rclcpp::NodeOptions & options)
@@ -55,6 +55,7 @@ HazardListNode::HazardListNode(const rclcpp::NodeOptions & options)
     [this](sensor_msgs::msg::CameraInfo::ConstSharedPtr msg) {camera_info_ = msg;});
   pose_sub_ = create_subscription<Odometry>(
     pose_topic, rclcpp::SensorDataQoS(),
+    // Keep a short history: pictures arrive after the position they were taken at.
     [this](Odometry::ConstSharedPtr msg) {
       poses_.push_back(msg);
       const rclcpp::Time newest(msg->header.stamp);

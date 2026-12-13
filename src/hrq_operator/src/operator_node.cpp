@@ -19,6 +19,7 @@ namespace hrq_operator
 namespace
 {
 
+/// The banner for a safety status message.
 Safety safety_of(const hrq_interfaces::msg::SafetyStatus & status)
 {
   using hrq_interfaces::msg::SafetyStatus;

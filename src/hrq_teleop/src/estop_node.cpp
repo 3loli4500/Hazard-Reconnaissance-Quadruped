@@ -15,6 +15,8 @@
 namespace hrq_teleop
 {
 
+/// Turns the e-stop and reset buttons into the latched /hrq/estop state. Publishes on start and on
+/// every change; the safety filter does the actual stopping.
 class EstopNode : public rclcpp::Node
 {
 public:
@@ -43,6 +45,7 @@ public:
   }
 
 private:
+  /// Read both buttons from a joystick message and update the latch.
   void on_joy(const sensor_msgs::msg::Joy & msg)
   {
     const auto needed = static_cast<std::size_t>(std::max(estop_button_, reset_button_));
@@ -60,6 +63,7 @@ private:
     set(latch_.update(estop, reset));
   }
 
+  /// Log and publish the latch state when it changed.
   void set(bool latched)
   {
     if (latched != published_) {
@@ -68,6 +72,7 @@ private:
     }
   }
 
+  /// Publish the current latch state.
   void publish()
   {
     std_msgs::msg::Bool out;
@@ -77,6 +82,7 @@ private:
   }
 
   EstopLatch latch_;
+  // The last state sent out.
   bool published_{false};
   int estop_button_{0};
   int reset_button_{0};

@@ -1,5 +1,4 @@
-"""
-HRQ hazard list launch.
+"""HRQ hazard list launch.
 
 Robot-agnostic: values come from the config file; the robot profile passes the robot's camera
 and position topics (SYS-MOD-03).
@@ -18,6 +17,7 @@ TOPIC_ARGS = ('depth_topic', 'camera_info_topic', 'pose_topic')
 
 
 def generate_launch_description() -> LaunchDescription:
+    """Start the hazard list with the given topics."""
     default_config = os.path.join(
         get_package_share_directory('hrq_mapping'), 'config', 'hazard_list.yaml')
     with open(default_config, encoding='utf-8') as handle:

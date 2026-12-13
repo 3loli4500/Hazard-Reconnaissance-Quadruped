@@ -35,11 +35,14 @@ private:
   using Odometry = nav_msgs::msg::Odometry;
   using Policy = message_filters::sync_policies::ApproximateTime<Detections, Image>;
 
+  /// Called with the detections and the depth image of the same camera picture.
   void on_detections(
     const Detections::ConstSharedPtr & detections, const Image::ConstSharedPtr & depth);
   /// The robot position closest to `stamp`, or null when none is close enough.
   Odometry::ConstSharedPtr pose_at(const rclcpp::Time & stamp) const;
+  /// Locate every detection in the world and add it to the list.
   void add_detections(const Detections & detections, const Image & depth, const Odometry & pose);
+  /// Publish the confirmed hazards.
   void publish(const rclcpp::Time & stamp, const std::string & frame_id);
 
   std::unique_ptr<HazardList> hazards_;
@@ -47,10 +50,12 @@ private:
   double centre_fraction_;
   double pose_tolerance_s_;
   double pose_history_s_;
-  std::deque<Odometry::ConstSharedPtr> poses_;
+  std::deque<Odometry::ConstSharedPtr> poses_;  // the last pose_history_s_ seconds
   sensor_msgs::msg::CameraInfo::ConstSharedPtr camera_info_;
+  // Where the camera is mounted on the robot.
   tf2_ros::Buffer tf_buffer_;
   tf2_ros::TransformListener tf_listener_;
+  // Pairs each detection message with the depth image taken at the same time.
   message_filters::Subscriber<Detections> detections_sub_;
   message_filters::Subscriber<Image> depth_sub_;
   std::unique_ptr<message_filters::Synchronizer<Policy>> sync_;

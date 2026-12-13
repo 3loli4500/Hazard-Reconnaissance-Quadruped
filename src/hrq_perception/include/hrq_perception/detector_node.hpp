@@ -28,10 +28,13 @@ public:
   explicit DetectorNode(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
 
 private:
+  /// Run the detector on one picture, unless the rate limit skips it.
   void on_image(const sensor_msgs::msg::Image::ConstSharedPtr & msg);
+  /// Publish the picture with the boxes drawn on it.
   void publish_annotated(
     const sensor_msgs::msg::Image::ConstSharedPtr & msg,
     const std::vector<Detection> & detections);
+  /// Log the achieved rate and time per picture since the last call.
   void log_stats();
 
   std::unique_ptr<DetectorBackend> backend_;
@@ -39,6 +42,7 @@ private:
   double conf_threshold_;
   std::vector<std::string> classes_;
   bool annotate_;
+  // Counters for log_stats().
   std::size_t frames_{0};
   std::chrono::duration<double> busy_{0.0};
   std::chrono::steady_clock::time_point stats_start_{std::chrono::steady_clock::now()};

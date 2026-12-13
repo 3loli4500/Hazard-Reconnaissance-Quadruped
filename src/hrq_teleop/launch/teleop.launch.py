@@ -1,5 +1,4 @@
-"""
-HRQ teleoperation: joystick driver, joystick-to-velocity, and the latched e-stop.
+"""HRQ teleoperation: joystick driver, joystick-to-velocity, and the latched e-stop.
 
 Robot-agnostic. The controller mapping comes from `controller_config`; speed scales from launch
 arguments (the robot profile passes them, SYS-MOD-03); topics from launch arguments.
@@ -18,6 +17,7 @@ import yaml
 
 
 def generate_launch_description() -> LaunchDescription:
+    """Start the joystick driver, the velocity node and the e-stop node."""
     share = get_package_share_directory('hrq_teleop')
     with open(os.path.join(share, 'config', 'speed_limits.yaml'), encoding='utf-8') as handle:
         limits = yaml.safe_load(handle)

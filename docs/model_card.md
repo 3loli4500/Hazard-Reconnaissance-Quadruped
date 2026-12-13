@@ -13,7 +13,7 @@ mine), `ap_mine` (anti-personnel mine) and `uxo_shell` (unexploded shell). Train
 | SHA-256 | `edf49f6cab4cebbe81550a6e7c1cbedf3e225c4e2f5b28071e2f02f65293b815` |
 | Network | YOLO11n, 2.6 million parameters, 640 x 640 px input |
 | Starting point | Ultralytics' stock `yolo11n.pt` (trained on COCO photos) |
-| Confidence threshold | 0.6 |
+| Confidence threshold | 0.7 in the running system (D-046); the scores below are at 0.6, chosen on val |
 | Licence | AGPL-3.0, from Ultralytics (`docs/licenses.md`) |
 
 ## Training
@@ -48,7 +48,9 @@ Hazards found, by distance from the camera:
 
 Each class needs 85% within its working range.
 
-- **False alarms:** 7 in 400 images: 5 rocks, 1 tyre, 1 on plain ground.
+- **At 0.7**, the threshold in use since D-046: `at_mine` 96%, `ap_mine` 99%, `uxo_shell` 91% within
+  the working range, and 4 false alarms.
+- **False alarms at 0.6:** 7 in 400 images: 5 rocks, 1 tyre, 1 on plain ground.
 - **Wrong class:** 6 shells were called `at_mine`. They count as missed above, although the operator
   would still be warned.
 

@@ -12,7 +12,8 @@
     hazards_topic: /hrq/hazards
     max_range_m: 5.0           # m from the camera: ignore detections farther away
     merge_radius_m: 0.75       # m: sightings closer than this are one hazard, whatever the class
-    confirm_count: 3           # sightings before a hazard goes on the list
+    confirm_count: 12          # sightings before a hazard goes on the list: 0.8 s at 15 Hz. Fewer
+                               # sightings list more rocks (D-046)
     box_centre_fraction: 0.5   # 0 to 1: use the depth in the middle part of the box only
     depth_tolerance_s: 0.02    # s, largest time gap between a detection and its depth image
     pose_tolerance_s: 0.05     # s, largest time gap between an image and the robot position

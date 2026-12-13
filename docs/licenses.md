@@ -23,3 +23,4 @@ Record every dependency **before** adopting it. Flag copyleft licenses (GPL, AGP
 | ONNX Runtime 1.24.3 (`ros-jazzy-onnxruntime-vendor`; GPU build from its GitHub releases) | Runs the detection model in `hrq_perception` | MIT (vendor package: Apache-2.0) | No | 2026-12-12 | The GPU build is downloaded by `setup_gpu.sh`, never committed |
 | NVIDIA cuDNN 9 and CUDA 12 runtime | GPU inference (optional) | NVIDIA proprietary licences | No | 2026-12-12 | Downloaded by `setup_gpu.sh` or installed by the user; never committed |
 | OpenCV 4.6, `cv_bridge`, `vision_msgs` | Image handling and detection messages | Apache-2.0 / BSD | No | 2026-12-12 | Ubuntu and ROS packages |
+| Boost 1.83 (Beast, Asio), nlohmann-json 3.11 | Web server and JSON of the operator screen (`hrq_operator`) | BSL-1.0 / MIT | No | 2026-12-13 | Ubuntu packages |

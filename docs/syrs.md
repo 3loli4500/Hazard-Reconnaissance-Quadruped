@@ -147,7 +147,7 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 | --- | --- | --- | --- |
 | SYS-MAP-01 | The hazard list shall estimate each detection's 3D position from depth, camera parameters, the camera mount and the robot's position, and use only detections within a set distance (default 5 m) | BR-06 | T |
 | SYS-MAP-02 | Detections closer than a set distance (default 0.75 m) shall be merged into one hazard, whatever their class | BR-06 | T |
-| SYS-MAP-03 | A hazard shall be confirmed only after a set number of observations (default 3), and shall then stay on the list until a restart | BR-04, BR-06 | T |
+| SYS-MAP-03 | A hazard shall be confirmed only after a set number of observations (default 12, D-046), and shall then stay on the list until a restart | BR-04, BR-06 | T |
 | SYS-MAP-04 | **Deferred (D-043).** Confirmed hazards shall be shown as map markers with their ID | BR-05, BR-07 | D |
 | SYS-MAP-05 | **Deferred (D-043).** The hazard list shall be exported to a CSV file with map coordinates at the end of a run | BR-05 | T |
 

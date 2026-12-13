@@ -36,7 +36,8 @@ ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim
 Connect a DualSense (USB or Bluetooth). After about 30 s the robot stands: hold **R1** and use
 the left stick to move, the right stick to turn. **Circle** is the emergency stop, **Options**
 resets it. Add `enable_devview:=true` for the Foxglove developer view (`ws://localhost:8766`), where
-`/hrq/detections/image` shows the boxes around detected hazards; all launch arguments are in
+`/hrq/detections/image` shows the boxes around detected hazards. The robot won't walk towards a mine it
+has seen, in any direction; `/hrq/safety/status` shows when it is blocked. All launch arguments are in
 [`hrq_bringup`](src/hrq_bringup/README.md).
 
 Architecture diagram and results are added as milestones complete.

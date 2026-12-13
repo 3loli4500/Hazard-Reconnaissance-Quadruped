@@ -60,7 +60,7 @@ jobs:
           hits=""
           for p in $pkgs; do
             [ -d "src/$p" ] || continue
-            found=$(grep -rniE "go2|unitree" "src/$p" --include=*.py --include=*.yaml --include=*.launch.py || true)
+            found=$(grep -rniE "go2|unitree|rover" "src/$p" --include=*.py --include=*.yaml --include=*.launch.py || true)
             [ -n "$found" ] && hits="$hits\n$found"
           done
           if [ -n "$hits" ]; then echo -e "Robot-specific names found:$hits"; exit 1; fi

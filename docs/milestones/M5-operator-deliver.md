@@ -24,17 +24,17 @@ platform-independence claim with a second robot profile, and run the acceptance 
 ## Tasks
 
 ### T1 — Operator web app  `[SYS-OPV-01..05, SYS-VID-02]`
-1. `hrq_operator` serves a static web app (plain HTML/CSS/JS, no build step) from a small HTTP
-   server node, plus launches `rosbridge_server` (data) and `web_video_server` (MJPEG video of
-   `/hrq/detections/image`). Confirm both apt packages exist for Jazzy first. Vendor `roslib.js`
-   locally (the robot may have no internet).
+1. `hrq_operator` is one C++ node that serves a static web app (plain HTML/CSS/JS, no build step),
+   the system state as JSON and the annotated video, all at one address and read-only (D-045).
+   Everything is local: the robot may have no internet.
 2. Layout (one screen, landscape tablet and laptop):
    - **Video**: large annotated camera stream.
-   - **Safety banner**: CLEAR (green) / BLOCKED (amber, with "hazard 1.2 m away") / E-STOP (red) /
-     LINK LOST (grey) from `/hrq/safety/status`, plus the state of the enable button.
-   - **Alerts list**: newest first, "Hazard #4 confirmed, 3.2 m front-left", with a sound and flash
-     on a new confirmation. Acknowledge button. Measure the time from a hazard being fully in view
-     to the alert: at most 1.5 s (SYS-PRF-03).
+   - **Safety banner** from `/hrq/safety/status`: CLEAR (green) / BLOCKED (amber, with "hazard 1.2 m
+     away") / NO HAZARD DATA (amber, walking blocked) / E-STOP (red) / LINK LOST (grey). Below the
+     video, the state of the enable button.
+   - **Alerts list**: newest first, "#4 Anti-tank mine, 3.2 m, front left", with a sound and flash
+     for a new hazard until it is acknowledged. Measure the time from a hazard being fully in view
+     and close enough to be listed to the alert: at most 1.5 s (SYS-PRF-03).
    - No hazard map and no export button: both are deferred (D-043).
 3. Connection handling: auto-reconnect; if data stops, show LINK LOST rather than stale values.
 4. The host/port come from config, so it runs on a separate computer on the network (SYS-OPV-04).

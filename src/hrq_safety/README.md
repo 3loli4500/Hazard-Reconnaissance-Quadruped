@@ -14,7 +14,7 @@ Rules, in priority order (`include/hrq_safety/filter_logic.hpp`, ROS-free, gtest
 3. **Not armed** (just after an e-stop reset): send zero until a neutral command (stick released)
    or a timeout is seen, then arm. Stops the robot lurching if R1 and the stick are still held
    when the e-stop is reset.
-4. **No hazard list or robot position yet, or none for `hazard_timeout_s`**: no walking in any
+4. **No hazard list or valid robot position yet, or none for `hazard_timeout_s`**: no walking in any
    direction, turning passes, state STALE.
 5. **A listed hazard within `block_distance_m` and within `block_half_angle_deg` either side of the
    direction of travel** (forward, backward, sideways or diagonal): no walking, turning passes, state

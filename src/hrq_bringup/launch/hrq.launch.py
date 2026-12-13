@@ -83,8 +83,8 @@ def _launch_setup(context):
     if hazard_list:
         actions.append(_include('hrq_mapping', 'mapping.launch.py', mapping_args(profile)))
     else:
-        actions.append(LogInfo(msg='WARNING: hazard blocking is OFF (it needs enable_perception and '
-                                   'enable_mapping): the robot can walk onto hazards'))
+        actions.append(LogInfo(msg='WARNING: hazard blocking is OFF (it needs enable_perception '
+                                   'and enable_mapping): the robot can walk onto hazards'))
     for name, milestone in NOT_YET.items():
         if _enabled(context, f'enable_{name}'):
             actions.append(LogInfo(msg=f'{name}: not available until {milestone}'))

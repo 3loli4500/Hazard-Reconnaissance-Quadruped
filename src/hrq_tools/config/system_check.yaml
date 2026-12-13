@@ -1,0 +1,27 @@
+# Configuration of scripts/system_check.py: the check of the whole system with any robot in any
+# world (SYS-MOD-04, SYS-MOD-05, SYS-MOD-12). Robot values come from the robot profile.
+start_timeout_s: 120.0      # wall time until the robot, the detector and the hazard list are up
+settle_s: 5.0               # the robot stands still this long before the first check
+start_tries: 10.0           # s of driving at the start, to see whether the robot moves at all
+min_start_move_m: 0.5       # it must move at least this far in that time
+
+max_tilt_deg: 20.0          # more lean than this at any time = the robot fell
+stand_height_tolerance_m: 0.10   # standing height compared with the robot profile
+min_detector_hz: 5.0        # pictures per second through the detector (SYS-PRF-02)
+rate_window_s: 5.0
+
+mines: 2                    # walk at the first mines along the test route, this many
+waypoint_radius_m: 0.35     # a waypoint counts as reached this close
+drive_timeout_s: 90.0       # per waypoint, simulation time
+turn_gain: 1.5              # 1/s
+max_heading_error_deg: 30.0 # turn on the spot above this
+face_tolerance_deg: 4.0     # facing the mine
+look_s: 3.0                 # s, stand and look at the mine before walking at it
+
+match_radius_m: 1.0         # a listed hazard this close to the true position is that mine
+approach_timeout_s: 20.0    # walking at the mine
+give_up_distance_m: 0.8     # not blocked: stop here instead of stepping on the mine
+push_s: 4.0                 # keep commanding "forward" this long after it is blocked
+min_distance_m: 1.2         # the robot's centre must never get closer (it stops from 1.5 m)
+leave_s: 4.0                # then walk backwards this long...
+min_left_m: 0.3             # ...and get at least this much farther away

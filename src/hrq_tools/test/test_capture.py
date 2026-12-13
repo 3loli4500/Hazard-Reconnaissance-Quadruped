@@ -61,6 +61,17 @@ def test_views_keep_their_distance_and_bearing():
     assert targets == {'hz_01', 'hz_02', 'dx_01', None}
 
 
+def test_rock_views_are_aimed_at_the_scattered_rocks():
+    cfg, rng = _config('capture_rocks.yaml')['views'], np.random.default_rng(3)
+    rock = (9.0, -3.0)
+    views = [sample_view(_ground(), MOUNT, OBJECTS, cfg, rng, [rock]) for _ in range(200)]
+    at_rock = [v for v in views if v.target == 'rock']
+    assert len(at_rock) > 80
+    for view in at_rock:
+        distance = math.dist(rock, view.position[:2])
+        assert cfg['min_distance_m'] <= distance <= cfg['max_distance_m']['rock']
+
+
 def test_camera_avoids_obstacles_embankment_and_edge():
     square = [(10.0, 10.0), (14.0, 10.0), (14.0, 14.0), (10.0, 14.0)]
     ground = _ground(obstacles=[(0.0, 0.0, 0.5)], keep_out=[square])

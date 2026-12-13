@@ -1,0 +1,67 @@
+# Extra training images of small scattered rocks (D-047), for scripts/capture_dataset.py --config.
+# Same as capture_dataset.yaml except for the splits, the sampling seed and `views`. Run it once per
+# layout on a copy of hrq_worlds whose rocks were scattered with another seed (docs/dataset.md), so
+# the model never trains on the demo world's extra rock views.
+
+splits:
+  train:
+    images: 250                   # per layout
+    layouts: [107]
+
+sampling_seed: 8                  # camera poses and light; same seed = same views
+
+views:
+  shares: {rock: 0.60, hazard: 0.30, distractor: 0.10}   # what the camera is aimed at
+  min_distance_m: 0.8             # camera to the target object
+  max_distance_m: {default: 5.0, ap_mine: 3.2, rock: 5.0}   # hazards are listed within 5 m
+  max_bearing_rad: 0.6            # target up to this far left or right of the view centre
+  max_tries: 1000
+  jitter:                         # imitates the walking motion
+    height_m: 0.03
+    tilt_rad: 0.06                # roll and pitch
+    slope_step_m: 0.25            # half the baseline for the ground slope under the robot
+
+clearance:                        # camera position, m
+  object_m: 0.5                   # from the centre of every hazard and distractor
+  rock_m: 0.5                     # from the centre of every scattered rock
+  embankment_m: 0.5
+  edge_m: 1.0                     # inside the map edge
+
+light:                            # generated layouts only; the demo layout keeps the world's light
+  sun_elevation_deg: [25, 75]
+  sun_brightness: [0.6, 1.0]
+  sun_warmth: [0.0, 0.25]         # 0 = white, higher = more yellow
+  ambient_brightness: [0.35, 0.6]
+
+labels:
+  min_size_px: 10                 # longer box side
+  ignore_below_px: 5              # smaller than this: too far away to matter, no label
+  matters_within_m: 10.0          # an unclear hazard nearer than this drops the image (neither
+                                  # labelling it nor leaving it out would be fair); farther: no label
+  min_visible_share: 0.3          # visible pixels / pixels of the whole object
+  depth_tolerance_m: 0.005        # a point this far behind the depth image is still visible; more
+                                  # would count slightly buried parts
+  depth_tolerance_share: 0.004    # plus this share of the distance
+  surface_points: 20000           # per object
+
+camera:
+  near_m: 0.05
+  far_m: 80.0                     # depth over the whole map, so far objects are checked too
+  rate_hz: 30.0
+  settle_frames: 2                # frames skipped after each move
+  timeout_s: 60.0
+
+jpeg_quality: 95
+max_discard_ratio: 5.0            # give up when more than this many images are dropped per kept one
+
+label_check:                      # labels against depth with and without the objects
+  images: 60
+  margin_px: 6                    # searched around each label
+  min_change_m: 0.005             # an object brings a pixel at least this much closer,
+  min_change_share: 0.004         # plus this share of the distance (far ground flickers)
+  min_mean_iou: 0.85
+
+report:
+  min_labelled_images: 1500
+  sheet_images: 20
+  sheet_columns: 4

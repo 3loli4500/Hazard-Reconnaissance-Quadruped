@@ -82,10 +82,7 @@ def test_detector_reads_robot_camera_topic():
     assert perception_args(MINIMAL) == {'image_topic': MINIMAL['topics']['image']}
 
 
-def test_operator_screen_gets_position_and_protection_state():
-    assert operator_args(MINIMAL, True, True) == {'pose_topic': '/gnss', 'hazard_blocking': 'true'}
-
-
-def test_operator_screen_shows_the_plain_camera_without_the_detector():
-    assert operator_args(MINIMAL, False, False) == {
-        'pose_topic': '/gnss', 'hazard_blocking': 'false', 'image_topic': '/i'}
+@pytest.mark.parametrize('blocking,text', [(True, 'true'), (False, 'false')])
+def test_operator_screen_gets_position_camera_and_protection_state(blocking, text):
+    assert operator_args(MINIMAL, blocking) == {
+        'pose_topic': '/gnss', 'fallback_image_topic': '/i', 'hazard_blocking': text}

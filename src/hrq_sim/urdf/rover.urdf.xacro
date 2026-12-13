@@ -1,0 +1,138 @@
+<?xml version="1.0"?>
+<!--
+  Simple four-wheeled rover, the second robot that proves HRQ is robot-independent (D-048).
+  Plain shapes only. It steers like a tank (skid steering) - the left and the right wheels turn at
+  different speeds - so it can't move sideways. Gazebo's own plugins drive it and publish its
+  position. Started by launch/wheeled.launch.py, which sets the topic arguments.
+-->
+<robot name="rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="cmd_vel_topic" default="/cmd_vel"/>
+  <xacro:arg name="odom_topic" default="/odom"/>
+  <xacro:arg name="pose_topic" default="/pose"/>
+  <xacro:arg name="max_linear_x" default="0.3"/>
+  <xacro:arg name="max_angular_z" default="0.5"/>
+
+  <!-- Sizes in m, masses in kg. base_link is the middle of the body. -->
+  <xacro:property name="length" value="0.60"/>
+  <xacro:property name="width" value="0.44"/>
+  <xacro:property name="height" value="0.14"/>
+  <xacro:property name="body_mass" value="20.0"/>
+  <xacro:property name="wheel_radius" value="0.12"/>
+  <xacro:property name="wheel_width" value="0.08"/>
+  <xacro:property name="wheel_mass" value="1.5"/>
+  <!-- To turn, the wheels must slide sideways. That only works when the wheels are clearly farther
+       apart from side to side (2 * wheel_y) than from front to back (2 * wheel_x). -->
+  <xacro:property name="wheel_x" value="0.16"/>
+  <xacro:property name="wheel_y" value="${width / 2 + wheel_width / 2 + 0.01}"/>
+  <xacro:property name="wheel_z" value="-0.05"/>
+
+  <link name="base_link"/>
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="body_link"/>
+  </joint>
+  <link name="body_link">
+    <inertial>
+      <mass value="${body_mass}"/>
+      <inertia ixx="${body_mass * (width * width + height * height) / 12}" ixy="0" ixz="0"
+               iyy="${body_mass * (length * length + height * height) / 12}" iyz="0"
+               izz="${body_mass * (length * length + width * width) / 12}"/>
+    </inertial>
+    <visual>
+      <geometry><box size="${length} ${width} ${height}"/></geometry>
+      <material name="orange"><color rgba="0.95 0.45 0.05 1"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="${length} ${width} ${height}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- A short mast that carries the camera (camera.mount in the robot profile). -->
+  <link name="mast_link">
+    <inertial>
+      <mass value="0.3"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.0005"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.04 0.04 0.16"/></geometry>
+      <material name="grey"><color rgba="0.3 0.3 0.3 1"/></material>
+    </visual>
+  </link>
+  <joint name="mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="mast_link"/>
+    <origin xyz="${length / 2 - 0.05} 0 ${height / 2 + 0.08}"/>
+  </joint>
+
+  <!-- The wheel's axis is its own z axis, which the joint turns to point to the left. -->
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_wheel">
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia
+          ixx="${wheel_mass * (3 * wheel_radius * wheel_radius + wheel_width * wheel_width) / 12}"
+          iyy="${wheel_mass * (3 * wheel_radius * wheel_radius + wheel_width * wheel_width) / 12}"
+          izz="${wheel_mass * wheel_radius * wheel_radius / 2}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"><color rgba="0.08 0.08 0.08 1"/></material>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="${x} ${y} ${wheel_z}" rpy="${-pi / 2} 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+    <!-- The same grip in both directions (rubber on soil). -->
+    <gazebo reference="${name}_wheel">
+      <mu1>0.8</mu1>
+      <mu2>0.8</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel name="front_left" x="${wheel_x}" y="${wheel_y}"/>
+  <xacro:wheel name="rear_left" x="${-wheel_x}" y="${wheel_y}"/>
+  <xacro:wheel name="front_right" x="${wheel_x}" y="${-wheel_y}"/>
+  <xacro:wheel name="rear_right" x="${-wheel_x}" y="${-wheel_y}"/>
+
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>front_left_wheel_joint</left_joint>
+      <left_joint>rear_left_wheel_joint</left_joint>
+      <right_joint>front_right_wheel_joint</right_joint>
+      <right_joint>rear_right_wheel_joint</right_joint>
+      <!-- Wider than the real track, because skid steering loses part of every turn to sliding. -->
+      <wheel_separation>${2 * wheel_y * 1.5}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <max_linear_velocity>$(arg max_linear_x)</max_linear_velocity>
+      <min_linear_velocity>-$(arg max_linear_x)</min_linear_velocity>
+      <max_angular_velocity>$(arg max_angular_z)</max_angular_velocity>
+      <min_angular_velocity>-$(arg max_angular_z)</min_angular_velocity>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <min_linear_acceleration>-1.0</min_linear_acceleration>
+      <topic>$(arg cmd_vel_topic)</topic>
+      <odom_topic>$(arg odom_topic)</odom_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+    <!-- The simulator's true position, for the simulation only. A real robot uses GNSS (D-044). -->
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <dimensions>3</dimensions>
+      <odom_topic>$(arg pose_topic)</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+  <xacro:include filename="camera.urdf.xacro"/>
+
+</robot>

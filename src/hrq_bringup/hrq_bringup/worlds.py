@@ -1,5 +1,4 @@
-"""
-World catalogue lookup and the spawn arguments for hrq_sim.
+"""World catalogue lookup and the spawn arguments for hrq_sim.
 
 Pure logic, no ROS imports. Each world has a catalogue entry `<catalogue_dir>/<name>.yaml`
 (written by hrq_tools import_terrain.py) with its world file and spawn point. Where the robot
@@ -49,8 +48,7 @@ def validate_entry(entry: Any, source: str) -> Dict[str, Any]:
 
 
 def load_world(catalogue_dir: str, package_share: str, name: str) -> Dict[str, Any]:
-    """
-    Return the catalogue entry for a world name with `file` made absolute.
+    """Return the catalogue entry for a world name with `file` made absolute.
 
     `package_share` is the share folder the entry's relative `file` is resolved against.
     """

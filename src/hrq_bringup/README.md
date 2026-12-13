@@ -79,6 +79,7 @@ profile is checked by `test/test_profile.py`.
 |---|---|
 | `robot.name` | Gazebo model name |
 | `robot.spawn_height` | trunk height above the ground at spawn (m). Where to spawn comes from the world catalogue (D-022) |
+| `robot.gait_file` | how the robot walks: a file in `hrq_sim/config`; empty or missing = the upstream gait (D-042) |
 | `robot.upstream_sensors` | switches for the sensors in the upstream model (all off: HRQ uses its own camera) |
 | `camera.parent_link`, `camera.mount` | link the camera is fixed to and its pose (m, rad) |
 | `camera.frame_prefix` | camera frame names: `<prefix>_link`, `<prefix>_optical_frame` |

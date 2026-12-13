@@ -7,4 +7,4 @@ repositories:
   unitree_go2_ros2:
     type: git
     url: https://github.com/3loli4500/unitree_go2_ros2.git
-    version: 55ff151632a0220bf3ae0c0772392615d86da7a8
+    version: c0424f21a6039c9cf8791aac4d962b54fbcca70d

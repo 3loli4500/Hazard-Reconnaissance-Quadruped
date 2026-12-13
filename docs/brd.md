@@ -33,7 +33,7 @@ The project commits to five objectives. Each one is measured by the success crit
 | --- | --- | --- |
 | BO-1 | Keep the operator out of the hazard area by giving full remote control and live video of the robot | Removes people from the most dangerous part of survey work |
 | BO-2 | Alert the operator automatically when a likely hazard appears in the camera view | Reduces reliance on the operator spotting small objects on a video feed |
-| BO-3 | Produce a map of detected hazards with their estimated positions | Gives clearance teams a usable output, not just a video recording |
+| BO-3 | Produce a map of detected hazards with their estimated positions (deferred to the extension, D-043) | Gives clearance teams a usable output, not just a video recording |
 | BO-4 | Prove the robot can move across varied, rough terrain and identify where its mobility limits are | Tells the customer which ground types the concept is suited for |
 | BO-5 | Build the software so it can move to a real robot or another platform without rewriting the core | Protects the customer's investment beyond this proof of concept |
 
@@ -59,14 +59,15 @@ HRQ is a simulation-only proof of concept. Anything that needs physical hardware
 - Joystick teleoperation of the robot
 - Live video stream from a robot-mounted camera to the operator
 - Automatic detection of surface hazards (simulated landmines and similar objects) in the video
-- A hazard map showing the estimated position of each detection
-- An automatic safety stop that prevents the robot from walking onto a detected hazard
-- An operator view that shows video, alerts and the map together
+- A list of detected hazards with their estimated positions, used by the safety stop
+- An automatic safety stop that prevents the robot from walking onto a detected hazard, in any direction
+- An operator view that shows video, alerts and the safety state together
 - Packaging, documentation and a recorded demonstration
 
 **Out of scope (future phases)**
 
 - Operation of a physical robot
+- A hazard map for the operator and clearance teams (BR-05), and a mobility report per terrain zone (BR-08), deferred on 2026-12-13 (D-043)
 - Buried-object detection (ground-penetrating radar, metal detectors, thermal sensing)
 - Field-grade detection accuracy or certification for live demining
 - Autonomous navigation or area coverage planning
@@ -82,11 +83,11 @@ The project is accepted only if every Must requirement passes its acceptance cri
 | BR-01 | The operator can drive the robot with a handheld joystick: forward, backward, sideways and turning | BO-1 | Must | The operator completes the full test route using only the joystick |
 | BR-02 | The operator sees live video from a camera on the robot | BO-1 | Must | Video stays live for the whole test route, with no gap longer than 2 seconds |
 | BR-03 | The simulated world contains large outdoor terrain with zones of increasing difficulty and placed hazards | BO-4 | Must | At least 3 zones (flat, rolling hills, steep slope) with rocks scattered over the whole world, and at least 10 hazards placed along the route (D-032) |
-| BR-04 | The system alerts the operator when a likely hazard is in the camera view | BO-2 | Must | Meets KPI-1 and KPI-2 on the test route |
-| BR-05 | Each detected hazard is placed on a map at its estimated position | BO-3 | Must | Meets KPI-3 |
-| BR-06 | The robot refuses to walk forward onto a detected hazard, while still allowing the operator to back away | BO-1, BO-2 | Should | Meets KPI-4 |
-| BR-07 | The operator sees video, alerts and the hazard map together in one view | BO-1, BO-3 | Should | A single operator screen shows all three during the demo |
-| BR-08 | The project reports where the robot can and cannot move reliably | BO-4 | Should | A pass or fail result is recorded for each terrain zone, with the failure mode described |
+| BR-04 | The system alerts the operator when a likely hazard is in the camera view | BO-2 | Must | At least 85% of hazards within the detector's working range are found on the test images (M3 result: 94 to 99% per class), and the alert appears on the operator screen. KPI-1 and KPI-2 on the test route are deferred (D-043) |
+| BR-05 | Each detected hazard is placed on a map at its estimated position | BO-3 | Won't (this phase), was Must | Deferred to the extension (D-043). This phase only keeps a list of positions for the safety stop |
+| BR-06 | The robot refuses to walk onto a detected hazard in whichever direction it is driven, while still allowing the operator to turn and walk away | BO-1, BO-2 | Should | Meets KPI-4 |
+| BR-07 | The operator sees video, alerts and the safety state together in one view (the hazard map is deferred, D-043) | BO-1, BO-3 | Should | A single operator screen shows all three during the demo |
+| BR-08 | The project reports where the robot can and cannot move reliably | BO-4 | Should, deferred (D-043) | A pass or fail result is recorded for each terrain zone, with the failure mode described |
 | BR-09 | Detection, mapping and safety work on any robot that provides a camera and position data, without code changes | BO-5 | Must | Meets KPI-5 |
 | BR-10 | A new user can install and run the full demo from the documentation alone | BO-5 | Should | Meets KPI-6 |
 | BR-11 | The project is delivered with a demo video, a README and an architecture overview | All | Must | All three delivered by the end of day 5 |
@@ -96,16 +97,16 @@ The project is accepted only if every Must requirement passes its acceptance cri
 
 ## Success criteria and KPIs
 
-HRQ is a success when all Must requirements pass, at least 3 of the 4 Should requirements pass, and everything is delivered by the end of day 5. The KPIs below are the measurable thresholds behind those requirements; targets are proposed in this draft and confirmed with the customer at sign-off.
+HRQ is a success when all Must requirements pass, at least 3 of the 4 Should requirements pass, and everything is delivered by the end of day 5. BR-08 is one of those four and is deferred (D-043), so BR-06, BR-07 and BR-10 must all pass. KPI-1, KPI-2 and KPI-3 are deferred too and are reported as not measured. The KPIs below are the measurable thresholds behind those requirements; targets are proposed in this draft and confirmed with the customer at sign-off.
 
 All KPIs are measured on a fixed **test route**: a predefined walk through every terrain zone that passes every placed hazard at least once. Each test is run 3 times, and the simulation provides the true hazard positions to score against.
 
 | KPI | Measures | Target | How it is measured |
 | --- | --- | --- | --- |
-| KPI-1 | Detection rate | At least 85% of hazards that enter the camera view trigger an alert | Alerts counted against hazards passed, averaged over 3 runs |
-| KPI-2 | False alerts | No more than 2 false alerts per run | Alerts with no hazard present, averaged over 3 runs |
-| KPI-3 | Map accuracy | At least 90% of mapped hazards within 1.0 m of their true position | Map positions compared with true positions from the simulation |
-| KPI-4 | Safety stop | 100% of forward approaches within 1.5 m of a detected hazard are blocked | 10 deliberate approach attempts toward hazards |
+| KPI-1 (deferred) | Detection rate | At least 85% of hazards that enter the camera view trigger an alert | Alerts counted against hazards passed, averaged over 3 runs |
+| KPI-2 (deferred) | False alerts | No more than 2 false alerts per run | Alerts with no hazard present, averaged over 3 runs |
+| KPI-3 (deferred) | Map accuracy | At least 90% of mapped hazards within 1.0 m of their true position | Map positions compared with true positions from the simulation |
+| KPI-4 | Safety stop | 100% of approaches within 1.5 m of a detected hazard are blocked, in every direction of travel | 10 deliberate approach attempts toward hazards: forward, backward and sideways |
 | KPI-5 | Platform independence | Zero code changes to detection, mapping and safety when switching to a second robot configuration | The system runs with a second configuration (different camera and topic names) by changing configuration files only |
 | KPI-6 | Ease of setup | Full demo running within 30 minutes on a clean machine, started with one command | A setup run that follows only the README |
 | KPI-7 | Delivery on time | All Must requirements met by the end of day 5 | Checked against the requirements table at the final review |
@@ -127,6 +128,7 @@ The 5-day, part-time schedule is the binding constraint: it is why the project r
 - The open-source Unitree Go2 package for ROS 2 Jazzy and Gazebo Harmonic (khaledgabr77/unitree\_go2\_ros2) runs as documented and provides walking control
 - Simulated hazards are surface-laid and visible to an ordinary color camera
 - Detection performance in simulation demonstrates the concept only; it does not predict performance on real ground
+- The robot's position comes from the simulator. This is for the simulation only: a real robot will use GNSS, accurate to a few centimetres (RTK) and with a heading source, for the safety stop to work at 1.5 m (D-044)
 - A standard USB or Bluetooth game controller is available for teleoperation
 
 ## Risks and mitigations
@@ -151,7 +153,7 @@ The project delivers six items by the end of day 5, with three gates where progr
 | 1 | Foundation | Go2 sim running, joystick control, camera and video, package skeleton | Gate 1: robot walks on joystick, video live |
 | 2 | World | Terrain zones, hazard models, test route fixed, zone walk tests | |
 | 3 | Detection | Detector node, sim image capture, model fine-tune, KPI-1/KPI-2 check | Gate 2: alerts fire on simulated hazards |
-| 4 | Map and safety | Hazard map, safety stop, KPI-3/KPI-4 check | |
+| 4 | Map and safety | Hazard list, safety stop in every direction, KPI-4 check (D-043) | |
 | 5 | Operator view and delivery | Operator view, Docker and README, second robot profile, demo video, acceptance run | Gate 3: acceptance review against KPIs |
 
 If Gate 1 fails, scope is cut to the Must requirements only. If Gate 2 fails, the stand-in object fallback from the risk table is used.

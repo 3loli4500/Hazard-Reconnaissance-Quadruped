@@ -1,7 +1,8 @@
 # HRQ — Hazard Reconnaissance Quadruped
 
 A simulated Unitree Go2 that an operator drives remotely with a DualSense controller. It streams
-camera video, detects surface hazards such as landmines, maps them, and refuses to walk onto them.
+camera video, detects surface hazards such as landmines, and refuses to walk onto them in any
+direction.
 Built on ROS 2 Jazzy and Gazebo Harmonic, with a modular, robot-agnostic design.
 
 > Status: in development. See the [milestones](docs/milestones/) and the [changelog](CHANGELOG.md).
@@ -18,7 +19,7 @@ Built on ROS 2 Jazzy and Gazebo Harmonic, with a modular, robot-agnostic design.
 | M1 Foundation: fork, sim, DualSense, camera | v0.1.0 | Robot walks on joystick, video live |
 | M2 World: real-elevation terrain, hazards, test route | v0.2.0 | |
 | M3 Detection: auto-labelled data, YOLO detector | v0.3.0 | Alerts fire on simulated hazards |
-| M4 Hazard map and safety stop | v0.4.0 | |
+| M4 Hazard list and safety stop in every direction | v0.4.0 | |
 | M5 Operator view, packaging, acceptance | v1.0.0 | Acceptance against KPIs |
 
 ## Quick start (native, Ubuntu 24.04 + ROS 2 Jazzy)

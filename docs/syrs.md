@@ -6,14 +6,14 @@ Dec 9, 2026 · @ali
 
 This SyRS turns the 14 business requirements of the HRQ BRD into testable system requirements, and fixes three rules for the build: the system is modular, it lives in a GitHub repository, and every major step ends in a versioned, tagged release. The next document, the milestone execution specification, will describe how each milestone is built against these requirements.
 
-**Reference document:** [BRD](brd.md), version 0.1 (with BR-05 hazard map raised to Must).
+**Reference document:** [BRD](brd.md), version 0.1 (with the hazard map, BR-05, deferred to the extension, D-043).
 
 **Requirement conventions**
 
 - "Shall" marks a mandatory requirement; "should" marks a goal that is not tested for acceptance.
 - Every requirement has a unique ID with a prefix for its area, for example SYS-DET-02 for the second detection requirement.
 - Every requirement traces to at least one BRD requirement (BR-xx) and names how it is verified: **T** test, **D** demonstration, **I** inspection, **A** analysis.
-- Requirement IDs are never reused. A removed requirement is marked "Deleted" and keeps its ID.
+- Requirement IDs are never reused. A removed requirement is marked "Deleted" and keeps its ID. A requirement marked **Deferred** waits until the project is extended and is not tested in this phase.
 
 | Prefix | Area |
 | --- | --- |
@@ -31,18 +31,18 @@ This SyRS turns the 14 business requirements of the HRQ BRD into testable system
 
 ## System architecture
 
-The system is two chains that meet at the safety filter: a control chain from the joystick to the robot, and a perception chain from the camera to a map of confirmed hazards.
+The system is two chains that meet at the safety filter: a control chain from the joystick to the robot, and a perception chain from the camera to a list of confirmed hazards.
 
 ```mermaid
 flowchart LR
   J[Joystick<br/>DualSense] --> T[hrq_teleop<br/>enable, e-stop]
-  T -->|/hrq/cmd_vel_teleop| S[hrq_safety<br/>blocks forward]
+  T -->|/hrq/cmd_vel_teleop| S[hrq_safety<br/>blocks motion<br/>towards hazards]
   S -->|/cmd_vel| C[CHAMP<br/>walking control]
   C --> G[hrq_sim Go2<br/>RGB-D camera]
   G -->|image| P[hrq_perception<br/>YOLO backend]
-  P -->|/hrq/detections| M[hrq_mapping<br/>confirmed hazards]
+  P -->|/hrq/detections| M[hrq_mapping<br/>hazard list]
   M -->|/hrq/hazards| S
-  M -->|map markers| O[hrq_operator<br/>operator web UI]
+  M -->|/hrq/hazards| O[hrq_operator<br/>operator web UI]
   P -->|annotated video| O
   S -->|safety status| O
   classDef robot stroke-dasharray: 5 4;
@@ -50,7 +50,7 @@ flowchart LR
 ```
 Dashed boxes are robot-specific and change per robot profile.
 
-The mapper also reads depth images and the robot's pose (`/tf`, `/odom`) to place each hazard; those inputs are left out of the drawing for clarity and listed under interface requirements. Only the dashed boxes change when the system moves to another robot.
+The hazard list also reads depth images and the robot's position to place each hazard, and the safety filter reads the same position; those inputs are left out of the drawing for clarity and listed under interface requirements. Only the dashed boxes change when the system moves to another robot.
 
 ## Modular decomposition
 
@@ -63,9 +63,9 @@ The system is split into ten ROS 2 packages, and only two of them may contain an
 | `hrq_sim` | Starts Gazebo, spawns the robot, adds the camera to the upstream robot model, and connects Gazebo to ROS 2 | Yes |
 | `hrq_teleop` | DualSense joystick configuration and the emergency-stop button mapping | No |
 | `hrq_perception` | Hazard detector node with a swappable detection backend | No |
-| `hrq_mapping` | Turns detections into a list of confirmed hazards with map positions | No |
-| `hrq_safety` | Safety filter that blocks forward motion toward a confirmed hazard | No |
-| `hrq_operator` | Operator web interface, separate from the developer view: annotated video, hazard map, safety state and alerts in any browser on the network | No |
+| `hrq_mapping` | Turns detections into a list of confirmed hazards with positions (the full map is deferred, D-043) | No |
+| `hrq_safety` | Safety filter that blocks motion toward a confirmed hazard, in every direction | No |
+| `hrq_operator` | Operator web interface, separate from the developer view: annotated video, safety state and alerts in any browser on the network | No |
 | `hrq_bringup` | Launch files, one configuration profile per robot, and the developer view layouts | Yes |
 | `hrq_tools` | Data capture, automatic labeling, model training, route driving and KPI evaluation scripts | No |
 
@@ -84,19 +84,22 @@ Packages shall exchange data only through the topics below. Topic names shown ar
 | `/camera/image_raw` | `sensor_msgs/Image` | `hrq_sim` (Gazebo bridge) | `hrq_perception` | 15 Hz |
 | `/camera/depth/image_raw` | `sensor_msgs/Image` | `hrq_sim` (Gazebo bridge) | `hrq_mapping` | 15 Hz |
 | `/camera/camera_info` | `sensor_msgs/CameraInfo` | `hrq_sim` | `hrq_perception`, `hrq_mapping` | 15 Hz |
-| `/odom`, `/tf` | `nav_msgs/Odometry`, TF2 | `hrq_sim`, CHAMP | `hrq_mapping`, `hrq_safety` | 30 Hz |
+| Robot position: `topics.pose` in the robot profile (`/odom/ground_truth` in the simulation) | `nav_msgs/Odometry` | `hrq_sim` (simulator's true pose); **GNSS with a heading source on a real robot** | `hrq_mapping`, `hrq_safety` | 30 Hz |
+| `/tf_static`, `/tf` | TF2 | `hrq_sim`, CHAMP | `hrq_mapping` (camera mount only) | Once |
 | `/hrq/detections` | `vision_msgs/Detection2DArray` | `hrq_perception` | `hrq_mapping` | 5 Hz |
 | `/hrq/detections/image` | `sensor_msgs/Image` (annotated) | `hrq_perception` | Operator view | 5 Hz |
 | `/hrq/hazards` | `hrq_interfaces/HazardArray` | `hrq_mapping` | `hrq_safety`, operator view | 2 Hz |
-| `/hrq/hazards/markers` | `visualization_msgs/MarkerArray` | `hrq_mapping` | Operator view | 2 Hz |
+| `/hrq/hazards/markers` | `visualization_msgs/MarkerArray` | Deferred (SYS-MAP-04) | | |
 | `/hrq/safety/status` | `hrq_interfaces/SafetyStatus` | `hrq_safety` | Operator view | 2 Hz and on change |
 
 **Custom messages** (the only two, in `hrq_interfaces`):
 
-- `Hazard`: ID, class name, position in the map frame, confidence, number of observations, first and last seen time
+- `Hazard`: ID, class name, position in the frame of the robot position topic, confidence, number of observations, first and last seen time
 - `SafetyStatus`: state (clear, blocked, emergency stop, stale: hazard data missing, see SYS-SAF-03), ID and distance of the nearest hazard
 
-**Coordinate frames:** `map`, `odom`, `base_link` and `camera_link`, following ROS REP 105. In simulation, `map` equals `odom` (the simulator's true pose); on a real robot, `map` will come from a localization system.
+**Coordinate frames:** `map`, `odom`, `base_link` and `camera_link`, following ROS REP 105. Hazard positions use the frame of the robot position topic.
+
+**Robot position:** in the simulation it is the simulator's true pose, because the robot's own estimate (`/odom`) reports about 35% too little distance (#9). **This is for the simulation only: a real robot will use GNSS**, published as `nav_msgs/Odometry` and named by `topics.pose` in its profile; no code changes. The 1.5 m safety stop needs accurate GNSS (RTK, a few centimetres; plain GNSS is off by metres) and a heading source (D-044).
 
 ## Functional requirements
 
@@ -111,7 +114,7 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 | SYS-SIM-03 | The world shall contain at least 10 surface hazard models along the test route, with their true positions stored in a machine-readable file | BR-03, BR-05 | I |
 | SYS-SIM-04 | The test route shall be an ordered list of waypoints that visits every zone and passes every hazard | BR-03, BR-08 | I |
 | SYS-SIM-05 | The robot shall carry a forward-facing RGB-D camera, added through an overlay without editing upstream files | BR-02, BR-05, BR-09 | I |
-| SYS-SIM-06 | The system shall record a pass or fail result for each terrain zone, with the failure mode described | BR-08 | T |
+| SYS-SIM-06 | **Deferred (D-043).** The system shall record a pass or fail result for each terrain zone, with the failure mode described | BR-08 | T |
 
 ### Teleoperation
 
@@ -142,26 +145,26 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
-| SYS-MAP-01 | The mapper shall estimate each detection's 3D position in the map frame from depth, camera parameters and TF | BR-05 | T |
-| SYS-MAP-02 | Detections closer than a set distance (default 0.75 m) shall be merged into one hazard | BR-05 | T |
-| SYS-MAP-03 | A hazard shall be confirmed only after a set number of observations (default 3) | BR-04 | T |
-| SYS-MAP-04 | Confirmed hazards shall be shown as map markers with their ID | BR-05, BR-07 | D |
-| SYS-MAP-05 | The hazard list shall be exported to a CSV file with map coordinates at the end of a run | BR-05 | T |
+| SYS-MAP-01 | The hazard list shall estimate each detection's 3D position from depth, camera parameters, the camera mount and the robot's position, and use only detections within a set distance (default 5 m) | BR-06 | T |
+| SYS-MAP-02 | Detections closer than a set distance (default 0.75 m) shall be merged into one hazard, whatever their class | BR-06 | T |
+| SYS-MAP-03 | A hazard shall be confirmed only after a set number of observations (default 3), and shall then stay on the list until a restart | BR-04, BR-06 | T |
+| SYS-MAP-04 | **Deferred (D-043).** Confirmed hazards shall be shown as map markers with their ID | BR-05, BR-07 | D |
+| SYS-MAP-05 | **Deferred (D-043).** The hazard list shall be exported to a CSV file with map coordinates at the end of a run | BR-05 | T |
 
 ### Safety
 
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
-| SYS-SAF-01 | Forward motion shall be blocked when a confirmed hazard is within 1.5 m and within 30 degrees either side of the robot's heading | BR-06 | T |
-| SYS-SAF-02 | While blocked, backing away and turning shall remain allowed | BR-06 | T |
-| SYS-SAF-03 | If hazard data stops arriving for 2 seconds, forward motion shall be blocked until it resumes | BR-06 | T |
+| SYS-SAF-01 | Walking shall be blocked when a confirmed hazard is within 1.5 m of the robot and within 30 degrees either side of the direction it is being driven: forward, backward, sideways or diagonal | BR-06 | T |
+| SYS-SAF-02 | While blocked, turning and walking in any direction that does not lead toward a hazard shall remain allowed | BR-06 | T |
+| SYS-SAF-03 | If the hazard list or the robot's position stops arriving for 2 seconds, walking shall be blocked in every direction until it resumes. This and SYS-SAF-01 are off when the detector or the hazard list is switched off at launch | BR-06 | T |
 | SYS-SAF-04 | The safety node shall publish its state and the nearest hazard's distance | BR-06, BR-07 | T |
 
 ### Operator view
 
 | ID | Requirement | Traces to | Verify |
 | --- | --- | --- | --- |
-| SYS-OPV-01 | One operator screen shall show annotated video, the hazard map with the robot's position, and safety status | BR-07 | D |
+| SYS-OPV-01 | One operator screen shall show annotated video, alerts and safety status (the hazard map is deferred, D-043) | BR-07 | D |
 | SYS-OPV-02 | A newly confirmed hazard shall raise a visible alert on the operator screen | BR-04, BR-07 | D |
 | SYS-OPV-03 | The operator view layout shall be stored in the repository and load without manual setup | BR-07, BR-10 | I |
 | SYS-OPV-04 | The operator view shall connect over the network, so it can run on a separate computer | BR-01 | D |
@@ -170,7 +173,7 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 
 ## Performance requirements
 
-Performance is measured on the project workstation with all nodes and the simulation running together. Latencies are wall-clock times. Requirements SYS-PRF-08 to SYS-PRF-10 restate the BRD's KPIs as system-level acceptance tests.
+Performance is measured on the project workstation with all nodes and the simulation running together. Latencies are wall-clock times. Requirements SYS-PRF-08 to SYS-PRF-10 restate the BRD's KPIs as system-level acceptance tests; only SYS-PRF-10 is tested in this phase (D-043).
 
 | ID | Requirement | Target | Traces to | Verify |
 | --- | --- | --- | --- | --- |
@@ -181,8 +184,8 @@ Performance is measured on the project workstation with all nodes and the simula
 | SYS-PRF-05 | Emergency stop: time from button press to zero velocity on `/cmd_vel` | No more than 100 ms | BR-06 | T |
 | SYS-PRF-06 | Simulation speed (real-time factor) with the camera and all nodes running | At least 0.5 | BR-03 | T |
 | SYS-PRF-07 | Hazard data freshness at the safety node in normal operation | Updates at least every 0.5 s | BR-06 | T |
-| SYS-PRF-08 | Detection rate and false alerts on the test route | KPI-1 and KPI-2 | BR-04 | T |
-| SYS-PRF-09 | Hazard map position accuracy | KPI-3 | BR-05 | T |
+| SYS-PRF-08 | **Deferred (D-043).** Detection rate and false alerts on the test route | KPI-1 and KPI-2 | BR-04 | T |
+| SYS-PRF-09 | **Deferred (D-043).** Hazard map position accuracy | KPI-3 | BR-05 | T |
 | SYS-PRF-10 | Safety stop reliability | KPI-4 | BR-06 | T |
 
 ## Modularity and extensibility requirements
@@ -279,22 +282,22 @@ The reference platform is Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic, pac
 
 ## Verification and traceability
 
-Every BRD requirement except the deferred BR-14 maps to at least one system requirement, a verification method and the milestone that delivers it. At the end of each milestone, the test evidence (logs, screenshots, KPI scores) is saved in `docs/test_reports/` and this matrix is updated in the same release (SYS-CM-05).
+Every BRD requirement except the deferred BR-05, BR-08 and BR-14 maps to at least one system requirement, a verification method and the milestone that delivers it. At the end of each milestone, the test evidence (logs, screenshots, KPI scores) is saved in `docs/test_reports/` and this matrix is updated in the same release (SYS-CM-05).
 
 | BRD requirement | System requirements | KPI | Milestone | Status |
 | --- | --- | --- | --- | --- |
 | BR-01 Joystick control | SYS-SIM-01, SYS-TEL-01, SYS-TEL-02, SYS-OPV-04, SYS-PRF-04, SYS-ENV-06 | Test route completed | M1 | v0.1.0: SIM-01, TEL-01, TEL-02, PRF-04, ENV-06 verified. Open: OPV-04 (M5) |
 | BR-02 Live video | SYS-SIM-05, SYS-VID-01, SYS-VID-02, SYS-PRF-01 | Test route completed | M1 | v0.1.0: SIM-05, VID-02, PRF-01 verified (20 Hz). Open: VID-01 gap check needs the test route (M2 onwards) |
 | BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-PRF-06 | None | M2 | v0.2.0: SIM-01 (on the terrain), SIM-02 (50 m world, 3 zones, rocks over the whole map; the steep zone is an artificial embankment, #21), SIM-03 (30 hazards, 16 distractors), SIM-04 (route checked), PRF-06 (RTF 0.86 to 1.00) verified |
-| BR-04 Hazard alerts | SYS-DET-01, SYS-DET-02, SYS-DET-04, SYS-MAP-03, SYS-OPV-02, SYS-PRF-02, SYS-PRF-03, SYS-PRF-08 | KPI-1, KPI-2 | M3 (detector), M4 (alerts, KPIs) | v0.3.0: DET-01, DET-02, DET-04, PRF-02 (14.9 Hz GPU, 12.6 Hz CPU) verified. Open: MAP-03, PRF-03, PRF-08 (M4), OPV-02 (M5) |
-| BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-01, SYS-MAP-02, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | M4 | Not started |
-| BR-06 Safety stop | SYS-TEL-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 | v0.1.0: TEL-03, PRF-05 verified. Open: SAF-01 to SAF-04, PRF-07, PRF-10 (M4; #11) |
-| BR-07 Operator view | SYS-DET-04, SYS-MAP-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 | v0.1.0: OPV-06 developer view done. Open: the rest (M5) |
-| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 (route), M4 (mobility report, D-036) | v0.2.0: SIM-04 verified. Open: SIM-06 (M4, D-036) |
+| BR-04 Hazard alerts | SYS-DET-01, SYS-DET-02, SYS-DET-04, SYS-MAP-03, SYS-OPV-02, SYS-PRF-02, SYS-PRF-03, SYS-PRF-08 | KPI-1, KPI-2 | M3 (detector), M4 (hazard list), M5 (alerts) | v0.3.0: DET-01, DET-02, DET-04, PRF-02 (14.9 Hz GPU, 12.6 Hz CPU) verified. Open: MAP-03 (M4), OPV-02, PRF-03 (M5). Deferred: PRF-08, KPI-1, KPI-2 (D-043) |
+| BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | Extension | Deferred (D-043); the hazard positions it needs come with SYS-MAP-01 to SYS-MAP-03 in M4 |
+| BR-06 Safety stop | SYS-TEL-03, SYS-MAP-01 to SYS-MAP-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 | v0.1.0: TEL-03, PRF-05 verified. Open: MAP-01 to MAP-03, SAF-01 to SAF-04, PRF-07, PRF-10 (M4); #11 |
+| BR-07 Operator view | SYS-DET-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 | v0.1.0: OPV-06 developer view done. Open: the rest (M5) |
+| BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 (route), extension (mobility report) | v0.2.0: SIM-04 verified. Deferred: SIM-06 (D-043) |
 | BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) | v0.1.0: SIM-05, VID-02, MOD-01 to MOD-03, MOD-07 to MOD-09, ENV-07 verified. v0.3.0: DET-03, MOD-06 verified. Open: MOD-04, MOD-05, MOD-11 |
 | BR-10 Easy setup | SYS-OPV-03, SYS-MOD-10, SYS-CM-01, SYS-CM-02, SYS-CM-07 to SYS-CM-09, SYS-ENV-01 to SYS-ENV-05 | KPI-6 | M1 (CI), M5 (Docker) | v0.1.0: CM-01, CM-07 to CM-09, MOD-10, ENV-01, ENV-02, ENV-04 done; CM-02 partly (D-011). v0.3.0: ENV-05 verified. Open: ENV-03, OPV-03 |
 | BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone | v0.1.0 to v0.3.0: CM-03 to CM-06, CM-10, CM-11 met for M1 to M3. Open: MOD-11 (M5) |
-| BR-12 Simulation-trained model | SYS-DET-03, SYS-MOD-06 | KPI-1 | M3 | v0.3.0: DET-03, MOD-06 verified; our model finds 94 to 99% per class within working range and beats the stock model on the test images. Open: the same over a whole walk (M4, #27) |
+| BR-12 Simulation-trained model | SYS-DET-03, SYS-MOD-06 | KPI-1 | M3 | v0.3.0: DET-03, MOD-06 verified; our model finds 94 to 99% per class within working range and beats the stock model on the test images. Deferred: the same over a whole walk (D-043, #27) |
 | BR-13 Real-image evaluation | SYS-DET-05 | None | M5, if time allows (D-041) | Backlog (#28) |
 | BR-14 Physical robot | None, deferred | None | Future phase | Deferred |
 

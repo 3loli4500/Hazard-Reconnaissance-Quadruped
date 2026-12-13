@@ -3,7 +3,7 @@
 <package format="3">
   <name>hrq_safety</name>
   <version>0.0.0</version>
-  <description>Safety filter: passes teleop commands to the robot, stops on emergency stop and command timeout, and blocks forward motion toward a confirmed hazard (M4).</description>
+  <description>Safety filter: passes teleop commands to the robot, stops on emergency stop and command timeout, and blocks walking towards a confirmed hazard in every direction.</description>
   <maintainer email="noreply@example.com">3loli4500</maintainer>
   <license>TBD (see docs/decisions.md D-009)</license>
 
@@ -11,6 +11,7 @@
 
   <depend>rclcpp</depend>
   <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
   <depend>std_msgs</depend>
   <depend>hrq_interfaces</depend>
 

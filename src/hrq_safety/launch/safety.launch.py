@@ -12,9 +12,10 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 import yaml
 
-TOPIC_ARGS = ('input_topic', 'output_topic', 'estop_topic')
+TOPIC_ARGS = ('input_topic', 'output_topic', 'estop_topic', 'pose_topic')
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -28,9 +29,13 @@ def generate_launch_description() -> LaunchDescription:
         *[DeclareLaunchArgument(name, default_value=defaults[name],
                                 description=f'Overrides {name} from the config file')
           for name in TOPIC_ARGS],
+        DeclareLaunchArgument('hazard_blocking', default_value=str(defaults['hazard_blocking']),
+                              description='false: ignore hazards (no detector or hazard list)'),
         Node(
             package='hrq_safety', executable='safety_filter', name='safety_filter',
             output='screen',
             parameters=[LaunchConfiguration('config'),
-                        {name: LaunchConfiguration(name) for name in TOPIC_ARGS}]),
+                        {name: LaunchConfiguration(name) for name in TOPIC_ARGS},
+                        {'hazard_blocking': ParameterValue(
+                            LaunchConfiguration('hazard_blocking'), value_type=bool)}]),
     ])

@@ -15,6 +15,8 @@ Status: v0.1.0 (M1): camera overlay and launch. Started by `hrq_bringup/launch/h
   The world file and spawn pose come from launch arguments; `hrq_bringup` fills them from the
   `hrq_worlds` catalogue and the robot profile.
   It switches the upstream sensors off, bridges the camera, and republishes a compressed stream.
+- The walk comes from `config/go2_gait.yaml`, which the robot profile names (`robot.gait_file`).
+  It goes in through the `gait_file` argument that our fork adds to the upstream launch (D-042).
 - Keep comments in the xacro free of colon-space sequences: the upstream launch hands the URDF to
   ROS as a parameter that is parsed as YAML (`test/test_overlay_urdf.py` guards this).
 

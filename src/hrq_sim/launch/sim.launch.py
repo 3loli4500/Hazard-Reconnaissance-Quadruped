@@ -11,6 +11,7 @@ from launch arguments (hrq_bringup reads them from the hrq_worlds catalogue); an
 import os
 
 from ament_index_python.packages import get_package_share_directory
+from hrq_sim.gait import gait_path
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction,
                             SetEnvironmentVariable)
@@ -71,6 +72,9 @@ def _launch_setup(context):
         'world_init_z': str(spawn['z']),
         'world_init_heading': str(spawn['yaw']),
     }
+    gait = gait_path(robot, os.path.join(get_package_share_directory('hrq_sim'), 'config'))
+    if gait:
+        upstream_args['gait_file'] = gait
     upstream_args.update({k: _bool(v) for k, v in robot['upstream_sensors'].items()})
     upstream = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(

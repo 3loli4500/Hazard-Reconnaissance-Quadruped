@@ -4,8 +4,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 versions follow [Semantic Versioning](https://semver.org/). Each milestone is one minor release.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-14
 M5 Operator view and delivery: a screen made for the person driving, any robot in any world, and a start with
-one command. Evidence in [docs/test_reports/M5.md](docs/test_reports/M5.md).
+one command. Evidence in [docs/test_reports/M5.md](docs/test_reports/M5.md) and the
+[acceptance report](docs/test_reports/acceptance.md).
 
 ### Features
 - `hrq_operator`: web page with live video, the safety state and hazard alerts with sound, at
@@ -33,7 +36,15 @@ one command. Evidence in [docs/test_reports/M5.md](docs/test_reports/M5.md).
 ### Docs
 - New README, guides for [adding a robot](docs/adding_a_robot.md) and [adding a world](docs/adding_a_world.md)
   [SYS-ENV-04, SYS-MOD-11].
+- Acceptance report with every requirement and KPI, and a shot list for the demo video [SYS-CM-05, BR-11].
 - Decisions D-045 to D-050.
+
+### Known limitations
+- The Go2 can fall on long slopes of 7 degrees or more, and fell by itself in 1 of 10 starts (#23). Its tested top
+  speed is 0.4 m/s.
+- A mine the camera never saw is not on the list, so the robot can still back or sidestep onto it.
+- The safety filter does not notice when the emergency-stop signal itself is missing (#11).
+- KPI-1 to KPI-3 are not measured, and there is no hazard map or mobility report (D-043).
 
 ## [0.4.0] - 2026-12-13
 M4 Hazard list and safety stop: when a mine is detected its position goes on a list, and the robot

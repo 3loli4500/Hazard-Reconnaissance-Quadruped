@@ -324,6 +324,10 @@ Every number is in `config/capture_dataset.yaml`, with comments. Logic is in
 `hrq_tools/labelling.py` and `hrq_tools/capture.py` (no ROS, no Gazebo, unit tested);
 `hrq_tools/sim_camera.py` talks to Gazebo. The dataset card is `docs/dataset.md`.
 
+**More rocks (D-047):** `config/capture_rocks.yaml` adds a `rock` share to the views, which aims the
+camera at scattered rocks. `scripts/make_dataset_v2.sh`, run from the workspace root, uses it to make
+`hrq_v2`: `hrq_v1` plus 1,000 images from copies of the world with other rocks.
+
 ### `dataset_report.py` (BR-12, D-039, the M3 T2 check)
 Prints images and labels per split and class, checks the dataset and draws 20 random images with
 their boxes (`spot_check.png`; `--seed` picks others). Exit code 0 = enough labelled images, every

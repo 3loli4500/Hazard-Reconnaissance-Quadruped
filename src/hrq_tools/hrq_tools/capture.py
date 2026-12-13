@@ -105,11 +105,13 @@ def camera_view(ground: Ground, mount: Mount, x: float, y: float, yaw: float,
 
 
 def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
-                cfg: Dict[str, Any], rng: np.random.Generator) -> View:
+                cfg: Dict[str, Any], rng: np.random.Generator,
+                rocks: Sequence[Point] = ()) -> View:
     """
-    Return one random view: at a hazard, at a distractor, or over open ground.
+    Return one random view: at a hazard, a distractor, a scattered rock, or over open ground.
 
-    objects are hazards.yaml entries. cfg is the `views` block of capture_dataset.yaml.
+    objects are hazards.yaml entries. cfg is the `views` block of capture_dataset.yaml; only with a
+    `rock` share is the camera aimed at rocks.
     """
     shares = cfg['shares']
     kinds = list(shares)
@@ -122,6 +124,8 @@ def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
             x, y, target = rng.uniform(x0, x1), rng.uniform(y0, y1), None
         else:
             choices = [o for o in objects if o['is_hazard'] == (kind == 'hazard')]
+            if kind == 'rock':
+                choices = [{'id': 'rock', 'class': 'rock', 'x': x, 'y': y} for x, y in rocks]
             obj = choices[rng.integers(len(choices))]
             far = float(cfg['max_distance_m'].get(obj['class'], cfg['max_distance_m']['default']))
             distance = rng.uniform(float(cfg['min_distance_m']), far)

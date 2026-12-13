@@ -8,7 +8,7 @@
     annotated_topic: /hrq/detections/image
     backend: onnxruntime      # a name registered with HRQ_REGISTER_BACKEND
     # Our trained model (docs/model_card.md), made by hrq_tools train.py.
-    model_path: hrq_hazards_v1.onnx   # a file in this package's models/, or a full path (~ works)
+    model_path: hrq_hazards_v2.onnx   # a file in this package's models/, or a full path (~ works)
     device: auto              # auto (GPU if it works, else CPU) | cuda | cpu
     cpu_threads: 4            # CPU inference only; 0 = every core (slows the simulator)
     conf_threshold: 0.7       # 0 to 1: drop detections scoring below this; chosen on a walk of the

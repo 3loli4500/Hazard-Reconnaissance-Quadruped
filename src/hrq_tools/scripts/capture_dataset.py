@@ -131,7 +131,8 @@ class Capture:
             os.makedirs(os.path.join(self.out, kind, split), exist_ok=True)
         with self.simulate(self.write_world(name, layout, light)) as sim:
             while kept < images:
-                view = sample_view(ground, self.mount, layout.objects, self.cfg['views'], rng)
+                view = sample_view(ground, self.mount, layout.objects, self.cfg['views'], rng,
+                                   layout.site.rocks)
                 turn = quaternion(view.rotation)
                 rgb, depth = sim.capture(view.position, turn)
                 labels = {oid: (cls, label_object(points, view.position, view.rotation,

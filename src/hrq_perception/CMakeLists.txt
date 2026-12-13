@@ -69,7 +69,7 @@ if(BUILD_TESTING)
   target_link_libraries(test_onnx_backend detector_core detector_backends)
   target_compile_definitions(test_onnx_backend PRIVATE
     TEST_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/test/data/tiny.onnx"
-    SHIPPED_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/models/hrq_hazards_v1.onnx")
+    SHIPPED_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/models/hrq_hazards_v2.onnx")
 
   ament_add_gtest(test_detector_node test/test_detector_node.cpp)
   target_link_libraries(test_detector_node detector_node_core)

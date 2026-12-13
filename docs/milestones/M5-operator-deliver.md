@@ -5,7 +5,7 @@
 | Branch | `m5-deliver` |
 | Release | `v1.0.0` |
 | Gate | **Gate 3**: acceptance review against every BRD KPI |
-| Requirements | SYS-OPV-01..06, SYS-VID-02, SYS-MOD-04, SYS-MOD-05, SYS-MOD-11, SYS-ENV-02..04, SYS-CM-10 |
+| Requirements | SYS-OPV-01..06, SYS-VID-02, SYS-PRF-03, SYS-MOD-04, SYS-MOD-05, SYS-MOD-11, SYS-ENV-02..04, SYS-CM-10 |
 
 ## Goal
 An operator interface that is clearly **not** the developer view: a purpose-built screen for the
@@ -18,7 +18,7 @@ platform-independence claim with a second robot profile, and run the acceptance 
 |---|---|---|
 | Who | Me, while building and debugging | The person driving the robot in the field |
 | Tool | Foxglove layout + RViz (`hrq_bringup/devview/`) | `hrq_operator` web app in any browser |
-| Shows | Every topic, TF tree, raw + depth images, logs, parameters | Annotated video, hazard map, safety state, alerts, connection status |
+| Shows | Every topic, TF tree, raw + depth images, logs, parameters | Annotated video, safety state, alerts, connection status |
 | Design | Dense, configurable | Big, simple, high-contrast, no ROS words, works on a tablet |
 
 ## Tasks
@@ -30,19 +30,18 @@ platform-independence claim with a second robot profile, and run the acceptance 
    locally (the robot may have no internet).
 2. Layout (one screen, landscape tablet and laptop):
    - **Video**: large annotated camera stream.
-   - **Safety banner**: CLEAR (green) / BLOCKED (amber, with "hazard 1.2 m ahead") / E-STOP (red) /
+   - **Safety banner**: CLEAR (green) / BLOCKED (amber, with "hazard 1.2 m away") / E-STOP (red) /
      LINK LOST (grey) from `/hrq/safety/status`, plus the state of the enable button.
-   - **Hazard map**: top-down 2D canvas with the robot (pose + heading), its trail, confirmed
-     hazards with IDs, and a 1.5 m safety circle.
    - **Alerts list**: newest first, "Hazard #4 confirmed, 3.2 m front-left", with a sound and flash
-     on a new confirmation. Acknowledge button.
-   - **Export button**: calls the mapper's export service; shows where the CSV went.
+     on a new confirmation. Acknowledge button. Measure the time from a hazard being fully in view
+     to the alert: at most 1.5 s (SYS-PRF-03).
+   - No hazard map and no export button: both are deferred (D-043).
 3. Connection handling: auto-reconnect; if data stops, show LINK LOST rather than stale values.
 4. The host/port come from config, so it runs on a separate computer on the network (SYS-OPV-04).
 5. Show me screenshots at each step (headless browser) so I can review the design.
 
 **Check:** I drive the full test route using only the DualSense and the operator page on a
-second device; all four panels update; no raw topic names appear anywhere in the UI.
+second device; all three panels update; no raw topic names appear anywhere in the UI.
 
 ### T2 — Second robot profile  `[SYS-MOD-04, SYS-MOD-05, KPI-5]`
 Add `config/robots/go2_sim_alt.yaml`: different camera mount and resolution, and different topic
@@ -58,20 +57,22 @@ Write `docs/adding_a_robot.md` from what this took (SYS-MOD-11).
 3. Time a clean setup following only the README (target ≤ 30 min). I do the timing run.
 
 ### T4 — Acceptance run  `[Gate 3, KPI-1..7]`
-1. Re-run all KPI scripts on `main` with the release candidate; collect results into
+1. Re-run the KPI-4 check on `main` with the release candidate, and collect KPI-5 to KPI-7. Report
+   KPI-1 to KPI-3, BR-05 and BR-08 as deferred, not as passed (D-043). Results go into
    `docs/test_reports/acceptance.md`: every BR-xx with pass/fail and evidence links.
 2. Update the traceability matrix in `docs/syrs.md` with final status.
 
 ### T5 — Demo video (me, with your help)
-≤ 3 minutes: problem → architecture → drive with DualSense → hazard detected → blocked → map
-→ operator vs developer view → second robot profile → KPI table. You prepare a shot list and
+≤ 3 minutes: problem → architecture → drive with DualSense → hazard detected → blocked
+forward, backward and sideways → operator vs developer view → second robot profile → KPI table. You prepare a shot list and
 any launch presets; I record.
 
 ### T6 — Release `v1.0.0`
 Run `/close-milestone M5 v1.0.0`. The release notes summarise all KPIs.
 
 ## Gate 3 checklist
-- [ ] All Must BRD requirements pass; ≥ 3 of 4 Should pass (BRD success rule)
+- [ ] All Must BRD requirements pass; BR-06, BR-07 and BR-10 all pass (BRD success rule with BR-08
+      deferred, D-043)
 - [ ] Operator view is separate from the developer view and usable on another device
 - [ ] Second robot profile runs with zero code changes in robot-agnostic packages
 - [ ] Docker one-command start; README setup ≤ 30 min

@@ -1,0 +1,19 @@
+# Hazard list parameters (SYS-MAP-01 to SYS-MAP-03, SYS-MOD-08). Robot-agnostic: the robot profile
+# passes the robot's camera and position topics.
+# The header must stay /**: with a node name here, use_sim_time makes ROS ignore launch overrides.
+/**:
+  ros__parameters:
+    detections_topic: /hrq/detections
+    depth_topic: /camera/depth/image_raw
+    camera_info_topic: /camera/camera_info
+    # Robot position (nav_msgs/Odometry). The simulator's true pose for the simulation only; GNSS
+    # with a heading source on a real robot (D-044). Set by topics.pose in the robot profile.
+    pose_topic: /odom/ground_truth
+    hazards_topic: /hrq/hazards
+    max_range_m: 5.0           # m from the camera: ignore detections farther away
+    merge_radius_m: 0.75       # m: sightings closer than this are one hazard, whatever the class
+    confirm_count: 3           # sightings before a hazard goes on the list
+    box_centre_fraction: 0.5   # 0 to 1: use the depth in the middle part of the box only
+    depth_tolerance_s: 0.02    # s, largest time gap between a detection and its depth image
+    pose_tolerance_s: 0.05     # s, largest time gap between an image and the robot position
+    pose_history_s: 3.0        # s of robot positions kept, longer than the detector can lag

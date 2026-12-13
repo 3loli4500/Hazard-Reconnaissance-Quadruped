@@ -7,7 +7,7 @@ Status: M1 adds `check_motion.py`, `topic_rate.py` and `teleop_latency.py`; M2 a
 `sim_rate.py`, `ground_check.py`, `build_zone_models.py`, `zone_report.py`, `layout_objects.py`,
 `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`; M3 adds
 `export_model.py`, `capture_dataset.py`, `dataset_report.py`, `train.py` and `score_model.py`.
-The route driver comes in M4 (D-034); more scripts come in M3 to M5.
+The route driver and the scripts for KPI-1 to KPI-3 are deferred until the project is extended (D-043).
 
 Language (D-028): new ROS nodes are C++. Tools that need no ROS topics, such as
 `layout_objects.py`, `build_objects.py`, `hazard_check.py`, `plan_route.py` and `route_check.py`,

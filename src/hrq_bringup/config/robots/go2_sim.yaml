@@ -45,6 +45,10 @@ teleop:
 topics:
   cmd_vel: /cmd_vel             # robot velocity input (CHAMP); the safety filter publishes here
   odom: /odom                   # robot odometry (CHAMP estimate; see issue #9)
+  # Robot position for the hazard list and the safety filter (nav_msgs/Odometry, D-044).
+  # SIMULATION ONLY: this is the simulator's true pose. A real robot will use GNSS here, accurate
+  # to a few centimetres (RTK) and with a heading source.
+  pose: /odom/ground_truth
   image: /camera/image_raw
   depth: /camera/depth/image_raw
   camera_info: /camera/camera_info

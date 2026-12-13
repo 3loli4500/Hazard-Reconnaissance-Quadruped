@@ -1,6 +1,6 @@
 # hrq_operator
 
-Operator web interface, separate from the developer view: annotated video, hazard map, safety state and alerts in any browser on the network.
+Operator web interface, separate from the developer view: annotated video, safety state and alerts in any browser on the network.
 
 Status: skeleton (M1 T1). Implemented in M5.
 

@@ -4,8 +4,8 @@ import copy
 import glob
 import os
 
-from hrq_bringup.profile import (load_profile, mapping_args, perception_args, ProfileError,
-                                 safety_args, teleop_args, validate)
+from hrq_bringup.profile import (load_profile, mapping_args, operator_args, perception_args,
+                                 ProfileError, safety_args, teleop_args, validate)
 import pytest
 
 ROBOTS_DIR = os.path.join(os.path.dirname(__file__), '..', 'config', 'robots')
@@ -80,3 +80,12 @@ def test_hazard_list_gets_depth_camera_and_position_topics():
 
 def test_detector_reads_robot_camera_topic():
     assert perception_args(MINIMAL) == {'image_topic': MINIMAL['topics']['image']}
+
+
+def test_operator_screen_gets_position_and_protection_state():
+    assert operator_args(MINIMAL, True, True) == {'pose_topic': '/gnss', 'hazard_blocking': 'true'}
+
+
+def test_operator_screen_shows_the_plain_camera_without_the_detector():
+    assert operator_args(MINIMAL, False, False) == {
+        'pose_topic': '/gnss', 'hazard_blocking': 'false', 'image_topic': '/i'}

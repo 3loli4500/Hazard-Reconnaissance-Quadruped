@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HRQ operator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-banner="lost">
+  <header id="banner" role="status" aria-live="assertive">
+    <strong id="banner-title">LINK LOST</strong>
+    <span id="banner-text">Connecting to the robot...</span>
+  </header>
+
+  <main>
+    <section id="video">
+      <img id="picture" alt="Live camera view from the robot" hidden>
+      <div id="no-video">NO VIDEO</div>
+    </section>
+
+    <section id="alerts">
+      <div id="alerts-head">
+        <h1>Alerts</h1>
+        <button id="sound" type="button">Turn sound on</button>
+      </div>
+      <p id="no-alerts">No hazards found yet.</p>
+      <ol id="alert-list"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <span id="drive">Drive button: released</span>
+    <span id="link">Not connected</span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -58,6 +58,9 @@ private:
   };
 
   void load_page();
+  void show(const Image::ConstSharedPtr & image);
+  /// Watch the plain camera while the pictures with hazard boxes are missing.
+  void check_video();
   // Called from the web server's thread.
   Reply on_request(const std::string & target);
   Reply frame_reply(const std::string & shown);
@@ -68,6 +71,8 @@ private:
   std::map<std::string, std::string> labels_;
   double video_timeout_s_;
   double drive_timeout_s_;
+  double fallback_after_s_;
+  std::string fallback_topic_;
   int jpeg_quality_;
   std::map<std::string, Reply> pages_;
 
@@ -79,8 +84,11 @@ private:
   Latest<Odometry> pose_;
   std::optional<Clock::time_point> last_drive_;
 
+  Clock::time_point last_boxes_{Clock::now()};  // when the last picture with hazard boxes came
   Reply encoded_;  // the last picture as JPEG, so several screens cost one encoding
   rclcpp::Subscription<Image>::SharedPtr image_sub_;
+  rclcpp::Subscription<Image>::SharedPtr fallback_sub_;  // only while it is needed
+  rclcpp::TimerBase::SharedPtr video_timer_;
   rclcpp::Subscription<SafetyStatus>::SharedPtr status_sub_;
   rclcpp::Subscription<HazardArray>::SharedPtr hazards_sub_;
   rclcpp::Subscription<Odometry>::SharedPtr pose_sub_;

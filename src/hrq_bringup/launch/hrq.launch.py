@@ -83,7 +83,7 @@ def _launch_setup(context):
                                    'and enable_mapping): the robot can walk onto hazards'))
     if _enabled(context, 'enable_operator'):
         actions.append(_include('hrq_operator', 'operator.launch.py', {
-            **operator_args(profile, detector, hazard_list),
+            **operator_args(profile, hazard_list),
             'address': LaunchConfiguration('operator_address').perform(context),
         }))
     return actions

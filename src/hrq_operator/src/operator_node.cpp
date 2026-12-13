@@ -40,6 +40,7 @@ OperatorNode::OperatorNode(const rclcpp::NodeOptions & options)
   const auto address = declare_parameter<std::string>("address");
   const auto port = declare_parameter<std::int64_t>("port");
   const auto image_topic = declare_parameter<std::string>("image_topic");
+  fallback_topic_ = declare_parameter<std::string>("fallback_image_topic");
   const auto status_topic = declare_parameter<std::string>("status_topic");
   const auto hazards_topic = declare_parameter<std::string>("hazards_topic");
   const auto pose_topic = declare_parameter<std::string>("pose_topic");
@@ -50,6 +51,7 @@ OperatorNode::OperatorNode(const rclcpp::NodeOptions & options)
   fixed_.link_timeout_s = declare_parameter<double>("link_timeout_s");
   video_timeout_s_ = declare_parameter<double>("video_timeout_s");
   drive_timeout_s_ = declare_parameter<double>("drive_timeout_s");
+  fallback_after_s_ = declare_parameter<double>("fallback_after_s");
   const auto quality = declare_parameter<std::int64_t>("jpeg_quality");
   const auto class_names = declare_parameter<std::vector<std::string>>("class_names");
   const auto class_labels = declare_parameter<std::vector<std::string>>("class_labels");
@@ -57,7 +59,7 @@ OperatorNode::OperatorNode(const rclcpp::NodeOptions & options)
     throw std::invalid_argument("port must be 0 to 65535 and jpeg_quality 1 to 100");
   }
   if (fixed_.poll_period_s <= 0.0 || fixed_.link_timeout_s <= 0.0 || video_timeout_s_ <= 0.0 ||
-    drive_timeout_s_ <= 0.0)
+    drive_timeout_s_ <= 0.0 || fallback_after_s_ <= 0.0)
   {
     throw std::invalid_argument("poll_period_s and the timeouts must be > 0");
   }
@@ -73,10 +75,13 @@ OperatorNode::OperatorNode(const rclcpp::NodeOptions & options)
   // Camera images: reliable, keep-last 1 (D-014).
   image_sub_ = create_subscription<Image>(
     image_topic, rclcpp::QoS(1).reliable(), [this](Image::ConstSharedPtr msg) {
-      const std::lock_guard<std::mutex> lock(mutex_);
-      image_.set(msg);
-      ++frame_;
+      last_boxes_ = Clock::now();
+      show(msg);
     });
+  if (!fallback_topic_.empty()) {
+    video_timer_ = create_wall_timer(
+      std::chrono::duration<double>(fallback_after_s_ / 2.0), [this]() {check_video();});
+  }
   status_sub_ = create_subscription<SafetyStatus>(
     status_topic, rclcpp::QoS(10), [this](SafetyStatus::ConstSharedPtr msg) {
       const std::lock_guard<std::mutex> lock(mutex_);
@@ -112,6 +117,26 @@ OperatorNode::OperatorNode(const rclcpp::NodeOptions & options)
     get_logger(), "operator screen: open http://%s:%u in a browser%s",
     address == "0.0.0.0" ? "<this computer's address>" : address.c_str(), server_->port(),
     address == "0.0.0.0" ? " (anyone on the network can watch)" : "");
+}
+
+void OperatorNode::show(const Image::ConstSharedPtr & image)
+{
+  const std::lock_guard<std::mutex> lock(mutex_);
+  image_.set(image);
+  ++frame_;
+}
+
+void OperatorNode::check_video()
+{
+  const std::chrono::duration<double> quiet = Clock::now() - last_boxes_;
+  if (quiet.count() <= fallback_after_s_) {
+    fallback_sub_.reset();
+  } else if (!fallback_sub_) {
+    RCLCPP_WARN(get_logger(), "no pictures from the detector: showing the plain camera");
+    fallback_sub_ = create_subscription<Image>(
+      fallback_topic_, rclcpp::QoS(1).reliable(),
+      [this](Image::ConstSharedPtr msg) {show(msg);});
+  }
 }
 
 void OperatorNode::load_page()

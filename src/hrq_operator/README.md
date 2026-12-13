@@ -29,13 +29,15 @@ the robot still won't walk towards that hazard. Browsers allow sound only after 
 ## Node `operator_screen` (C++)
 One address serves the page (`web/`), `/state` (JSON) and `/frame.jpg` (the newest picture). The page
 asks for the next one when it has shown the last, so a slow tablet gets fewer pictures instead of a
-growing delay. What the page shows is decided in `include/hrq_operator/operator_state.hpp`, ROS-free.
-The node publishes nothing.
+growing delay. If the detector stops, the page shows the plain camera picture, without hazard boxes.
+What the page shows is decided in `include/hrq_operator/operator_state.hpp`, ROS-free. The node
+publishes nothing.
 
 ## Topics
 | Topic (default) | Direction | Type | QoS |
 |---|---|---|---|
 | `/hrq/detections/image` | in | sensor_msgs/Image | reliable, depth 1 (D-014) |
+| `/camera/image_raw` | in | sensor_msgs/Image | reliable, depth 1; only while the detector sends no pictures |
 | `/hrq/safety/status` | in | hrq_interfaces/SafetyStatus | reliable |
 | `/hrq/hazards` | in | hrq_interfaces/HazardArray | reliable + transient_local |
 | `/odom/ground_truth` | in | nav_msgs/Odometry | sensor data |
@@ -51,7 +53,7 @@ GNSS** (D-044). `topics.pose` in the robot profile sets it.
 |---|---|---|
 | `address`, `port` | 127.0.0.1, 8090 | where the page is served |
 | `web_dir` | `''` | folder of the page; empty = the installed one |
-| `image_topic`, `status_topic`, `hazards_topic`, `pose_topic`, `drive_topic` | see above | topics |
+| `image_topic`, `fallback_image_topic`, `status_topic`, `hazards_topic`, `pose_topic`, `drive_topic` | see above | topics |
 | `hazard_blocking` | true | false: the page warns that hazard protection is off |
 | `estop_hint` | Press Options ... | how to reset the emergency stop |
 | `class_names`, `class_labels` | 3 classes | how the operator reads the detector's class names |
@@ -59,7 +61,8 @@ GNSS** (D-044). `topics.pose` in the robot profile sets it.
 | `poll_period_s` | 0.2 | time between two updates of the page |
 | `link_timeout_s` | 2.0 | without fresh data for this long: LINK LOST |
 | `video_timeout_s` | 2.0 | without a new picture for this long: NO VIDEO |
+| `fallback_after_s` | 1.0 | without a picture from the detector for this long: plain camera |
 | `drive_timeout_s` | 0.5 | without a drive command for this long: enable button released |
 
-Launch arguments: `config`; `address`, `image_topic`, `pose_topic` and `hazard_blocking` override the
+Launch arguments: `config`; `address`, `fallback_image_topic`, `pose_topic` and `hazard_blocking` override the
 file. `hrq_bringup` sets them.

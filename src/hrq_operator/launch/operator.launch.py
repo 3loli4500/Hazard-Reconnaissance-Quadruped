@@ -2,7 +2,7 @@
 HRQ operator screen launch.
 
 Robot-agnostic: values come from the config file; the robot profile passes the robot's position
-topic, and the main launch file the video topic and whether hazard blocking is on (SYS-MOD-03).
+and camera topics, and the main launch file whether hazard blocking is on (SYS-MOD-03).
 """
 
 import os
@@ -15,7 +15,7 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 import yaml
 
-TEXT_ARGS = ('address', 'image_topic', 'pose_topic')
+TEXT_ARGS = ('address', 'fallback_image_topic', 'pose_topic')
 
 
 def generate_launch_description() -> LaunchDescription:

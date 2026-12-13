@@ -32,6 +32,7 @@ rclcpp::NodeOptions options(int port = 0, bool hazard_blocking = true)
   return rclcpp::NodeOptions().parameter_overrides(
     {{"address", "127.0.0.1"}, {"port", port}, {"web_dir", WEB_DIR},
       {"image_topic", "/test_operator/image"}, {"status_topic", "/test_operator/status"},
+      {"fallback_image_topic", "/test_operator/plain"}, {"fallback_after_s", 0.2},
       {"hazards_topic", "/test_operator/hazards"}, {"pose_topic", "/test_operator/pose"},
       {"drive_topic", "/test_operator/drive"}, {"hazard_blocking", hazard_blocking},
       {"estop_hint", "Press reset."}, {"poll_period_s", 0.2}, {"link_timeout_s", 0.5},
@@ -236,6 +237,28 @@ TEST_F(OperatorNodeTest, SendsEachPictureOnce)
   const std::string number(first.at("Frame-Number"));
   EXPECT_EQ(get("/frame.jpg?shown=" + number).result_int(), 204u);
   EXPECT_EQ(get("/frame.jpg?shown=0").result_int(), 200u);
+}
+
+TEST_F(OperatorNodeTest, ShowsThePlainCameraWhileTheDetectorIsSilent)
+{
+  const auto plain = tester_->create_publisher<Image>(
+    "/test_operator/plain", rclcpp::QoS(1).reliable());
+  Image image;
+  image.width = 4;
+  image.height = 4;
+  image.encoding = "rgb8";
+  image.step = 12;
+  image.data.assign(48, 0);
+  const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+  while (!state()["video_live"] && std::chrono::steady_clock::now() < end) {
+    plain->publish(image);
+    spin(20);
+  }
+  EXPECT_TRUE(state()["video_live"]);
+  // The detector is back: the plain camera is no longer read.
+  ASSERT_TRUE(
+    publish_until(
+      [&plain](const nlohmann::json &) {return plain->get_subscription_count() == 0;}));
 }
 
 TEST_F(OperatorNodeTest, SaysWhenHazardProtectionIsOff)

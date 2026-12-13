@@ -1,90 +1,79 @@
-# M4 — Hazard map and safety: detections change how the robot moves
+# M4 — Hazard list and safety stop: the robot won't walk onto a detected mine
 
 | | |
 |---|---|
 | Branch | `m4-map-safety` |
 | Release | `v0.4.0` |
-| Gate | None (KPI-1 to KPI-4 measured here, re-run at acceptance) |
-| Requirements | SYS-MAP-01..05, SYS-SAF-01..04, SYS-PRF-03, SYS-PRF-07..10, SYS-SIM-04 (route driver), SYS-SIM-06 (mobility report) |
+| Gate | None (KPI-4 measured here) |
+| Requirements | SYS-MAP-01..03, SYS-SAF-01..04, SYS-PRF-07, SYS-PRF-10 |
 
 ## Goal
-Turn per-frame detections into a list of **confirmed** hazards with map positions, and make
-the safety filter refuse forward motion toward them, while backing away and turning still work.
+When a mine is detected, its position goes on a list. The safety filter blocks walking towards any
+mine on that list, in whichever direction the robot is driven. The full hazard map and everything
+built on it wait until the project is extended (D-043).
+
+```
+detector boxes + depth + robot position  ->  hazard list  ->  safety filter  ->  robot
+```
+
+## Robot position: simulator now, GNSS on a real robot
+Both nodes read the robot's position from one `nav_msgs/Odometry` topic, named by `topics.pose` in
+the robot profile. **In the simulation this is the simulator's true pose. That is for the simulation
+only: a real robot will use GNSS** (D-044). Only the topic name in the profile changes, not the code.
+A stop at 1.5 m needs accurate GNSS (RTK, a few centimetres; plain GNSS is off by metres) and a
+heading source, fused into that one topic.
 
 ## Tasks
 
-### T1 — Hazard mapper  `[SYS-MAP-01..05]`
-1. `hrq_mapping/mapper_node`: synchronise `/hrq/detections` with `/camera/depth/image_raw`
-   (`message_filters` ApproximateTime on the image stamp) and `/camera/camera_info`.
-2. Position: median depth inside the central part of the box → back-project with the camera
-   intrinsics → transform to `map` with tf2 at the image time. Reject invalid depth.
-3. Association (pure module): a detection within `merge_radius` (default 0.75 m) of a known
-   hazard of the same class updates it (running average, observation count, last seen);
-   otherwise it creates a tentative hazard. **Confirmed** after `confirm_count` (default 3)
-   observations. Tentative hazards not seen for `forget_after_s` are dropped.
-4. Publish `/hrq/hazards` (`HazardArray`, confirmed only, 2 Hz, reliable + transient_local) and
-   `/hrq/hazards/markers` (IDs as labels).
-5. Export: `~/export` service and on shutdown → CSV (id, class, x, y, z, confidence, observations,
-   first_seen, last_seen) in `~/hrq_data/runs/<timestamp>/hazards.csv`.
-6. Unit tests: back-projection maths against hand-computed cases; association and confirmation.
+### T1 — Hazard list  `[SYS-MAP-01..03]`
+1. `hrq_mapping/hazard_list_node` (C++): match each `/hrq/detections` message with the depth image of
+   the same moment.
+2. Position: median depth in the middle of the box, then the camera parameters, then the camera
+   mount, then the robot's position at that moment. Skip boxes without valid depth or farther than
+   `max_range_m` (5 m).
+3. A detection within `merge_radius_m` (0.75 m) of a known spot counts as the same hazard, whatever its class.
+   After `confirm_count` (3) sightings the spot is on the list and stays there until a restart.
+4. Publish `/hrq/hazards` (`HazardArray`) for every detector message, also when the list is empty:
+   "nothing found" differs from "no data".
+5. Unit tests for the position maths and the list, without ROS.
 
-**Check:** on the test route, confirmed hazards appear as markers close to their true places.
+**Check:** unit tests pass; live, a mine the robot walks up to appears on `/hrq/hazards`.
 
-### T2 — Safety filter, full version  `[SYS-SAF-01..04, SYS-PRF-07]`
-Extend the M1 `safety_filter` (keep the e-stop and teleop timeout logic):
-1. Transform confirmed hazards into `base_link`. **Blocked** when any hazard is within
-   `block_distance` (1.5 m) and inside ±`block_half_angle` (30°) of the heading.
-2. When blocked: clamp forward `linear.x` to ≤ 0. Backward, turning and sideways stay allowed.
-3. Watchdog: no `/hrq/hazards` for `hazard_timeout_s` (2 s) → block forward until data returns.
-4. Publish `/hrq/safety/status` (`SafetyStatus`: CLEAR / BLOCKED / ESTOP / STALE, nearest hazard id
-   and distance) at 2 Hz and on every change.
-5. All of it in a pure decision module with a table of unit test cases (inside/outside cone,
-   at the boundary, reverse allowed, stale data, e-stop priority).
+### T2 — Safety block  `[SYS-SAF-01..04, SYS-PRF-07, SYS-PRF-10]`
+Extend the M1 `safety_filter` (the e-stop and command timeout rules stay first):
+1. **Blocked** when a listed hazard is within `block_distance_m` (1.5 m) and within
+   `block_half_angle_deg` (30°) either side of the **direction of travel**: forward, backward,
+   sideways or diagonal. Walking stops; turning passes.
+2. Walking in any other direction stays allowed, so the operator can always move away.
+3. No hazard list or no robot position for `hazard_timeout_s` (2 s): walking is blocked in every
+   direction until it returns (STALE). Turning passes.
+4. `/hrq/safety/status` reports the state and the nearest listed hazard.
+5. With `enable_perception:=false` or `enable_mapping:=false` there is no list, so hazard blocking is
+   off and the launch says so.
 
-**Check:** unit tests pass; live: walking toward a confirmed hazard stops at ≈ 1.5 m and the
-robot can back away (I confirm with the DualSense).
+**Check:** unit tests for every direction and the boundaries. One headless run with 10 approaches to
+real mines (4 forward, 2 backward, 2 left, 2 right): all blocked, and the robot can walk away each
+time (KPI-4). Then I confirm with the DualSense.
 
-### T3 — Route driver  `[SYS-SIM-04]` (moved from M2 T5, D-034)
-1. `hrq_tools/route_driver`: a C++ node (D-028) that walks `hrq_worlds/config/test_route.yaml`
-   (read with yaml-cpp) by publishing `/hrq/cmd_vel_teleop`, so every command still passes the
-   safety filter. Turn towards the next waypoint, then walk with a simple heading controller.
-   This is a **test tool** for repeatable KPI runs, not an autonomy feature.
-2. `hrq_tools` becomes a mixed ament_cmake + ament_cmake_python package; the steering logic is a
-   ROS-free library tested with gtest.
-3. Decide first (with me): steer by the simulator's true pose or by the robot's own estimate.
-   In M1 the estimate reported about 35% too little distance (#9), which speaks for the true pose.
-
-4. Mobility report (moved from M2 T6, D-036) `[SYS-SIM-06, BR-08]`: from the driver's runs,
-   record pass or fail per zone (flat, rolling, steep beside the embankment, plus one climb over
-   it) with the failure mode (slips, stalls, falls) in `docs/test_reports/mobility.md`. If a zone
-   fails, adjust the route to avoid it and say so in the report.
-
-**Check:** the driver completes the route headless (or reports exactly where it fails), and the
-mobility report has a result for every zone.
-
-### T4 — KPI evaluation scripts  `[SYS-PRF-03, SYS-PRF-08..10]`
-In `hrq_tools/scripts/`, each writes a Markdown result into `docs/test_reports/`:
-- `kpi_detection.py` — KPI-1 (≥ 85% of hazards that entered the view were confirmed) and
-  KPI-2 (≤ 2 false confirmed hazards per run), over 3 runs of the route driver (T3).
-- `kpi_map.py` — KPI-3: share of confirmed hazards within 1.0 m of `hazards.yaml` (target ≥ 90%).
-- `kpi_safety.py` — KPI-4: 10 scripted approaches toward hazards; every one must be blocked.
-- Per-image check along the route, moved from M3 T4 (D-041, #27): hazards in view that were
-  detected, and false detections on distractors.
-- Also report alert latency (hazard fully in view → confirmed), target ≤ 1.5 s (SYS-PRF-03).
-
-**Check:** all four KPI reports generated. If a KPI misses, report it honestly with the cause
-and proposed fix. Don't tune thresholds just to pass without telling me.
-
-### T5 — Close the milestone
+### T3 — Close the milestone
 Run `/close-milestone M4 v0.4.0`.
 
+## Known limits
+- The camera only looks forward. A mine it never saw is not on the list, so the robot can still back
+  or sidestep onto it.
+- A false detection seen three times in one spot stays on the list until a restart.
+- The 30° rule stops the robot walking at a mine. It does not guarantee that the feet stay clear if
+  someone deliberately circles in closer and closer.
+
 ## Done checklist
-- [ ] Mapper and safety filter are robot-agnostic (frames and topics from params)
-- [ ] Confirmed hazards on the map; CSV export works
-- [ ] Forward motion blocked near hazards; reverse and turning allowed; watchdog works
-- [ ] Route driver walks the test route; mobility report per zone
-- [ ] KPI-1..KPI-4 reports in `docs/test_reports/`
+- [ ] Hazard list and safety filter are robot-agnostic (frames and topics from params)
+- [ ] Walking towards a listed hazard is blocked forward, backward and sideways; turning and walking
+      away allowed; missing data blocks
+- [ ] KPI-4 report in `docs/test_reports/`
+- [ ] Docs say that the simulator pose is for the simulation and a real robot uses GNSS
 - [ ] `v0.4.0` released
 
-## Out of scope for M4
-The operator UI (M5). Autonomous avoidance or path planning.
+## Out of scope for M4 (deferred to the extension, D-043)
+The full mapper with map markers and CSV export, the route driver and mobility report (#34), the KPI
+scripts for KPI-1 to KPI-3 (#35). Also: the operator UI (M5), autonomous avoidance or path planning,
+and #11 (moving without a working e-stop signal).

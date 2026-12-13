@@ -3,7 +3,7 @@
 <package format="3">
   <name>hrq_operator</name>
   <version>0.0.0</version>
-  <description>Operator web interface, separate from the developer view: annotated video, hazard map, safety state and alerts in any browser on the network.</description>
+  <description>Operator web interface, separate from the developer view: annotated video, safety state and alerts in any browser on the network.</description>
   <maintainer email="noreply@example.com">3loli4500</maintainer>
   <license>TBD (see docs/decisions.md D-009)</license>
 

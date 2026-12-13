@@ -6,8 +6,8 @@ where the evidence is. "Open" items need the systems engineer.
 ## KPIs
 | KPI | Target | Result | |
 |---|---|---|---|
-| KPI-1 Detection rate | 85% over 3 runs | not measured (D-043). One run: 30 of 30 hazards | Deferred |
-| KPI-2 False alerts | 2 per run, over 3 runs | not measured (D-043). One run: 1 | Deferred |
+| KPI-1 Detection rate | 85% over 3 runs | not measured (D-043). Two single runs: 30 of 30 hazards both times | Deferred |
+| KPI-2 False alerts | 2 per run, over 3 runs | not measured (D-043). Two single runs: 1 each | Deferred |
 | KPI-3 Map accuracy | 90% within 1 m | not measured, there is no map (D-043) | Deferred |
 | KPI-4 Safety stop | 10 of 10 approaches blocked | 10 of 10: forward, backward, left and right ([M5](M5.md)) | PASS |
 | KPI-5 Any robot | 0 code changes | 0 lines of code changed in detection, mapping, safety, teleop and operator for the rover; both robots pass the system check in two worlds ([M5](M5.md)) | PASS |

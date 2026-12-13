@@ -108,8 +108,8 @@ has the evidence and the known limits.
 | Any robot | no code change in detection, mapping and safety | **0 lines** for a wheeled rover; both robots pass in two worlds |
 | Alert time | 1.5 s at most | **0.97 s** |
 | Longest video gap | 2 s at most | **0.15 s** over the whole test route |
-| Hazards found on the test route | 85% (over 3 runs) | 30 of 30 in one run; the 3 runs are deferred |
-| False alerts on the test route | 2 per run (over 3 runs) | 1 in one run; the 3 runs are deferred |
+| Hazards found on the test route | 85% (over 3 runs) | 30 of 30 in each of two runs; the 3-run test is deferred |
+| False alerts on the test route | 2 per run (over 3 runs) | 1 in each of two runs; the 3-run test is deferred |
 
 **Good to know:** this is a proof of concept, not a demining tool. A mine the camera never saw can't be avoided, and
 the Go2 can fall on long slopes of 7 degrees or more.

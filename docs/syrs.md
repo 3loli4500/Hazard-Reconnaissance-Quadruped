@@ -123,6 +123,7 @@ The system has 31 functional requirements across seven subsystems. A hazard is o
 | SYS-TEL-01 | Joystick input shall command forward and backward speed, sideways speed and turning rate | BR-01 | D |
 | SYS-TEL-02 | The robot shall move only while the operator holds an enable button | BR-01 | T |
 | SYS-TEL-03 | A dedicated emergency-stop button shall stop all motion and stay stopped until a separate reset button is pressed | BR-06 | T |
+| SYS-TEL-04 | The operator shall set the robot's top speed with a launch argument, up to the limit tested for that robot (D-048) | BR-01, BR-09 | T |
 
 ### Video
 
@@ -205,6 +206,7 @@ The test of modularity is simple: a new robot, a new detection model or a new su
 | SYS-MOD-09 | Upstream packages shall be used through a project fork pinned by commit; changes go in this repository as overlays or wrappers where possible, otherwise on a dedicated fork branch recorded in docs/decisions.md | BR-09 | I |
 | SYS-MOD-10 | Every package shall have a README listing its purpose, topics and parameters | BR-10 | I |
 | SYS-MOD-11 | The repository shall include a step-by-step guide to adding a new robot | BR-09, BR-11 | I |
+| SYS-MOD-12 | Adding a world shall need only its elevation data and one command, with zero code changes; existing worlds stay as they are (D-049) | BR-03, BR-09 | T |
 
 ## Configuration management and version control
 
@@ -286,15 +288,15 @@ Every BRD requirement except the deferred BR-05, BR-08 and BR-14 maps to at leas
 
 | BRD requirement | System requirements | KPI | Milestone | Status |
 | --- | --- | --- | --- | --- |
-| BR-01 Joystick control | SYS-SIM-01, SYS-TEL-01, SYS-TEL-02, SYS-OPV-04, SYS-PRF-04, SYS-ENV-06 | Test route completed | M1 | v0.1.0: SIM-01, TEL-01, TEL-02, PRF-04, ENV-06 verified. Open: OPV-04 (M5) |
+| BR-01 Joystick control | SYS-SIM-01, SYS-TEL-01, SYS-TEL-02, SYS-TEL-04, SYS-OPV-04, SYS-PRF-04, SYS-ENV-06 | Test route completed | M1 | v0.1.0: SIM-01, TEL-01, TEL-02, PRF-04, ENV-06 verified. Open: OPV-04 (M5) |
 | BR-02 Live video | SYS-SIM-05, SYS-VID-01, SYS-VID-02, SYS-PRF-01 | Test route completed | M1 | v0.1.0: SIM-05, VID-02, PRF-01 verified (20 Hz). Open: VID-01 gap check needs the test route (M2 onwards) |
-| BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-PRF-06 | None | M2 | v0.2.0: SIM-01 (on the terrain), SIM-02 (50 m world, 3 zones, rocks over the whole map; the steep zone is an artificial embankment, #21), SIM-03 (30 hazards, 16 distractors), SIM-04 (route checked), PRF-06 (RTF 0.86 to 1.00) verified |
+| BR-03 Terrain world | SYS-SIM-01 to SYS-SIM-04, SYS-MOD-12, SYS-PRF-06 | None | M2 | v0.2.0: SIM-01 (on the terrain), SIM-02 (50 m world, 3 zones, rocks over the whole map; the steep zone is an artificial embankment, #21), SIM-03 (30 hazards, 16 distractors), SIM-04 (route checked), PRF-06 (RTF 0.86 to 1.00) verified |
 | BR-04 Hazard alerts | SYS-DET-01, SYS-DET-02, SYS-DET-04, SYS-MAP-03, SYS-OPV-02, SYS-PRF-02, SYS-PRF-03, SYS-PRF-08 | KPI-1, KPI-2 | M3 (detector), M4 (hazard list), M5 (alerts) | v0.3.0: DET-01, DET-02, DET-04, PRF-02 (14.9 Hz GPU, 12.6 Hz CPU) verified. v0.4.0: MAP-03 verified. Open: OPV-02, PRF-03 (M5). Deferred: PRF-08, KPI-1, KPI-2 (D-043) |
 | BR-05 Hazard map | SYS-SIM-03, SYS-SIM-05, SYS-MAP-04, SYS-MAP-05, SYS-PRF-09 | KPI-3 | Extension | Deferred (D-043); the hazard positions it needs exist since v0.4.0 (SYS-MAP-01 to SYS-MAP-03) |
 | BR-06 Safety stop | SYS-TEL-03, SYS-MAP-01 to SYS-MAP-03, SYS-SAF-01 to SYS-SAF-04, SYS-PRF-05, SYS-PRF-07, SYS-PRF-10 | KPI-4 | M1 (emergency stop), M4 | v0.1.0: TEL-03, PRF-05 verified. v0.4.0: MAP-01 to MAP-03, SAF-01 to SAF-04, PRF-07, PRF-10 verified; KPI-4 met, 10 of 10 approaches blocked. Open: #11 (missing emergency-stop signal) |
 | BR-07 Operator view | SYS-DET-04, SYS-SAF-04, SYS-OPV-01 to SYS-OPV-06 | None | M5 | v0.1.0: OPV-06 developer view done. v0.4.0: SAF-04 verified. Open: the rest (M5) |
 | BR-08 Mobility report | SYS-SIM-04, SYS-SIM-06 | None | M2 (route), extension (mobility report) | v0.2.0: SIM-04 verified. Deferred: SIM-06 (D-043) |
-| BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) | v0.1.0: SIM-05, VID-02, MOD-01 to MOD-03, MOD-07 to MOD-09, ENV-07 verified. v0.3.0: DET-03, MOD-06 verified. Open: MOD-04, MOD-05, MOD-11 |
+| BR-09 Platform independence | SYS-SIM-05, SYS-VID-02, SYS-DET-03, SYS-MOD-01 to SYS-MOD-09, SYS-MOD-11, SYS-MOD-12, SYS-ENV-07 | KPI-5 | M1 (structure), M5 (second profile) | v0.1.0: SIM-05, VID-02, MOD-01 to MOD-03, MOD-07 to MOD-09, ENV-07 verified. v0.3.0: DET-03, MOD-06 verified. Open: MOD-04, MOD-05, MOD-11 |
 | BR-10 Easy setup | SYS-OPV-03, SYS-MOD-10, SYS-CM-01, SYS-CM-02, SYS-CM-07 to SYS-CM-09, SYS-ENV-01 to SYS-ENV-05 | KPI-6 | M1 (CI), M5 (Docker) | v0.1.0: CM-01, CM-07 to CM-09, MOD-10, ENV-01, ENV-02, ENV-04 done; CM-02 partly (D-011). v0.3.0: ENV-05 verified. Open: ENV-03, OPV-03 |
 | BR-11 Delivery package | SYS-CM-03 to SYS-CM-06, SYS-CM-10, SYS-CM-11, SYS-MOD-11 | KPI-7 | Every milestone | v0.1.0 to v0.4.0: CM-03 to CM-06, CM-10, CM-11 met for M1 to M4. Open: MOD-11 (M5) |
 | BR-12 Simulation-trained model | SYS-DET-03, SYS-MOD-06 | KPI-1 | M3 | v0.3.0: DET-03, MOD-06 verified; our model finds 94 to 99% per class within working range and beats the stock model on the test images. Deferred: the same over a whole walk (D-043, #27) |
@@ -309,6 +311,6 @@ These must be closed before or during M1; none of them blocks starting the work.
 - [x] Is the GitHub repository public (portfolio use) or private (customer confidentiality)? *Private (D-009).*
 - [ ] What license does khaledgabr77/unitree\_go2\_ros2 use, and which commit is pinned in `hrq.repos`?
 - [ ] Controller decided: Sony DualSense. The button mapping for enable, emergency stop and reset is fixed in M1 from live /joy readings.
-- [ ] Which second robot profile proves KPI-5: the Go2 with a different camera and topic names (cheaper), or a second CHAMP robot model?
+- [x] Which second robot profile proves KPI-5: the Go2 with a different camera and topic names (cheaper), or a second CHAMP robot model? *Neither: a simple four-wheeled rover with its own camera and topic names (D-048).*
 - [ ] Are the hazard models built in-house or taken from free model libraries, and what are their licenses?
 - [ ] The stock Go2 front camera is not a depth camera. Which sensor gives hazard positions on real hardware (LiDAR projection or an added stereo camera)? This affects a future phase only.

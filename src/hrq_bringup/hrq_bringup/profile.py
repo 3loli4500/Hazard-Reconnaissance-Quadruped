@@ -83,3 +83,12 @@ def mapping_args(profile: Profile) -> Dict[str, str]:
     return {'depth_topic': topics['depth'],
             'camera_info_topic': topics['camera_info'],
             'pose_topic': topics['pose']}
+
+
+def operator_args(profile: Profile, detector: bool, hazard_blocking: bool) -> Dict[str, str]:
+    """Launch arguments for hrq_operator; without the detector the video is the plain camera."""
+    args = {'pose_topic': profile['topics']['pose'],
+            'hazard_blocking': str(hazard_blocking).lower()}
+    if not detector:
+        args['image_topic'] = profile['topics']['image']
+    return args

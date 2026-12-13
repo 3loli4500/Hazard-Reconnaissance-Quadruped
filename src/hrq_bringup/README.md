@@ -28,7 +28,8 @@ subsystems are switchable (SYS-MOD-07):
 | `enable_perception` | `true` | hazard detector (`hrq_perception`); `false` also turns hazard blocking off |
 | `detector_device` | `auto` | detector on the GPU if it works, else the CPU; or force `cuda` / `cpu` |
 | `enable_mapping` | `true` | hazard list (`hrq_mapping`); `false` also turns hazard blocking off, and the launch warns about it |
-| `enable_operator` | `true` | not available until M5 (logs a message) |
+| `enable_operator` | `true` | operator screen, http://localhost:8090 |
+| `operator_address` | `127.0.0.1` | where the operator screen opens: this computer only; `0.0.0.0` = every device on the network can watch, without a password (D-045) |
 
 Terminals you open yourself (for `ros2 topic`, Foxglove, scripts) need the same discovery
 setting: `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.

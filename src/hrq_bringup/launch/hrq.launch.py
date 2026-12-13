@@ -1,5 +1,5 @@
 """
-HRQ full system: one command for simulation, camera, safety filter, teleop and dev view.
+HRQ full system: one command for the simulation and every HRQ subsystem.
 
 `robot:=<name>` selects `config/robots/<name>.yaml`, which holds every robot-specific value
 (SYS-MOD-03). `world:=<name>` selects a world from the hrq_worlds catalogue
@@ -13,18 +13,13 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from hrq_bringup.includes import include_file, include_file_scoped, package_launch
-from hrq_bringup.profile import (load_profile, mapping_args, perception_args, safety_args,
-                                 teleop_args)
+from hrq_bringup.profile import (load_profile, mapping_args, operator_args, perception_args,
+                                 safety_args, teleop_args)
 from hrq_bringup.worlds import load_world, sim_args
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, GroupAction,
                             LogInfo, OpaqueFunction, SetEnvironmentVariable)
 from launch.substitutions import LaunchConfiguration
-
-# Subsystems that arrive in later milestones: the argument exists now, the launch is a no-op.
-NOT_YET = {
-    'operator': 'M5',
-}
 
 
 def _enabled(context, name: str) -> bool:
@@ -47,7 +42,8 @@ def _launch_setup(context):
                        LaunchConfiguration('world').perform(context))
 
     # Without the detector or the hazard list there is nothing to block on (D-044).
-    hazard_list = _enabled(context, 'enable_perception') and _enabled(context, 'enable_mapping')
+    detector = _enabled(context, 'enable_perception')
+    hazard_list = detector and _enabled(context, 'enable_mapping')
 
     actions = [
         # The hrq_worlds environment hook sets this when the workspace is sourced; setting it
@@ -75,7 +71,7 @@ def _launch_setup(context):
                                    'the safety filter input'))
     if _enabled(context, 'enable_devview'):
         actions.append(_include('hrq_bringup', 'devview.launch.py', {}))
-    if _enabled(context, 'enable_perception'):
+    if detector:
         actions.append(_include('hrq_perception', 'perception.launch.py', {
             **perception_args(profile),
             'device': LaunchConfiguration('detector_device').perform(context),
@@ -85,9 +81,11 @@ def _launch_setup(context):
     else:
         actions.append(LogInfo(msg='WARNING: hazard blocking is OFF (it needs enable_perception '
                                    'and enable_mapping): the robot can walk onto hazards'))
-    for name, milestone in NOT_YET.items():
-        if _enabled(context, f'enable_{name}'):
-            actions.append(LogInfo(msg=f'{name}: not available until {milestone}'))
+    if _enabled(context, 'enable_operator'):
+        actions.append(_include('hrq_operator', 'operator.launch.py', {
+            **operator_args(profile, detector, hazard_list),
+            'address': LaunchConfiguration('operator_address').perform(context),
+        }))
     return actions
 
 
@@ -117,9 +115,12 @@ def generate_launch_description() -> LaunchDescription:
                               description='Hazard list, used to block walking towards hazards'),
         DeclareLaunchArgument('detector_device', default_value='auto',
                               description='Detector device: auto (GPU if it works), cuda, cpu'),
-        *[DeclareLaunchArgument(f'enable_{name}', default_value='true',
-                                description=f'{name} (not available until {milestone})')
-          for name, milestone in NOT_YET.items()],
+        DeclareLaunchArgument('enable_operator', default_value='true',
+                              description='Operator screen: http://localhost:8090'),
+        DeclareLaunchArgument('operator_address', default_value='127.0.0.1',
+                              description='Where the operator screen opens: 127.0.0.1 this '
+                                          'computer only, 0.0.0.0 every device on the network '
+                                          '(read-only, no password; D-045)'),
         SetEnvironmentVariable('ROS_AUTOMATIC_DISCOVERY_RANGE',
                                LaunchConfiguration('discovery_range')),
         OpaqueFunction(function=_launch_setup),

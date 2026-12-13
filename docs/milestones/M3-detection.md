@@ -79,7 +79,7 @@ Run `/close-milestone M3 v0.3.0`.
 - [x] Fine-tuned model beats baseline; model card written
 - [x] Live detection ≥ 5 Hz; boxes on hazards while driving (I confirm)
 - Moved to M4 (D-041): hazards detected along the whole test route
-- [ ] `v0.3.0` released
+- [x] `v0.3.0` released
 
 ## Out of scope for M3
 Turning detections into map positions, confirmation logic, motion blocking, operator alerts.

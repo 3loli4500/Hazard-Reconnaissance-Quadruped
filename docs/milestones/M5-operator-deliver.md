@@ -5,7 +5,7 @@
 | Branch | `m5-deliver` |
 | Release | `v1.0.0` |
 | Gate | **Gate 3**: acceptance review against every BRD KPI |
-| Requirements | SYS-OPV-01..06, SYS-VID-02, SYS-PRF-03, SYS-MOD-04, SYS-MOD-05, SYS-MOD-11, SYS-ENV-02..04, SYS-CM-10 |
+| Requirements | SYS-OPV-01..06, SYS-VID-02, SYS-PRF-03, SYS-MOD-04, SYS-MOD-05, SYS-MOD-11, SYS-MOD-12, SYS-TEL-04, SYS-ENV-02..04, SYS-CM-10 |
 
 ## Goal
 An operator interface that is clearly **not** the developer view: a purpose-built screen for the
@@ -43,11 +43,16 @@ platform-independence claim with a second robot profile, and run the acceptance 
 **Check:** I drive the full test route using only the DualSense and the operator page on a
 second device; all three panels update; no raw topic names appear anywhere in the UI.
 
-### T2 — Second robot profile  `[SYS-MOD-04, SYS-MOD-05, KPI-5]`
-Add `config/robots/go2_sim_alt.yaml`: different camera mount and resolution, and different topic
-names (remapped). Run the full system with it. `git diff --stat` must show **zero changes** in
-`hrq_teleop`, `hrq_perception`, `hrq_mapping`, `hrq_safety`, `hrq_operator`.
-Write `docs/adding_a_robot.md` from what this took (SYS-MOD-11).
+### T2 — Any robot, any world, speed argument  `[SYS-MOD-04, SYS-MOD-05, SYS-MOD-11, SYS-MOD-12, SYS-TEL-04, KPI-5]`
+1. **Robot:** add `config/robots/rover_sim.yaml`, a simple four-wheeled rover with another camera and
+   other topic names (D-048). `git diff --stat` must show **zero changes** in `hrq_teleop`,
+   `hrq_perception`, `hrq_mapping`, `hrq_safety`, `hrq_operator`. Guide: `docs/adding_a_robot.md`.
+2. **World:** one command builds a world from an elevation file, next to the existing ones (D-049).
+   Guide: `docs/adding_a_world.md`.
+3. **Speed:** `max_speed:=<m/s>` sets the top speed, up to the limit tested for the robot.
+
+**Check:** `system_check.py` passes for both robots in both the demo world and a second world
+(4 of 4): the robot stands, moves and sends video, a real mine is listed, and walking at it is blocked.
 
 ### T3 — Docker and README  `[SYS-ENV-03, SYS-ENV-04, KPI-6]`
 1. `docker/Dockerfile` (Jazzy + Gazebo Harmonic + deps; GPU through NVIDIA Container Toolkit; X11 for

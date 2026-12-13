@@ -1,4 +1,4 @@
-# Safety filter parameters (SYS-TEL-02, SYS-TEL-03, SYS-MOD-08). Robot-agnostic.
+# Safety filter parameters (SYS-TEL-02, SYS-TEL-03, SYS-SAF-01 to SYS-SAF-04, SYS-MOD-08). Robot-agnostic.
 # The header must stay /**: with a node name here, use_sim_time makes ROS ignore launch overrides.
 /**:
   ros__parameters:
@@ -6,6 +6,14 @@
     output_topic: /cmd_vel
     estop_topic: /hrq/estop
     status_topic: /hrq/safety/status
+    hazards_topic: /hrq/hazards
+    # Robot position (nav_msgs/Odometry). The simulator's true pose for the simulation only; GNSS
+    # with a heading source on a real robot (D-044). Set by topics.pose in the robot profile.
+    pose_topic: /odom/ground_truth
+    hazard_blocking: true     # false: ignore hazards; only for runs without detector or hazard list
+    block_distance_m: 1.5     # m from the robot's centre: hazards this close block walking...
+    block_half_angle_deg: 30.0  # deg: ...when this close to the direction of travel, either side
+    hazard_timeout_s: 2.0     # s without a hazard list or robot position -> no walking (STALE)
     cmd_timeout_s: 0.5        # s without a teleop command -> zero velocity
     neutral_epsilon: 0.001    # m/s or rad/s: below this a command counts as "stick released"
     output_rate_hz: 20.0      # Hz, /cmd_vel is republished at least this often (zero when idle)

@@ -12,6 +12,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(hrq_interfaces REQUIRED)
 
@@ -23,7 +24,8 @@ target_include_directories(filter_logic PUBLIC
 
 add_executable(safety_filter src/safety_filter_node.cpp)
 target_link_libraries(safety_filter filter_logic)
-ament_target_dependencies(safety_filter rclcpp geometry_msgs std_msgs hrq_interfaces)
+ament_target_dependencies(safety_filter
+  rclcpp geometry_msgs nav_msgs std_msgs hrq_interfaces)
 
 install(TARGETS filter_logic safety_filter
   ARCHIVE DESTINATION lib

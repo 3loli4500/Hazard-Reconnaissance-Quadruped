@@ -23,6 +23,7 @@ REQUIRED = {
     ('teleop', 'max_angular_z'): 'number',
     ('topics', 'cmd_vel'): 'text',
     ('topics', 'odom'): 'text',
+    ('topics', 'pose'): 'text',
     ('topics', 'image'): 'text',
     ('topics', 'depth'): 'text',
     ('topics', 'camera_info'): 'text',
@@ -64,11 +65,21 @@ def teleop_args(profile: Profile) -> Dict[str, str]:
             for name in ('max_linear_x', 'max_linear_y', 'max_angular_z')}
 
 
-def safety_args(profile: Profile) -> Dict[str, str]:
-    """Launch arguments for hrq_safety: the filter drives the robot's command topic."""
-    return {'output_topic': profile['topics']['cmd_vel']}
+def safety_args(profile: Profile, hazard_blocking: bool) -> Dict[str, str]:
+    """Launch arguments for hrq_safety: the robot's command and position topics."""
+    return {'output_topic': profile['topics']['cmd_vel'],
+            'pose_topic': profile['topics']['pose'],
+            'hazard_blocking': str(hazard_blocking).lower()}
 
 
 def perception_args(profile: Profile) -> Dict[str, str]:
     """Launch arguments for hrq_perception: the detector reads the robot's camera topic."""
     return {'image_topic': profile['topics']['image']}
+
+
+def mapping_args(profile: Profile) -> Dict[str, str]:
+    """Launch arguments for hrq_mapping: the robot's depth camera and position topics."""
+    topics = profile['topics']
+    return {'depth_topic': topics['depth'],
+            'camera_info_topic': topics['camera_info'],
+            'pose_topic': topics['pose']}

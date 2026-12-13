@@ -2,6 +2,8 @@
 #define HRQ_SAFETY__FILTER_LOGIC_HPP_
 
 #include <cstdint>
+#include <optional>
+#include <vector>
 
 namespace hrq_safety
 {
@@ -30,10 +32,38 @@ enum class State : std::uint8_t
   kStale = 3,
 };
 
+/// A hazard as seen from the robot: metres ahead (x) and to the left (y) of its centre.
+struct Hazard
+{
+  std::uint32_t id{0};
+  double x{0.0};
+  double y{0.0};
+
+  double distance() const;
+};
+
+/// Robot position and heading in the frame of the hazard list.
+struct Pose
+{
+  double x{0.0};
+  double y{0.0};
+  double yaw{0.0};
+};
+
+/// Position of a listed hazard as seen from the robot.
+Hazard seen_from(const Pose & robot, std::uint32_t id, double x, double y);
+
+/// The closest hazard, or nothing when the list is empty.
+std::optional<Hazard> nearest(const std::vector<Hazard> & hazards);
+
 struct Params
 {
   double cmd_timeout_s{0.0};    ///< no command for longer than this -> stop
   double neutral_epsilon{0.0};  ///< command magnitude treated as "stick released"
+  bool hazard_blocking{true};       ///< false: ignore hazards (no detector or hazard list running)
+  double hazard_timeout_s{0.0};     ///< hazard list or robot position older than this -> STALE
+  double block_distance_m{0.0};     ///< block towards hazards at most this far away...
+  double block_half_angle_rad{0.0};  ///< ...and at most this far off the direction of travel
 };
 
 struct Input
@@ -43,6 +73,9 @@ struct Input
   double cmd_age_s{0.0};        ///< time since the latest command
   bool estop_latched{false};
   bool armed{false};            ///< from the previous decision
+  bool has_hazard_data{false};  ///< false until a hazard list and a robot position arrived
+  double hazard_data_age_s{0.0};  ///< age of the older of the two
+  std::vector<Hazard> hazards;  ///< listed hazards as seen from the robot
 };
 
 struct Decision
@@ -52,12 +85,17 @@ struct Decision
   bool armed{false};            ///< feed back into the next Input
 };
 
-/// Decide the velocity to send (SYS-TEL-02, SYS-TEL-03). Rules, in priority order:
+/// Decide the velocity to send (SYS-TEL-02, SYS-TEL-03, SYS-SAF-01 to SYS-SAF-03). Rules, in
+/// priority order:
 ///   1. e-stop latched: zero, ESTOP, disarm.
-///   2. no command yet, or older than cmd_timeout_s: zero, CLEAR, arm.
+///   2. no command yet, or older than cmd_timeout_s: zero, arm.
 ///   3. not armed (just after an e-stop reset): zero until a neutral command arrives, then arm.
-///   4. otherwise pass the command through.
-/// The age boundary is inclusive: a command exactly cmd_timeout_s old still passes.
+///   4. hazard data missing or older than hazard_timeout_s: no walking, turning passes.
+///   5. a hazard close in the direction of travel, whichever way: no walking, turning passes.
+///   6. otherwise pass the command through.
+/// The state is STALE whenever hazard data is missing, BLOCKED only while rule 5 applies.
+/// Boundaries are inclusive: a command exactly cmd_timeout_s old still passes, and a hazard exactly
+/// block_distance_m away still blocks.
 Decision decide(const Input & input, const Params & params);
 
 }  // namespace hrq_safety

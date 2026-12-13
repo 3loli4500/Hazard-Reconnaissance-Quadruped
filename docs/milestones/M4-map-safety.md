@@ -66,11 +66,11 @@ Run `/close-milestone M4 v0.4.0`.
   someone deliberately circles in closer and closer.
 
 ## Done checklist
-- [ ] Hazard list and safety filter are robot-agnostic (frames and topics from params)
-- [ ] Walking towards a listed hazard is blocked forward, backward and sideways; turning and walking
+- [x] Hazard list and safety filter are robot-agnostic (frames and topics from params)
+- [x] Walking towards a listed hazard is blocked forward, backward and sideways; turning and walking
       away allowed; missing data blocks
-- [ ] KPI-4 report in `docs/test_reports/`
-- [ ] Docs say that the simulator pose is for the simulation and a real robot uses GNSS
+- [x] KPI-4 report in `docs/test_reports/`
+- [x] Docs say that the simulator pose is for the simulation and a real robot uses GNSS
 - [ ] `v0.4.0` released
 
 ## Out of scope for M4 (deferred to the extension, D-043)

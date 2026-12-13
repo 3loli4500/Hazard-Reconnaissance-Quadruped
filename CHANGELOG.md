@@ -5,11 +5,42 @@ versions follow [Semantic Versioning](https://semver.org/). Each milestone is on
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+M4 Hazard list and safety stop: when a mine is detected its position goes on a list, and the robot
+won't walk towards any listed mine, whichever way it is driven. All 10 test approaches were blocked.
+Evidence in [docs/test_reports/M4.md](docs/test_reports/M4.md).
+
 ### Features
+- `hrq_mapping`: C++ node that turns detections and depth into a list of hazard positions. A spot is
+  listed after 3 sightings within 5 m and stays on the list until a restart
+  [SYS-MAP-01, SYS-MAP-02, SYS-MAP-03].
+- `hrq_safety`: walking is blocked when a listed hazard is within 1.5 m and 30 degrees either side of
+  the direction of travel: forward, backward, sideways or diagonal. Turning and walking away stay
+  allowed [SYS-SAF-01, SYS-SAF-02].
+- Walking is also blocked when the hazard list or the robot position is missing for 2 s, or the
+  position is invalid [SYS-SAF-03, SYS-PRF-07].
+- `/hrq/safety/status` reports BLOCKED and STALE, and the nearest listed hazard [SYS-SAF-04].
+- The hazard list starts with the system. `enable_mapping:=false` or `enable_perception:=false` turns
+  hazard blocking off, with a warning [SYS-MOD-07].
+- Robot profiles have a new key, `topics.pose`: the robot position. It is the simulator's true pose
+  **for the simulation only; a real robot will use GNSS** (D-044) [SYS-MOD-03].
 - The robot walks more smoothly: its body, and so its camera, shakes about 40% less. It no longer
   steps over 3 cm ledges. `robot.gait_file` in the robot profile picks the walk (D-042)
   [SYS-SIM-01, SYS-MOD-03, SYS-MOD-09]. Measurements in
   [docs/test_reports/gait.md](docs/test_reports/gait.md).
+
+### Docs
+- M4 is cut to the hazard list and the safety stop. The hazard map, route driver, mobility report and
+  the measurements for KPI-1 to KPI-3 are deferred until the project is extended (D-043).
+- Decisions D-042 to D-044.
+
+### Known limitations
+- The detector takes some rocks for mines: 2 of the 5 hazards listed in the first test run were rocks.
+  The robot won't walk at them until a restart.
+- A mine the camera never saw is not on the list, so the robot can still back or sidestep onto it.
+- The stop at 1.5 m relies on an accurate position. A real robot needs accurate GNSS (RTK) and a
+  heading source.
+- A missing e-stop signal is still treated as "not pressed" (#11).
 
 ## [0.3.0] - 2026-12-12
 M3 Detection: a hazard detector that reads any camera topic, and a model trained on images captured

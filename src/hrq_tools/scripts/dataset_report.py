@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Check a captured dataset and draw its spot-check sheet (BR-12, D-039).
+"""Check a captured dataset and draw its spot-check sheet (BR-12, D-039).
 
 Counts images and labels per split and class, checks the splits, and draws random images with
 their label boxes. A plain command-line tool, not a ROS node (D-028).
@@ -110,7 +109,8 @@ def report(root: str, cfg, seed: int) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Check the dataset, draw the sheet and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('dataset', help='dataset folder written by capture_dataset.py')
     parser.add_argument('--config', default='', help='capture_dataset.yaml')
     parser.add_argument('--seed', type=int, default=0, help='which images the sheet shows')

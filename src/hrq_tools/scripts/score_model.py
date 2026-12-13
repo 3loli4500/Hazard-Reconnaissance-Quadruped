@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Score the trained hazard model against the stock one on the dataset (BR-12, D-040).
+"""Score the trained hazard model against the stock one on the dataset (BR-12, D-040).
 
 Reads the predictions saved by train.py. The confidence threshold is chosen on the val split and
 then used unchanged on the test split. A plain command-line tool, not a ROS node (D-028).
@@ -171,7 +170,8 @@ def show(name: str, r, bins) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Score both models, write the results and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--data', required=True, help='dataset folder')
     parser.add_argument('--model', required=True, help='trained model name, as given to train.py')
     parser.add_argument('--baseline', default='yolo11n', help='stock model name')

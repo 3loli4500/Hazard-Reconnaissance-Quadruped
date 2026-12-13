@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Report every terrain zone and check it against its criteria in zones.yaml (SYS-SIM-02).
+"""Report every terrain zone and check it against its criteria in zones.yaml (SYS-SIM-02).
 
 Natural zones (flat, rolling): mean, p90 and max slope of the heightmap inside the polygon.
 Steep zone: slope of the generated embankment's ramp faces. Rocks (scattered over the whole map,
@@ -20,6 +19,7 @@ import sys
 from hrq_tools.meshes import parse_obj
 from hrq_tools.terrain import (load_terrain, parse_offset, read_files, terrain_bounds,
                                TerrainError)
+from hrq_tools.world_files import WorldFiles
 from hrq_tools.zones import (KINDS, rock_coverage, rock_poses, slope_stats, validate_zones,
                              zone_verdict, ZoneError)
 import numpy as np
@@ -34,15 +34,13 @@ class ZoneReport(Node):
     def __init__(self) -> None:
         super().__init__('zone_report')
         self.declare_parameter('worlds_dir', '')
-        self.declare_parameter('zones_file', 'config/zones.yaml')
-        self.declare_parameter('terrain_model', 'hrq_terrain')
-        self.declare_parameter('rocks_model', 'hrq_rocks')
-        self.declare_parameter('embankment_model', 'hrq_embankment')
+        self.declare_parameter('world', 'hrq_terrain')
         self.declare_parameter('max_walkable_face_deg', 60.0)
         self.p = {name: value.value for name, value in self._parameters.items()}
+        self.files = WorldFiles(self.p['worlds_dir'], self.p['world'])
 
-    def _read(self, *parts: str) -> str:
-        with open(os.path.join(self.p['worlds_dir'], *parts), encoding='utf-8') as handle:
+    def _read(self, path: str) -> str:
+        with open(path, encoding='utf-8') as handle:
             return handle.read()
 
     def _rocks_ok(self, rocks, spec, bounds) -> bool:
@@ -60,16 +58,18 @@ class ZoneReport(Node):
         return ok
 
     def run(self) -> int:
+        """Print every zone with its verdict and return the exit code."""
         p, log = self.p, self.get_logger()
         try:
-            data = yaml.safe_load(self._read(p['zones_file']))
+            data = yaml.safe_load(self._read(self.files.zones))
             zones, rock_spec = validate_zones(data), data['rocks']
-            terrain_dir = os.path.join(p['worlds_dir'], 'models', p['terrain_model'])
+            terrain_dir = self.files.model_dir(self.files.terrain_model)
             terrain = load_terrain(terrain_dir)
             offset = parse_offset(read_files(terrain_dir)[terrain.world_file].decode('utf-8'))
-            rocks = rock_poses(self._read('models', p['rocks_model'], 'model.sdf'))
-            bank = parse_obj(self._read('models', p['embankment_model'], 'meshes',
-                                        'embankment.obj'))
+            rocks = rock_poses(self._read(os.path.join(
+                self.files.model_dir(self.files.rocks_model), 'model.sdf')))
+            bank = parse_obj(self._read(os.path.join(
+                self.files.model_dir(self.files.embankment_model), 'meshes', 'embankment.obj')))
         except (OSError, TerrainError, ZoneError, ValueError, yaml.YAMLError) as error:
             log.error(f'FAIL: {error}')
             return 1
@@ -106,6 +106,7 @@ class ZoneReport(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = ZoneReport()
     try:

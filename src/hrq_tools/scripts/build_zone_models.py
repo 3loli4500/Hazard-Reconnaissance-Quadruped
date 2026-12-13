@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""
-Build the terrain-zone models (rocks, steep embankment) from hrq_worlds/config/zones.yaml.
+"""Build the terrain-zone models (rocks, steep embankment) from a world's zones.yaml.
 
 Writes into the hrq_worlds source folder (`worlds_dir`), placed on the terrain model's ground:
-  models/<rocks_model>/      seeded rock meshes and one static model with every rock, scattered
-                             evenly over the whole map, clear of the spawn and the embankment
-  models/<embankment_model>/ the earth embankment of the steep zone
+  models/<world>_rocks/       seeded rock meshes and one static model with every rock, scattered
+                              evenly over the whole map, clear of the spawn and the embankment
+  models/<world>_embankment/  the earth embankment of the steep zone
 Rocks and the embankment rest on the heightmap (z from the terrain), rocks partly buried. Run it
 after import_terrain.py whenever zones.yaml or the terrain changes, then commit the files.
 Usage:
   ros2 run hrq_tools build_zone_models.py --ros-args --params-file \
     $(ros2 pkg prefix hrq_tools)/share/hrq_tools/config/build_zone_models.yaml \
-    -p worlds_dir:=$PWD/src/hrq_worlds
+    -p worlds_dir:=$PWD/src/hrq_worlds [-p world:=<name>]
 
 Exit code 0 = models written; 1 = input rejected.
 """
@@ -22,6 +21,7 @@ import sys
 from hrq_tools.meshes import embankment, obj_text, rock
 from hrq_tools.terrain import load_terrain, parse_offset, read_files, TerrainError
 from hrq_tools.terrain_model import embankment_sdf, feature_config, rocks_sdf
+from hrq_tools.world_files import WorldFiles
 from hrq_tools.zones import (embankment_placement, embankment_polygon, place_rocks,
                              validate_zones, ZoneError)
 import numpy as np
@@ -36,11 +36,7 @@ class BuildZoneModels(Node):
     def __init__(self) -> None:
         super().__init__('build_zone_models')
         self.declare_parameter('worlds_dir', '')
-        self.declare_parameter('zones_file', 'config/zones.yaml')
-        self.declare_parameter('terrain_model', 'hrq_terrain')
-        self.declare_parameter('catalogue', 'config/worlds/hrq_terrain.yaml')
-        self.declare_parameter('rocks_model', 'hrq_rocks')
-        self.declare_parameter('embankment_model', 'hrq_embankment')
+        self.declare_parameter('world', 'hrq_terrain')
         self.declare_parameter('rock_subdivisions', 2)
         self.declare_parameter('rock_roughness', 0.25)
         self.declare_parameter('rock_flatness', 0.6)
@@ -50,8 +46,10 @@ class BuildZoneModels(Node):
         self.declare_parameter('ground_normal', 'materials/textures/ground_normal.jpg')
         self.declare_parameter('ground_texture_m', 4.0)
         self.p = {name: value.value for name, value in self._parameters.items()}
+        self.files = WorldFiles(self.p['worlds_dir'], self.p['world'])
 
     def _write(self, rel: str, text: str) -> None:
+        """Write a file below worlds_dir."""
         path = os.path.join(self.p['worlds_dir'], rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8') as handle:
@@ -59,19 +57,20 @@ class BuildZoneModels(Node):
         self.get_logger().info(f'wrote {rel}')
 
     def run(self) -> int:
+        """Build the models and return the exit code."""
         p, log = self.p, self.get_logger()
         root = p['worlds_dir']
         if not os.path.isdir(root):
             log.error('FAIL: set worlds_dir to the hrq_worlds source folder')
             return 1
-        terrain_dir = os.path.join(root, 'models', p['terrain_model'])
+        terrain_dir = self.files.model_dir(self.files.terrain_model)
         try:
-            with open(os.path.join(root, p['zones_file']), encoding='utf-8') as handle:
+            with open(self.files.zones, encoding='utf-8') as handle:
                 data = yaml.safe_load(handle)
             zones, rock_spec = validate_zones(data), data['rocks']
             terrain = load_terrain(terrain_dir)
             offset = parse_offset(read_files(terrain_dir)[terrain.world_file].decode('utf-8'))
-            with open(os.path.join(root, p['catalogue']), encoding='utf-8') as handle:
+            with open(self.files.catalogue, encoding='utf-8') as handle:
                 spawn = yaml.safe_load(handle)['spawn']
             steep = [z for z in zones if z['kind'] == 'steep']
             if len(steep) != 1:
@@ -88,8 +87,9 @@ class BuildZoneModels(Node):
         return 0
 
     def _rocks(self, spec, terrain, offset, spawn, keep_out) -> int:
+        """Write the rock model; return the number of rocks."""
         p = self.p
-        name = p['rocks_model']
+        name = self.files.rocks_model
         mesh_rng = np.random.default_rng([int(spec['seed']), 1])
         heights = []
         for k in range(int(spec['variants'])):
@@ -109,14 +109,15 @@ class BuildZoneModels(Node):
         return len(instances)
 
     def _embankment(self, zone, terrain, offset) -> None:
+        """Write the embankment model."""
         p, bank = self.p, zone['embankment']
-        name = p['embankment_model']
+        name = self.files.embankment_model
         z, depth = embankment_placement(bank, terrain, offset)
         mesh = embankment(bank['height_m'], bank['ramp_deg'], bank['back_deg'], bank['top_m'],
                           bank['width_m'], depth, p['ground_texture_m'])
         self._write(os.path.join('models', name, 'meshes', 'embankment.obj'),
                     obj_text(mesh, 'embankment'))
-        ground = f"model://{p['terrain_model']}/"
+        ground = f'model://{self.files.terrain_model}/'
         self._write(os.path.join('models', name, 'model.sdf'), embankment_sdf(
             name, (bank['x'], bank['y'], z, bank['yaw']), f'model://{name}/meshes/embankment.obj',
             ground + p['ground_albedo'], ground + p['ground_normal']))
@@ -126,6 +127,7 @@ class BuildZoneModels(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = BuildZoneModels()
     try:

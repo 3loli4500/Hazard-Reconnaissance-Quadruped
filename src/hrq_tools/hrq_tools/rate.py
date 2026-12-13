@@ -4,8 +4,7 @@ from typing import Sequence
 
 
 def average_rate(stamps: Sequence[float]) -> float:
-    """
-    Return the average message rate in Hz from arrival times in seconds.
+    """Return the average message rate in Hz from arrival times in seconds.
 
     Uses (number of intervals) / (time between first and last message). Returns 0.0 when there
     are fewer than two messages or no time has passed.

@@ -1,5 +1,4 @@
-"""
-Pure logic for simulation checks: real-time factor and robot-on-ground. No ROS imports.
+"""Pure logic for simulation checks: real-time factor and robot-on-ground. No ROS imports.
 
 Used by scripts/sim_rate.py and scripts/ground_check.py; unit tested with pytest.
 """
@@ -14,8 +13,7 @@ _NUMBER_ROW = re.compile(r'\[\s*(-?[\d.eE+-]+)\s+(-?[\d.eE+-]+)\s+(-?[\d.eE+-]+)
 
 
 def real_time_factor(samples: Sequence[Tuple[float, float]]) -> float:
-    """
-    Return simulated seconds per wall-clock second from (wall_s, sim_s) samples.
+    """Return simulated seconds per wall-clock second from (wall_s, sim_s) samples.
 
     Uses the first and last sample. Returns 0.0 with fewer than two samples or no wall time.
     """
@@ -28,8 +26,7 @@ def real_time_factor(samples: Sequence[Tuple[float, float]]) -> float:
 
 
 def parse_gz_pose(text: str) -> Pose:
-    """
-    Parse the output of `gz model -m <name> -p` into (x, y, z, roll, pitch, yaw).
+    """Parse the output of `gz model -m <name> -p` into (x, y, z, roll, pitch, yaw).
 
     The pose is printed as two bracketed rows of three numbers: XYZ in m, then RPY in rad.
     """
@@ -43,8 +40,7 @@ def parse_gz_pose(text: str) -> Pose:
 def ground_verdict(poses: Sequence[Pose], ground_z: Sequence[float], min_clearance_m: float,
                    max_clearance_m: float, max_tilt_rad: float,
                    max_z_change_m: float) -> Tuple[bool, List[str]]:
-    """
-    Check that a robot stands on the ground: not sunk, not floating, upright and settled.
+    """Check that a robot stands on the ground: not sunk, not floating, upright and settled.
 
     `poses` are samples of the robot's base pose, `ground_z` the terrain height under each.
     Clearance is base z minus ground z. Returns (passed, problems).

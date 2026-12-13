@@ -1,5 +1,4 @@
-"""
-Read a generated terrain (gazebo_terrain_generator output) and summarise its slopes.
+"""Read a generated terrain (gazebo_terrain_generator output) and summarise its slopes.
 
 Pure logic, no ROS imports. Input is the generator's `.zip` or an unpacked folder: a `.world`
 file with an inline `<heightmap>` (`<uri>` and `<size>x y z</size>`) and the 16-bit PNG it
@@ -156,8 +155,7 @@ def _xyz(text: str, what: str) -> Tuple[float, float, float]:
 
 
 def parse_offset(world_xml: str) -> Tuple[float, float, float]:
-    """
-    Return the world position (x, y, z) of the heightmap centre's lowest point.
+    """Return the world position (x, y, z) of the heightmap centre's lowest point.
 
     Gazebo places the two heightmap copies differently: the renderer uses the visual
     `<heightmap><pos>` and ignores poses, DART uses the collision `<pose>` and ignores `<pos>`.
@@ -235,8 +233,7 @@ def height_at(terrain: Terrain, offset: Tuple[float, float, float], x: float, y:
 def flattest_spot(terrain: Terrain, offset: Tuple[float, float, float], radius_m: float,
                   search_m: float, step_m: float, center_x: float = 0.0,
                   center_y: float = 0.0) -> Tuple[float, float, float, float]:
-    """
-    Find the square patch (half side radius_m) with the lowest maximum slope.
+    """Find the square patch (half side radius_m) with the lowest maximum slope.
 
     Candidates lie within search_m of (center_x, center_y) on a step_m grid; ties go to the one
     nearest that centre. Returns (x, y, max slope in the patch in deg, ground z).
@@ -277,8 +274,7 @@ class Crop:
 
 def crop(terrain: Terrain, offset: Tuple[float, float, float], center_x: float,
          center_y: float, size_m: float, pixels: int) -> Crop:
-    """
-    Cut a size_m square centred on (center_x, center_y) and resample it to pixels x pixels.
+    """Cut a size_m square centred on (center_x, center_y) and resample it to pixels x pixels.
 
     Gazebo needs square heightmaps of 2^n + 1 pixels. The new world frame puts the crop centre at
     x = y = 0 with the ground there at z = 0, as the generator does for its spawn point.

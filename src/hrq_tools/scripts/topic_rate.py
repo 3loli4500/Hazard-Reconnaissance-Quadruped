@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure a topic's message rate and check it against a minimum.
+"""Measure a topic's message rate and check it against a minimum.
 
 Subscribes without deserialising messages, so large images are counted accurately (the
 Python `ros2 topic hz` undercounts them). Usage:
@@ -42,6 +41,7 @@ class TopicRate(Node):
         self.stamps.append(time.monotonic())
 
     def run(self) -> int:
+        """Count messages for the set time and return the exit code."""
         p = self.p
         log = self.get_logger()
         try:
@@ -76,6 +76,7 @@ class TopicRate(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = TopicRate()
     try:

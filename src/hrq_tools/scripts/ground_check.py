@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Check that the robot stands on the terrain surface: not sunk, not floating, upright, settled.
+"""Check that the robot stands on the terrain surface: not sunk, not floating, upright, settled.
 
 Reads the robot's true pose from Gazebo (`gz model -m <model> -p`) a few times and compares the
 base height with the heightmap under it (the terrain model folder in hrq_worlds). This proves
@@ -45,6 +44,7 @@ class GroundCheck(Node):
         return parse_gz_pose(out.stdout)
 
     def run(self) -> int:
+        """Watch the standing robot for a while and return the exit code."""
         p, log = self.p, self.get_logger()
         if not p['model'] or not p['terrain']:
             log.error('FAIL: set model (robot model name in Gazebo) and terrain (model folder)')
@@ -76,6 +76,7 @@ class GroundCheck(Node):
 
 
 def main() -> int:
+    """Run the node once and return the exit code."""
     rclpy.init()
     node = GroundCheck()
     try:

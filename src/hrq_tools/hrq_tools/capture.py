@@ -1,5 +1,4 @@
-"""
-Choose camera poses and lighting for the dataset capture (BR-12). No ROS, no Gazebo.
+"""Choose camera poses and lighting for the dataset capture (BR-12). No ROS, no Gazebo.
 
 Poses imitate the robot's camera: at its height above the ground, tilted with the slope and by
 the mount pitch, with small random changes for the walking motion.
@@ -107,8 +106,7 @@ def camera_view(ground: Ground, mount: Mount, x: float, y: float, yaw: float,
 def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
                 cfg: Dict[str, Any], rng: np.random.Generator,
                 rocks: Sequence[Point] = ()) -> View:
-    """
-    Return one random view: at a hazard, a distractor, a scattered rock, or over open ground.
+    """Return one random view: at a hazard, a distractor, a scattered rock, or over open ground.
 
     objects are hazards.yaml entries. cfg is the `views` block of capture_dataset.yaml; only with a
     `rock` share is the camera aimed at rocks.
@@ -138,8 +136,7 @@ def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
 
 
 def sample_light(cfg: Dict[str, Any], rng: np.random.Generator) -> Dict[str, List[float]]:
-    """
-    Return a random sun and ambient light (cfg: the `light` block of capture_dataset.yaml).
+    """Return a random sun and ambient light (cfg: the `light` block of capture_dataset.yaml).
 
     The sun shines along the x or the y axis only: one horizontal component must stay zero, or
     the renderer draws false shadows on the terrain.

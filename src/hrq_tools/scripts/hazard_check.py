@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Check that hazards.yaml and the world agree (M2 T4 check, SYS-SIM-03).
+"""Check that hazards.yaml and the world agree (M2 T4 check, SYS-SIM-03).
 
 Static (always): hazards.yaml is valid, has enough hazards and distractors, keeps the placement
 rules, and the world file holds exactly these objects at the poses the file gives (x, y, yaw from
@@ -8,7 +7,7 @@ the file, z and tilt from the terrain). With --live, also asks the running simul
 object's pose (`gz model -m <id> -p`) and compares it with the file.
 A plain command-line tool, not a ROS node (D-028).
 Usage:
-  ros2 run hrq_tools hazard_check.py [--worlds-dir <hrq_worlds folder>] [--live]
+  ros2 run hrq_tools hazard_check.py [--worlds-dir <hrq_worlds folder>] [--world <name>] [--live]
   [--config <hazard_check.yaml>]   (defaults: installed hrq_worlds share, installed config)
 
 Exit code 0 = PASS; 1 = FAIL.
@@ -39,8 +38,10 @@ def gz_pose(name: str, timeout_s: float):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Compare the file with the world and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--worlds-dir', default='', help='hrq_worlds folder (default: installed)')
+    parser.add_argument('--world', default='', help='world name (default: build_objects.yaml)')
     parser.add_argument('--config', default='', help='hazard_check.yaml')
     parser.add_argument('--live', action='store_true', help='also check the running simulation')
     args = parser.parse_args()
@@ -48,6 +49,7 @@ def main() -> int:
     try:
         cfg = read_yaml(args.config or config_path('hazard_check.yaml'))
         build_cfg = read_yaml(cfg['build_objects'] or config_path('build_objects.yaml'))
+        build_cfg['world'] = args.world or build_cfg['world']
         worlds_dir = args.worlds_dir or get_package_share_directory('hrq_worlds')
         layout = load_layout(worlds_dir, build_cfg)
         with open(layout.world_path, encoding='utf-8') as handle:

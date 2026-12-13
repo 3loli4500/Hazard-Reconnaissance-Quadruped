@@ -3,7 +3,7 @@ import_terrain:
   ros__parameters:
     terrain: ''                 # generator .zip or unpacked folder
     worlds_dir: ''              # hrq_worlds source folder (files are written here and committed)
-    name: hrq_terrain           # Gazebo model and world name; generic so a new terrain replaces it
+    name: hrq_terrain           # the world's name; an existing world with this name is replaced
     diffuse: materials/textures/ground_diffuse.jpg   # CC0 ground texture inside the model folder
     normal: materials/textures/ground_normal.jpg     # its normal map
     texture_size_m: 4.0         # m, one texture tile on the ground
@@ -18,4 +18,3 @@ import_terrain:
     crop_center_x: 0.0          # m, crop centre in the generator's world frame
     crop_center_y: 0.0          # m
     crop_pixels: 257            # heightmap side after resampling (Gazebo needs 2^n + 1)
-    includes: [hrq_rocks, hrq_embankment]   # models added to the world (built by build_zone_models.py)

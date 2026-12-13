@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from glob import glob
+
 from ament_pep257.main import main
 import pytest
 
@@ -19,5 +21,7 @@ import pytest
 @pytest.mark.linter
 @pytest.mark.pep257
 def test_pep257():
-    rc = main(argv=['.', 'test'])
+    # Tests are left out: their names say what they check.
+    rc = main(argv=['--convention', 'google', '--add-ignore', 'D105', 'D107',
+                    '--exclude', *glob('test/*.py'), '--', '.'])
     assert rc == 0, 'Found code style errors / warnings'

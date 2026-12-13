@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Train the hazard model, export it to ONNX and save its predictions (BR-12, D-040).
+"""Train the hazard model, export it to ONNX and save its predictions (BR-12, D-040).
 
 Fine-tunes a stock YOLO model on a dataset of capture_dataset.py, using only its train and val
 splits, then runs the trained and the stock model over val and test for score_model.py. A plain
@@ -43,7 +42,8 @@ def predict(model, data: pathlib.Path, split: str, cfg, out: pathlib.Path) -> No
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Train and export the model; return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--data', required=True, help='dataset folder with data.yaml')
     parser.add_argument('--name', required=True, help='name of the new model')
     parser.add_argument('--config', default=str(HERE.parent / 'config' / 'train.yaml'))

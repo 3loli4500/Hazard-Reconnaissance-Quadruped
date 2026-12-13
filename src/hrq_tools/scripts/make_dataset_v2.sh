@@ -28,7 +28,7 @@ for layout in 107 108 109 110; do
   world=$work/world_$layout
   cp -r src/hrq_worlds "$world"
   sed -i "/^rocks:/,\$ { s/^  seed: .*/  seed: ${rock_seed[$layout]}/; s/^  size_max_m: .*/  size_max_m: $size_max_m/ }" \
-    "$world/config/zones.yaml"
+    "$world/config/worlds/hrq_terrain/zones.yaml"
   ros2 run hrq_tools build_zone_models.py --ros-args \
     --params-file "$tools/config/build_zone_models.yaml" -p worlds_dir:="$world" > /dev/null 2>&1
   sed "s/layouts: \[107\]/layouts: [$layout]/" "$tools/config/capture_rocks.yaml" > "$work/c.yaml"

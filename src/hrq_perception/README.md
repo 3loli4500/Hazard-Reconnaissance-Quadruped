@@ -42,7 +42,7 @@ dropped, never queued.
 | `model_path` | `hrq_hazards_v1.onnx` | a file in this package's `models/`, or a full path (`~` works) |
 | `device` | `auto` | `auto` (GPU if it works, else CPU), `cuda` (fail if it does not work) or `cpu` |
 | `cpu_threads` | 4 | threads for CPU inference; 0 = every core |
-| `conf_threshold` | 0.6 | drop detections scoring below this |
+| `conf_threshold` | 0.7 | drop detections scoring below this |
 | `iou_threshold` | 0.5 | same-class boxes overlapping more than this count as one object |
 | `classes` | `['']` | publish only these classes; `['']` = all |
 | `max_rate_hz` | 15.0 | skip frames above this rate; 0 = every frame |

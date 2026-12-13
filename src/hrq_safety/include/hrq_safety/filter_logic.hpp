@@ -1,3 +1,5 @@
+// The safety rules: which velocity may reach the robot. No ROS dependency.
+
 #ifndef HRQ_SAFETY__FILTER_LOGIC_HPP_
 #define HRQ_SAFETY__FILTER_LOGIC_HPP_
 
@@ -8,7 +10,7 @@
 namespace hrq_safety
 {
 
-/// Planar body velocity plus the remaining twist components. No ROS dependency.
+/// A velocity command in the robot's own frame: m/s and rad/s.
 struct Velocity
 {
   double linear_x{0.0};
@@ -39,6 +41,7 @@ struct Hazard
   double x{0.0};
   double y{0.0};
 
+  /// Metres from the centre of the robot, on the ground plane.
   double distance() const;
 };
 
@@ -56,6 +59,7 @@ Hazard seen_from(const Pose & robot, std::uint32_t id, double x, double y);
 /// The closest hazard, or nothing when the list is empty.
 std::optional<Hazard> nearest(const std::vector<Hazard> & hazards);
 
+/// The tunable limits, from config/safety.yaml.
 struct Params
 {
   double cmd_timeout_s{0.0};    ///< no command for longer than this -> stop
@@ -66,6 +70,7 @@ struct Params
   double block_half_angle_rad{0.0};  ///< ...and at most this far off the direction of travel
 };
 
+/// Everything the rules look at for one decision.
 struct Input
 {
   Velocity cmd;                 ///< latest teleop command
@@ -78,6 +83,7 @@ struct Input
   std::vector<Hazard> hazards;  ///< listed hazards as seen from the robot
 };
 
+/// The outcome of the rules.
 struct Decision
 {
   Velocity velocity;            ///< what to send to the robot

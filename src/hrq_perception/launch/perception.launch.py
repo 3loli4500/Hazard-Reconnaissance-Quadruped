@@ -1,5 +1,4 @@
-"""
-HRQ hazard detector launch.
+"""HRQ hazard detector launch.
 
 Robot-agnostic: values come from the config file; the robot profile passes the image topic
 (SYS-MOD-03). If `gpu_lib_dir` exists (see scripts/setup_gpu.sh), its GPU build of ONNX Runtime
@@ -20,6 +19,7 @@ OVERRIDES = ('image_topic', 'model_path', 'device')
 
 
 def _detector(context):
+    """Start the detector, with the GPU libraries when they are installed."""
     gpu_dir = os.path.expanduser(LaunchConfiguration('gpu_lib_dir').perform(context))
     env = {}
     if gpu_dir and os.path.isdir(gpu_dir):
@@ -38,6 +38,7 @@ def _detector(context):
 
 
 def generate_launch_description() -> LaunchDescription:
+    """Start the detector with the given camera and model."""
     default_config = os.path.join(
         get_package_share_directory('hrq_perception'), 'config', 'detector.yaml')
     with open(default_config, encoding='utf-8') as handle:

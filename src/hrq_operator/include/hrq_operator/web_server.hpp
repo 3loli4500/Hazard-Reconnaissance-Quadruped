@@ -13,6 +13,7 @@
 namespace hrq_operator
 {
 
+/// The answer to one request.
 struct Reply
 {
   unsigned status{200};
@@ -34,9 +35,11 @@ public:
   WebServer(const WebServer &) = delete;
   WebServer & operator=(const WebServer &) = delete;
 
+  /// The port in use, also when 0 was asked for.
   std::uint16_t port() const;
 
 private:
+  /// Wait for the next browser connection.
   void accept();
 
   Handler handler_;

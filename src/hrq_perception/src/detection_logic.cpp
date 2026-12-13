@@ -111,6 +111,7 @@ std::vector<Detection> select_detections(
 
 std::vector<std::string> parse_class_names(const std::string & text)
 {
+  // A tiny parser: `pos` walks through the text, the helpers read or check one character.
   std::size_t pos = 0;
   const auto fail = [&pos](const std::string & what) {
       throw std::invalid_argument(

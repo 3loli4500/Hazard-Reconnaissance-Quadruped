@@ -37,6 +37,7 @@ std::optional<Hazard> nearest(const std::vector<Hazard> & hazards)
 namespace
 {
 
+/// True when the command walks towards a hazard that is close enough to block for.
 bool leads_to(const Velocity & cmd, const Hazard & hazard, const Params & params)
 {
   if ((cmd.linear_x == 0.0 && cmd.linear_y == 0.0) ||
@@ -50,6 +51,7 @@ bool leads_to(const Velocity & cmd, const Hazard & hazard, const Params & params
   return std::abs(std::atan2(cross, dot)) <= params.block_half_angle_rad;
 }
 
+/// The same command without its walking part.
 Velocity turning_only(const Velocity & cmd)
 {
   Velocity out = cmd;

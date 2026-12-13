@@ -1,5 +1,4 @@
-"""
-HRQ operator screen launch.
+"""HRQ operator screen launch.
 
 Robot-agnostic: values come from the config file; the robot profile passes the robot's position
 and camera topics, and the main launch file whether hazard blocking is on (SYS-MOD-03).
@@ -19,6 +18,7 @@ TEXT_ARGS = ('address', 'fallback_image_topic', 'pose_topic')
 
 
 def generate_launch_description() -> LaunchDescription:
+    """Start the operator screen with the given topics and address."""
     default_config = os.path.join(
         get_package_share_directory('hrq_operator'), 'config', 'operator.yaml')
     with open(default_config, encoding='utf-8') as handle:

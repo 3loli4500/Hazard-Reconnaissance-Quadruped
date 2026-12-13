@@ -14,6 +14,7 @@ namespace hrq_operator
 namespace
 {
 
+/// The banner state as the page knows it.
 const char * word(Safety safety)
 {
   switch (safety) {

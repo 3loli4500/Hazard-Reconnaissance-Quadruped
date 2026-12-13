@@ -1,5 +1,4 @@
-"""
-HRQ safety filter launch.
+"""HRQ safety filter launch.
 
 Robot-agnostic: limits come from the config file; topics from the config file or from launch
 arguments (the robot profile passes the robot's command topic, SYS-MOD-03).
@@ -19,6 +18,7 @@ TOPIC_ARGS = ('input_topic', 'output_topic', 'estop_topic', 'pose_topic')
 
 
 def generate_launch_description() -> LaunchDescription:
+    """Start the safety filter with the given topics."""
     default_config = os.path.join(
         get_package_share_directory('hrq_safety'), 'config', 'safety.yaml')
     with open(default_config, encoding='utf-8') as handle:

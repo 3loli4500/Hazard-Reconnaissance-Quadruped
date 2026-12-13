@@ -43,10 +43,13 @@ if(BUILD_TESTING)
   # License deferred (D-009): no copyright headers yet, so the copyright check and
   # cpplint's legal/copyright rule are off. Everything else in ament_lint_common runs.
   set(ament_cmake_copyright_FOUND TRUE)
-  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_cpplint)
+  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_cpplint ament_cmake_pep257)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_cpplint REQUIRED)
   ament_cpplint(FILTERS "-legal/copyright")
+  # Docstrings follow the Google style guide (D-050).
+  find_package(ament_cmake_pep257 REQUIRED)
+  ament_pep257("launch" "--convention" "google")
 
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_hazard_list test/test_hazard_list.cpp)

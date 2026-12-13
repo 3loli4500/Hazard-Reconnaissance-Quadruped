@@ -1,3 +1,5 @@
+// What the operator screen shows, as plain data and as JSON. No ROS dependency.
+
 #ifndef HRQ_OPERATOR__OPERATOR_STATE_HPP_
 #define HRQ_OPERATOR__OPERATOR_STATE_HPP_
 
@@ -21,6 +23,7 @@ struct Pose
 /// kLost: nothing heard from the safety filter.
 enum class Safety {kClear, kBlocked, kEstop, kNoData, kLost};
 
+/// One entry of the alert list.
 struct ListedHazard
 {
   std::uint32_t id{0};

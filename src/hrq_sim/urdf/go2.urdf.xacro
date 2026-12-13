@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+  Unitree Go2 (SYS-SIM-05) - the upstream robot model, included unchanged, plus HRQ's camera.
+  Keep comments free of colon-space sequences - the upstream launch passes the generated URDF
+  as a ROS parameter that is parsed as YAML.
+-->
+<robot name="hrq_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Upstream model. Its own arguments (robot_controllers, command_interface, disable_*) are
+       passed through on the xacro command line. -->
+  <xacro:include filename="$(find unitree_go2_description)/urdf/unitree_go2_robot.xacro"/>
+
+  <xacro:include filename="camera.urdf.xacro"/>
+
+</robot>

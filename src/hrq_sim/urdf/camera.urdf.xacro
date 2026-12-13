@@ -1,18 +1,12 @@
 <?xml version="1.0"?>
 <!--
-  HRQ robot overlay (SYS-SIM-05) - the upstream robot model plus HRQ's forward RGB-D camera.
-  Upstream files are included unchanged. Every camera value is an xacro argument, set by
-  hrq_sim/launch/sim.launch.py from the robot profile (hrq_bringup/config/robots/ROBOT.yaml).
-  Keep comments free of colon-space sequences - the upstream launch passes the generated URDF
-  as a ROS parameter that is parsed as YAML.
+  The forward RGB-D camera that HRQ adds to every simulated robot (SYS-SIM-05). Robot files include
+  it. Every value is an xacro argument, set by hrq_sim/camera.py from the robot profile.
+  Keep comments free of colon-space sequences (see go2.urdf.xacro).
 -->
-<robot name="hrq_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- Upstream model. Its own arguments (robot_controllers, command_interface, disable_*) are
-       passed through on the xacro command line. -->
-  <xacro:include filename="$(find unitree_go2_description)/urdf/unitree_go2_robot.xacro"/>
-
-  <xacro:arg name="camera_parent" default="trunk"/>
+  <xacro:arg name="camera_parent" default="base_link"/>
   <xacro:arg name="camera_prefix" default="hrq_camera"/>
   <xacro:arg name="camera_x" default="0.30"/>
   <xacro:arg name="camera_y" default="0.0"/>

@@ -1,5 +1,4 @@
-"""
-HRQ developer view: Foxglove bridge (SYS-OPV-06).
+"""HRQ developer view: Foxglove bridge (SYS-OPV-06).
 
 Replaceable on purpose (D-018): `hrq.launch.py` includes this file when `enable_devview:=true`.
 A future HRQ visualisation tool gets its own launch file in place of this one; it reads the same
@@ -18,6 +17,7 @@ import yaml
 
 
 def _bridge(context):
+    """Start the bridge, or explain why not when its port is taken."""
     config = LaunchConfiguration('devview_config').perform(context)
     with open(config, encoding='utf-8') as handle:
         params = yaml.safe_load(handle)['foxglove_bridge']['ros__parameters']
@@ -32,6 +32,7 @@ def _bridge(context):
 
 
 def generate_launch_description() -> LaunchDescription:
+    """Start the Foxglove bridge for the developer view."""
     default_config = os.path.join(
         get_package_share_directory('hrq_bringup'), 'config', 'devview.yaml')
     return LaunchDescription([

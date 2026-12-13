@@ -4,6 +4,7 @@
 
 robot:
   name: go2                     # model name in Gazebo
+  sim_launch: go2.launch.py     # starts Gazebo with this robot: a file in hrq_sim/launch (D-048)
   # Spawn height of the trunk above the ground under the spawn point (m). Where to spawn comes
   # from the world catalogue (hrq_worlds/config/worlds/<world>.yaml), D-022.
   spawn_height: 0.375
@@ -37,10 +38,14 @@ camera:
   gz_topic: hrq_camera          # Gazebo-side topic prefix
 
 teleop:
-  # Speed at full stick deflection, matching the upstream gait limits.
+  # Speed at full stick. The launch argument max_speed changes the forward speed; sideways speed
+  # scales with it.
   max_linear_x: 0.3     # m/s
   max_linear_y: 0.25    # m/s
   max_angular_z: 0.5    # rad/s
+  # Fastest max_speed that passed the tests, m/s. At 0.5 it fell in the hills. On long slopes of 7 deg
+  # or more it can fall at 0.3 too (docs/test_reports/M5.md).
+  speed_limit: 0.4
 
 topics:
   cmd_vel: /cmd_vel             # robot velocity input (CHAMP); the safety filter publishes here

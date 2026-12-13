@@ -1,5 +1,4 @@
-"""
-Include a subsystem launch file without leaking its arguments into the next one.
+"""Include a subsystem launch file without leaking its arguments into the next one.
 
 Launch arguments are global: without a scope, a `config` argument declared by one subsystem is
 already set when the next subsystem declares its own, which then silently gets the wrong file.

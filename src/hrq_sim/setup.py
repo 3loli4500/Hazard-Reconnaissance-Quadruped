@@ -1,3 +1,5 @@
+"""Python package setup of hrq_sim."""
+
 from glob import glob
 
 from setuptools import find_packages, setup

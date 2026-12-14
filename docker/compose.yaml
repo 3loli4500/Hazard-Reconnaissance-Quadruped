@@ -1,5 +1,7 @@
 # The full demo in one command (SYS-ENV-03), from the workspace root:
 #   docker compose -f docker/compose.yaml up
+# The first start builds the image: about 15 minutes, longer on a slow connection (about 3 GB of
+# downloads). Later starts take about 35 s. The README lists how long each step takes.
 # Launch arguments go into HRQ_ARGS:
 #   HRQ_ARGS="robot:=rover_sim max_speed:=0.4" docker compose -f docker/compose.yaml up
 # Needs an NVIDIA GPU with its driver and the NVIDIA Container Toolkit.

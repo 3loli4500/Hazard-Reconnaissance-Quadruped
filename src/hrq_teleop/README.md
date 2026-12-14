@@ -17,6 +17,8 @@ with no ROS dependency, tested with gtest (`test/test_estop_latch.cpp`). If the 
 too few buttons to read the e-stop button, the node latches the stop.
 
 ## Controls (DualSense, `config/dualsense.yaml`)
+The [main README](../../README.md#drive-with-the-dualsense) has a picture with the buttons marked.
+
 | Control | Action |
 |---|---|
 | **R1** (hold) | enable: the robot moves only while it is held |

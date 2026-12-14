@@ -22,6 +22,8 @@ one command. Evidence in [docs/test_reports/M5.md](docs/test_reports/M5.md) and 
 - `max_speed:=<m/s>` sets the top speed, up to the limit tested for the robot (D-048) [SYS-TEL-04].
 - `system_check.py` checks the whole running system with any robot in any world [SYS-MOD-04, SYS-MOD-05].
 - Docker: `docker compose -f docker/compose.yaml up` starts the full demo [SYS-ENV-03].
+- README: a picture of the DualSense with the used buttons marked, how long the Docker build takes, and four demo
+  clips (D-051) [SYS-ENV-03, SYS-ENV-06].
 
 ### Changed
 - New detector `hrq_hazards_v2`, trained with more rocks, a score threshold of 0.7 and 12 sightings before a

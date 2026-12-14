@@ -13,7 +13,7 @@ and Git LFS (`sudo apt install git-lfs`). The image needs about 20 GB of disk sp
 
 ```bash
 git lfs install
-git clone https://github.com/3loli4500/hrq.git && cd hrq
+git clone https://github.com/3loli4500/Hazard-Reconnaissance-Quadruped.git && cd Hazard-Reconnaissance-Quadruped
 docker compose -f docker/compose.yaml up
 ```
 **The first start builds the image. Expect about 15 minutes**, and longer on a slow connection, because it downloads
@@ -145,7 +145,7 @@ the Go2 can fall on long slopes of 7 degrees or more.
 Ubuntu 24.04 with [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (desktop and `ros-dev-tools`).
 ```bash
 git lfs install
-git clone https://github.com/3loli4500/hrq.git && cd hrq
+git clone https://github.com/3loli4500/Hazard-Reconnaissance-Quadruped.git && cd Hazard-Reconnaissance-Quadruped
 source /opt/ros/jazzy/setup.bash
 vcs import src/external < hrq.repos
 rosdep install --from-paths src --ignore-src -r -y

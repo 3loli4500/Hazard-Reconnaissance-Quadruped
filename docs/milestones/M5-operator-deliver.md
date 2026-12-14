@@ -82,4 +82,4 @@ Run `/close-milestone M5 v1.0.0`. The release notes summarise all KPIs.
       tablet, accepted: D-051)
 - [x] Second robot profile runs with zero code changes in robot-agnostic packages
 - [x] Docker one-command start; README setup ≤ 30 min (not timed, accepted: D-051)
-- [ ] Acceptance report (done) and demo video (done, four clips) done; `v1.0.0` released
+- [x] Acceptance report and demo video (four clips) done; `v1.0.0` released

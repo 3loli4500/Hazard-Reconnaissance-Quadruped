@@ -16,24 +16,43 @@ git lfs install
 git clone https://github.com/3loli4500/hrq.git && cd hrq
 docker compose -f docker/compose.yaml up
 ```
-The first start builds the image, which takes about 20 minutes. Then the simulator window opens, and about 35 s later the robot stands and the
-operator screen is at <http://localhost:8090>. Ctrl+C stops everything.
+**The first start builds the image. Expect about 15 minutes**, and longer on a slow connection, because it downloads
+about 3 GB. Measured on a laptop with an RTX 4060:
+
+| Step in the output | Time | What it does |
+|---|---|---|
+| `[stage-1  5/13] RUN /tmp/setup_gpu.sh` | 3 min | downloads the GPU libraries for the detector |
+| `[stage-1  9/13] RUN apt-get update && rosdep` | 7 min | installs ROS packages and Gazebo |
+| `[stage-1 12/13] RUN ... colcon build` | 35 s | compiles HRQ |
+| `exporting to image` | 2 to 3 min | saves the image; it prints almost nothing |
+
+If one step shows nothing new for more than 10 minutes, something is wrong: check the internet connection and the
+free disk space, press Ctrl+C and run the same command again. Finished steps are not repeated.
+
+**Every later start takes about 35 seconds.** The simulator window opens, the robot stands up, and the operator
+screen is at <http://localhost:8090>. Ctrl+C stops everything.
 
 Launch arguments go into `HRQ_ARGS`:
 ```bash
 HRQ_ARGS="robot:=rover_sim max_speed:=0.4" docker compose -f docker/compose.yaml up
 ```
 
-## Drive
-Connect a DualSense (USB or Bluetooth).
+## Drive with the DualSense
+![DualSense controller: hold R1 to drive, left stick walks, right stick turns, Circle is the emergency stop, Options resets it](docs/images/dualsense.jpg)
 
-| Control | Action |
-|---|---|
-| Hold **R1** | enable driving; let go to stop |
-| Left stick | walk forward, backward and sideways |
-| Right stick | turn |
-| **Circle** | emergency stop |
-| **Options** | reset the emergency stop |
+Buttons without a mark do nothing.
+
+1. **Connect the controller before starting HRQ**: with a USB cable, or with Bluetooth (hold **Create** and the **PS**
+   button until the light flashes, then pair it in the Ubuntu settings). After changing between USB and Bluetooth, start
+   HRQ again.
+2. **Hold R1** the whole time you drive. Let go and the robot stops.
+3. Push the **left stick** to walk: forward, backward or sideways. The further you push, the faster it walks. The
+   rover can't move sideways.
+4. Push the **right stick** left or right to turn. You can walk and turn at the same time.
+5. In an emergency press **Circle**. The robot stops and ignores the sticks, even with R1 held, until you press
+   **Options**.
+6. If the robot stops in front of a hazard, the banner says BLOCKED. Turn, or walk away from the hazard; both always
+   work.
 
 The banner on the operator screen says what the robot allows:
 
@@ -47,6 +66,14 @@ The banner on the operator screen says what the robot allows:
 
 To watch on a tablet in the same network, add `operator_address:=0.0.0.0` and open
 `http://<this computer's address>:8090`. There is no password, and the screen can only watch, not drive.
+
+## Videos
+Each shows the simulator on the left and the operator screen on the right, at the robot's true speed.
+
+| | Finds a mine | Is blocked before the mine |
+|---|---|---|
+| Go2 | [7 s](docs/videos/1_go2_detects_a_mine.mp4) | [8 s](docs/videos/2_go2_blocked_at_the_mine.mp4) |
+| Rover | [7 s](docs/videos/3_rover_detects_a_mine.mp4) | [9 s](docs/videos/4_rover_blocked_at_the_mine.mp4) |
 
 ## Choose the robot, world and speed
 | Argument | Default | Example |
@@ -134,6 +161,9 @@ ros2 launch hrq_bringup hrq.launch.py
 - [Milestones](docs/milestones/): how each milestone is executed
 - [Adding a robot](docs/adding_a_robot.md) · [Adding a world](docs/adding_a_world.md)
 - [Decision log](docs/decisions.md) · [Licenses](docs/licenses.md) · [Test reports](docs/test_reports/) · [Changelog](CHANGELOG.md)
+
+Controller photo: [Chris Woodrich, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Playstation_5_DualSense_controller_in_Midnight_Black,_2026-02-07_(front).jpg),
+CC BY-SA 4.0. Marks and text added; the marked picture has the same licence.
 
 ## Milestones
 | Milestone | Release | Gate |

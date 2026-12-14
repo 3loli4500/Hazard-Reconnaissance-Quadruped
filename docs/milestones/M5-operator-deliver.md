@@ -76,10 +76,10 @@ any launch presets; I record.
 Run `/close-milestone M5 v1.0.0`. The release notes summarise all KPIs.
 
 ## Gate 3 checklist
-- [ ] All Must BRD requirements pass; BR-06, BR-07 and BR-10 all pass (BRD success rule with BR-08
-      deferred, D-043)
-- [ ] Operator view is separate from the developer view (done) and usable on another device (open: needs a look on
-      the tablet)
+- [x] All Must BRD requirements pass; BR-06, BR-07 and BR-10 all pass (BRD success rule with BR-08
+      deferred, D-043). BR-01, BR-07 and BR-10 are accepted without a tablet drive and a timed setup (D-051)
+- [x] Operator view is separate from the developer view, and usable on another device (not checked on a
+      tablet, accepted: D-051)
 - [x] Second robot profile runs with zero code changes in robot-agnostic packages
-- [ ] Docker one-command start (done); README setup ≤ 30 min (open: needs a timed run)
-- [ ] Acceptance report (done) and demo video (open: to record) done; `v1.0.0` released
+- [x] Docker one-command start; README setup ≤ 30 min (not timed, accepted: D-051)
+- [ ] Acceptance report (done) and demo video (done, four clips) done; `v1.0.0` released

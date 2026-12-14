@@ -1,5 +1,8 @@
 # Demo video: shot list
 
+The demo for `v1.0.0` is four short clips in [docs/videos/](videos/) (D-051). This list is for a longer, narrated video,
+if one is wanted later.
+
 At most 3 minutes (BR-11). Record the screen at 1920 x 1080. Speak the text in the last column or put it on
 screen. Before recording: close other simulators, plug in the DualSense, turn the sound of the operator page on.
 

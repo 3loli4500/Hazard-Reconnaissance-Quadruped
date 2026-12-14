@@ -1,3 +1,5 @@
+// From raw network output to detections in image pixels. No ROS dependency.
+
 #ifndef HRQ_PERCEPTION__DETECTION_LOGIC_HPP_
 #define HRQ_PERCEPTION__DETECTION_LOGIC_HPP_
 
@@ -17,7 +19,7 @@ struct Box
   double h{0.0};
 };
 
-/// One detected object in image pixels. No ROS dependency.
+/// One detected object in image pixels.
 struct Detection
 {
   std::string class_name;

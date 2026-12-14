@@ -1,0 +1,8 @@
+# Only the code goes into the image; upstream code is fetched fresh at its pinned version.
+*
+!src
+!hrq.repos
+!docker/entrypoint.sh
+src/external
+**/__pycache__
+**/.pytest_cache

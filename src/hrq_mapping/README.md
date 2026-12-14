@@ -51,7 +51,7 @@ ros2 topic echo /hrq/hazards
 | `detections_topic`, `depth_topic`, `camera_info_topic`, `pose_topic`, `hazards_topic` | see above | topics |
 | `max_range_m` | 5.0 | ignore detections farther from the camera |
 | `merge_radius_m` | 0.75 | sightings closer than this are one hazard |
-| `confirm_count` | 3 | sightings before a hazard goes on the list |
+| `confirm_count` | 12 | sightings before a hazard goes on the list |
 | `box_centre_fraction` | 0.5 | part of the box used for the depth |
 | `depth_tolerance_s` | 0.02 | largest time gap between a detection and its depth image |
 | `pose_tolerance_s` | 0.05 | largest time gap between an image and the robot position |

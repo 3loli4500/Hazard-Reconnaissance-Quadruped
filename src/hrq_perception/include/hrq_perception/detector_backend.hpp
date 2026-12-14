@@ -54,6 +54,7 @@ std::unique_ptr<DetectorBackend> create_backend(const std::string & name);
 
 }  // namespace hrq_perception
 
+/// Registers a backend class under a name when the program starts.
 #define HRQ_REGISTER_BACKEND(name, Class) \
   static const bool registered_ ## Class = ::hrq_perception::register_backend( \
     name, []() {return std::make_unique<Class>();})

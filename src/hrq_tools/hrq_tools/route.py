@@ -1,5 +1,4 @@
-"""
-Test route: plan an ordered walk past every hazard and check a route against its rules.
+"""Test route: plan an ordered walk past every hazard and check a route against its rules.
 
 Pure logic, no ROS imports; unit tested with pytest. World metres. A route is a list of (x, y)
 waypoints walked in straight legs, starting and ending at the spawn point. Each hazard is passed
@@ -81,8 +80,7 @@ class Report:
 
 # ---------------------------------------------------------------- free space
 class Grid:
-    """
-    Occupancy grid of the map: True where the route may not go.
+    """Occupancy grid of the map: True where the route may not go.
 
     Every clearance is widened by one cell, so straight lines between free cells still keep the
     exact clearances.
@@ -159,8 +157,7 @@ class Grid:
         raise RouteError(f'no free path from {a} to {b}')
 
     def distance_field(self, p: Point, radius_m: float) -> np.ndarray:
-        """
-        Return the walking distance (m) to every cell from the free cells near p (Dijkstra).
+        """Return the walking distance (m) to every cell from the free cells near p (Dijkstra).
 
         "Near p" is within radius_m of it, so p itself may be an obstacle. Unreachable and blocked
         cells are inf.
@@ -221,8 +218,7 @@ def _grow(polygon: Polygon, margin_m: float) -> List[Point]:
 # ---------------------------------------------------------------- planning
 def order_visits(names: Sequence[str], start: str, cost: Callable[[str, str], float]
                  ) -> List[str]:
-    """
-    Visit order of names on a closed tour from start: nearest neighbour, then 2-opt.
+    """Visit order of names on a closed tour from start: nearest neighbour, then 2-opt.
 
     cost(a, b) is the walking cost between two names (start included); it should be symmetric.
     """
@@ -261,8 +257,7 @@ class PassShape:
 
 
 def candidate_legs(name: str, hazard: Point, shape: PassShape, offset_m: float) -> List[Leg]:
-    """
-    Every hazard pass: walking direction x side (left or right).
+    """Every hazard pass: walking direction x side (left or right).
 
     The robot walks towards the pass point (offset_m beside the hazard) on a heading turned
     towards the hazard (each of approach_deg), so the hazard is ahead of it, then turns and walks
@@ -299,8 +294,7 @@ def _turns(headings: Sequence[float]) -> float:
 
 def plan_route(scene: Scene, clearance: Clearance, view: View, shape: PassShape, cell_m: float,
                step_m: float) -> Tuple[List[Point], Dict[int, str]]:
-    """
-    Plan the test route; return (waypoints, {waypoint index: hazard passed there}).
+    """Plan the test route; return (waypoints, {waypoint index: hazard passed there}).
 
     Hazards are visited in a short tour from the spawn and back (ordered by walking distance on
     the grid). Each is passed on a free leg that keeps it in view, using the first offset that has
@@ -341,6 +335,7 @@ def plan_route(scene: Scene, clearance: Clearance, view: View, shape: PassShape,
             raise RouteError(f'{name}: no free pass reachable from {here}')
 
         def cost(g: Leg) -> float:
+            """Return the walk through this leg to the next stop (m), plus a price per turn."""
             path = [g.entry, g.passing, g.out]
             if math.dist(here, g.entry) > cell_m:
                 path.insert(0, here)
@@ -395,8 +390,7 @@ def seen_length(route: Sequence[Point], hazard: Point, view: View, step_m: float
 def check_route(route: Sequence[Point], passes: Dict[int, str], scene: Scene,
                 clearance: Clearance, view: View, embankment_visit_m: float, step_m: float,
                 start_tolerance_m: float) -> Report:
-    """
-    Check a route against the rules; return every problem plus the per-hazard results.
+    """Check a route against the rules; return every problem plus the per-hazard results.
 
     passes names the hazard passed at a waypoint index: every hazard must be named exactly once.
     """

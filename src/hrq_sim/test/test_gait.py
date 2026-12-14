@@ -3,7 +3,7 @@
 import os
 
 from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
-from hrq_sim.gait import gait_path
+from hrq_sim.gait import gait_for_speed, gait_path
 import pytest
 import yaml
 
@@ -48,3 +48,19 @@ def test_no_file_means_upstream_gait(robot):
 def test_missing_file_is_named():
     with pytest.raises(FileNotFoundError, match='nope.yaml'):
         gait_path({'gait_file': 'nope.yaml'}, CONFIG)
+
+
+def test_slower_or_equal_speed_uses_the_file_itself():
+    path = os.path.join(CONFIG, 'go2_gait.yaml')
+    assert gait_for_speed(path, 0.3, 0.25) == path
+    assert gait_for_speed(path, 0.1, 0.0) == path
+
+
+def test_higher_speed_changes_only_the_speeds():
+    path = os.path.join(CONFIG, 'go2_gait.yaml')
+    faster = gait_for_speed(path, 0.6, 0.5)
+    try:
+        assert _gait(faster) == {**_gait(path), 'max_linear_velocity_x': 0.6,
+                                 'max_linear_velocity_y': 0.5}
+    finally:
+        os.remove(faster)

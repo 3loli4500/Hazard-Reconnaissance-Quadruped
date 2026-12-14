@@ -61,3 +61,20 @@ ros2 run hrq_tools dataset_report.py ~/hrq_data/datasets/hrq_v1
 ```
 The same config gives the same camera poses, light and layouts. Which frame Gazebo renders can differ
 slightly, so images may not match to the last pixel.
+
+## `hrq_v2`: more small rocks
+Made on 2026-12-13 for `hrq_hazards_v2` (D-047). It is `hrq_v1` plus 1,000 training images; val and
+test are the same.
+
+| Split | Images | Without a hazard | `at_mine` | `ap_mine` | `uxo_shell` |
+|---|---|---|---|---|---|
+| train | 2,800 | 272 | 1,805 | 638 | 1,832 |
+
+- **Views:** 592 aimed at a scattered rock up to 5 m away, the rest at hazards and distractors.
+- **Other rocks than the demo world's:** 4 copies of the world, each with its own rock shapes and
+  positions (8 to 22 cm) and its own object layout (seeds 107 to 110).
+
+```bash
+# Needs hrq_v1; about 10 minutes.
+src/hrq_tools/scripts/make_dataset_v2.sh src/hrq_bringup/config/robots/go2_sim.yaml
+```

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Capture a labelled hazard dataset from the simulation (BR-12, D-039).
+"""Capture a labelled hazard dataset from the simulation (BR-12, D-039).
 
 For every object layout it writes a temporary world, runs Gazebo headless, moves a camera with
 the robot's view from pose to pose, and saves the colour images with YOLO labels computed from
@@ -131,7 +130,8 @@ class Capture:
             os.makedirs(os.path.join(self.out, kind, split), exist_ok=True)
         with self.simulate(self.write_world(name, layout, light)) as sim:
             while kept < images:
-                view = sample_view(ground, self.mount, layout.objects, self.cfg['views'], rng)
+                view = sample_view(ground, self.mount, layout.objects, self.cfg['views'], rng,
+                                   layout.site.rocks)
                 turn = quaternion(view.rotation)
                 rgb, depth = sim.capture(view.position, turn)
                 labels = {oid: (cls, label_object(points, view.position, view.rotation,
@@ -223,7 +223,8 @@ class Capture:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[1])
+    """Capture the images, or check their labels, and return the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--worlds-dir', required=True, help='hrq_worlds source folder')
     parser.add_argument('--robot-profile', required=True,
                         help='robot profile YAML: camera, its mount and the standing height')

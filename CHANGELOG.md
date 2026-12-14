@@ -5,6 +5,49 @@ versions follow [Semantic Versioning](https://semver.org/). Each milestone is on
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+M5 Operator view and delivery: a screen made for the person driving, any robot in any world, and a start with
+one command. Evidence in [docs/test_reports/M5.md](docs/test_reports/M5.md) and the
+[acceptance report](docs/test_reports/acceptance.md).
+
+### Features
+- `hrq_operator`: web page with live video, the safety state and hazard alerts with sound, at
+  `http://localhost:8090`. `operator_address:=0.0.0.0` lets a tablet on the network watch. It can only watch,
+  not drive (D-045) [SYS-OPV-01 to SYS-OPV-05, SYS-VID-02].
+- The page shows the plain camera when the detector stops [SYS-OPV-01, SYS-VID-01].
+- Any robot: the robot profile names how its robot starts. New second robot, a four-wheeled rover:
+  `robot:=rover_sim` (D-048) [SYS-MOD-04, SYS-MOD-05].
+- Any world: `make_world.py` makes a world with rocks, mines and a test route from an elevation file, with one
+  command. Every world has its own files (D-049) [SYS-MOD-12].
+- `max_speed:=<m/s>` sets the top speed, up to the limit tested for the robot (D-048) [SYS-TEL-04].
+- `system_check.py` checks the whole running system with any robot in any world [SYS-MOD-04, SYS-MOD-05].
+- Docker: `docker compose -f docker/compose.yaml up` starts the full demo [SYS-ENV-03].
+- README: a picture of the DualSense with the used buttons marked, how long the Docker build takes, and four demo
+  clips (D-051) [SYS-ENV-03, SYS-ENV-06].
+
+### Changed
+- New detector `hrq_hazards_v2`, trained with more rocks, a score threshold of 0.7 and 12 sightings before a
+  hazard is listed. On the test route: 1 false alert instead of 13, and still all 30 hazards (D-046, D-047)
+  [SYS-DET-02, SYS-DET-03, SYS-MAP-03].
+- The files of a world moved to `hrq_worlds/config/worlds/<world>/`. The map tools take `--world <name>`
+  instead of file names [SYS-MOD-12].
+- `hrq_sim` declares the packages that the upstream simulation uses without declaring them. Before, a clean install
+  built, but the robot did not start [SYS-ENV-04].
+- Code documentation follows the Google style, checked in CI (D-050).
+
+### Docs
+- New README, guides for [adding a robot](docs/adding_a_robot.md) and [adding a world](docs/adding_a_world.md)
+  [SYS-ENV-04, SYS-MOD-11].
+- Acceptance report with every requirement and KPI, and a shot list for the demo video [SYS-CM-05, BR-11].
+- Decisions D-045 to D-050.
+
+### Known limitations
+- The Go2 can fall on long slopes of 7 degrees or more, and fell by itself in 1 of 10 starts (#23). Its tested top
+  speed is 0.4 m/s.
+- A mine the camera never saw is not on the list, so the robot can still back or sidestep onto it.
+- The safety filter does not notice when the emergency-stop signal itself is missing (#11).
+- KPI-1 to KPI-3 are not measured, and there is no hazard map or mobility report (D-043).
+
 ## [0.4.0] - 2026-12-13
 M4 Hazard list and safety stop: when a mine is detected its position goes on a list, and the robot
 won't walk towards any listed mine, whichever way it is driven. All 10 test approaches were blocked.

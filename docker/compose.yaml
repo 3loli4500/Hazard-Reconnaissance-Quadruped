@@ -1,0 +1,38 @@
+# The full demo in one command (SYS-ENV-03), from the workspace root:
+#   docker compose -f docker/compose.yaml up
+# The first start builds the image: about 15 minutes, longer on a slow connection (about 3 GB of
+# downloads). Later starts take about 35 s. The README lists how long each step takes.
+# Launch arguments go into HRQ_ARGS:
+#   HRQ_ARGS="robot:=rover_sim max_speed:=0.4" docker compose -f docker/compose.yaml up
+# Needs an NVIDIA GPU with its driver and the NVIDIA Container Toolkit.
+name: hrq
+
+services:
+  hrq:
+    image: hrq:latest
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ros2 launch hrq_bringup hrq.launch.py ${HRQ_ARGS:-}
+    init: true                # passes Ctrl+C on and cleans up the simulator's processes
+    stop_grace_period: 20s
+    network_mode: host        # the operator page is at http://localhost:8090, as without Docker
+    ipc: host
+    environment:
+      DISPLAY: ${DISPLAY:-}
+      XAUTHORITY: /tmp/.docker.xauth
+      NVIDIA_DRIVER_CAPABILITIES: all      # the GPU also draws the simulation, not only computes
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix      # the simulator's window on this screen
+      - ${XAUTHORITY:-/dev/null}:/tmp/.docker.xauth:ro
+      - /dev/input:/dev/input              # the DualSense, also when connected later
+      - /run/udev:/run/udev:ro
+    device_cgroup_rules:
+      - 'c 13:* rmw'                       # 13 = input devices
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

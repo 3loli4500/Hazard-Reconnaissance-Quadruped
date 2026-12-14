@@ -14,6 +14,7 @@ namespace hrq_mapping
 namespace
 {
 
+/// The closest hazard at most `radius` away, or null.
 Hazard * nearest_within(std::vector<Hazard> & hazards, const Point & position, double radius)
 {
   Hazard * best = nullptr;
@@ -28,6 +29,7 @@ Hazard * nearest_within(std::vector<Hazard> & hazards, const Point & position, d
   return best;
 }
 
+/// Add a sighting: the position becomes the average of all, the class that of the best score.
 void merge(
   Hazard & hazard, const Point & position, const std::string & class_name, double score,
   std::int64_t stamp_ns)
@@ -106,6 +108,7 @@ bool HazardList::add(
     merge(*known, position, class_name, score, stamp_ns);
     return false;
   }
+  // Not on the list yet: count it as a candidate until it was seen often enough.
   Hazard * candidate = nearest_within(candidates_, position, merge_radius_m_);
   if (candidate == nullptr) {
     Hazard fresh;

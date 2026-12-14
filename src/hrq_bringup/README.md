@@ -8,9 +8,11 @@ developer view. Robot-specific package: robot values live here and in `hrq_sim` 
 ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim                       # GUI
 ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim headless:=true        # no window (checks)
 ros2 launch hrq_bringup hrq.launch.py robot:=go2_sim enable_devview:=true  # plus Foxglove bridge
+ros2 launch hrq_bringup hrq.launch.py max_speed:=0.4                       # faster than normal
+ros2 launch hrq_bringup hrq.launch.py robot:=rover_sim                     # the second robot
 ros2 launch hrq_bringup hrq.launch.py world:=upstream headless:=true       # M1 test world (boxes)
 ```
-The robot stands and accepts commands about 30 to 35 s after start (upstream controller timers).
+The Go2 stands and accepts commands about 30 to 35 s after start (upstream controller timers).
 
 `hrq.launch.py` always starts the simulation with the camera (`hrq_sim`) and the safety filter
 (`hrq_safety`, not switchable: every motion command passes the e-stop, D-017). The other
@@ -20,6 +22,7 @@ subsystems are switchable (SYS-MOD-07):
 |---|---|---|
 | `robot` | `go2_sim` | robot profile: `config/robots/<robot>.yaml` |
 | `world` | `hrq_terrain` | a world from the `hrq_worlds` catalogue (`config/worlds/<world>.yaml`), or `upstream` for the robot simulation's own flat test world |
+| `max_speed` | empty | top speed forward, m/s; empty means the profile's `teleop.max_linear_x`. Sideways speed scales with it, turning stays the same. More than the robot's tested `teleop.speed_limit` stops the launch (SYS-TEL-04) |
 | `headless` | `false` | `true`: Gazebo server only, no window |
 | `discovery_range` | `LOCALHOST` | `ROS_AUTOMATIC_DISCOVERY_RANGE` for every node started here (D-016) |
 | `enable_teleop` | `true` | joystick, joystick-to-velocity and e-stop (`hrq_teleop`) |
@@ -28,7 +31,8 @@ subsystems are switchable (SYS-MOD-07):
 | `enable_perception` | `true` | hazard detector (`hrq_perception`); `false` also turns hazard blocking off |
 | `detector_device` | `auto` | detector on the GPU if it works, else the CPU; or force `cuda` / `cpu` |
 | `enable_mapping` | `true` | hazard list (`hrq_mapping`); `false` also turns hazard blocking off, and the launch warns about it |
-| `enable_operator` | `true` | not available until M5 (logs a message) |
+| `enable_operator` | `true` | operator screen, http://localhost:8090 |
+| `operator_address` | `127.0.0.1` | where the operator screen opens: this computer only; `0.0.0.0` = every device on the network can watch, without a password (D-045) |
 
 Terminals you open yourself (for `ros2 topic`, Foxglove, scripts) need the same discovery
 setting: `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
@@ -48,7 +52,7 @@ Starts the other packages; topics are set through the robot profile and launch a
 `topics.cmd_vel` from the profile becomes the safety filter's `output_topic`; teleop speeds come
 from `teleop.*`. The camera topics are passed to `hrq_sim`.
 
-`topics.pose` is the robot position for the hazard list and the safety filter. In `go2_sim` it is the
+`topics.pose` is the robot position for the hazard list and the safety filter. In both profiles it is the
 simulator's true pose, **for the simulation only: a real robot will use GNSS** (D-044).
 
 ## Developer view (SYS-OPV-06, D-018)
@@ -72,7 +76,8 @@ The view is replaceable: a future visualisation tool gets its own launch file in
 `devview.launch.py`, and reads the same standard ROS topics.
 
 ## Robot profiles
-`config/robots/<robot>.yaml` holds every robot-specific value. Current profile: `go2_sim.yaml`.
+`config/robots/<robot>.yaml` holds every robot-specific value. Current profiles: `go2_sim.yaml` and
+`rover_sim.yaml`. To add one, see [docs/adding_a_robot.md](../../docs/adding_a_robot.md).
 The world is chosen separately (`world:=`, resolved by `hrq_bringup/worlds.py`, tested by
 `test/test_worlds.py`). The spawn z is the world's `ground_z` plus the robot's `spawn_height`.
 `hrq_bringup/profile.py` loads and validates it (required keys, positive numbers); every shipped
@@ -81,14 +86,18 @@ profile is checked by `test/test_profile.py`.
 | Key | Meaning |
 |---|---|
 | `robot.name` | Gazebo model name |
+| `robot.sim_launch` | launch file in `hrq_sim/launch` that starts this robot |
+| `robot.model` | only for robots with wheels: the robot's model, a file in `hrq_sim/urdf` |
 | `robot.spawn_height` | trunk height above the ground at spawn (m). Where to spawn comes from the world catalogue (D-022) |
-| `robot.gait_file` | how the robot walks: a file in `hrq_sim/config`; empty or missing = the upstream gait (D-042) |
-| `robot.upstream_sensors` | switches for the sensors in the upstream model (all off: HRQ uses its own camera) |
+| `robot.stand_height` | trunk height when standing (m), for the training images and the system check |
+| `robot.gait_file` | only for the Go2: how it walks: a file in `hrq_sim/config`; empty or missing = the upstream gait (D-042) |
+| `robot.upstream_sensors` | only for the Go2: switches for the sensors in the upstream model (all off: HRQ uses its own camera) |
 | `camera.parent_link`, `camera.mount` | link the camera is fixed to and its pose (m, rad) |
 | `camera.frame_prefix` | camera frame names: `<prefix>_link`, `<prefix>_optical_frame` |
 | `camera.width`, `height`, `horizontal_fov`, `update_rate`, `clip` | sensor settings |
 | `camera.gz_topic` | Gazebo-side topic prefix |
-| `teleop.max_linear_x`, `max_linear_y`, `max_angular_z` | speed at full stick (m/s, rad/s), passed to `hrq_teleop` |
+| `teleop.max_linear_x`, `max_linear_y`, `max_angular_z` | speed at full stick (m/s, rad/s), passed to `hrq_teleop`. Sideways is 0 for robots that can't do it |
+| `teleop.speed_limit` | fastest `max_speed` that passed the system check for this robot (m/s) |
 | `topics.cmd_vel` | the robot's velocity input; the safety filter publishes here |
 | `topics.odom` | the robot's odometry |
 | `topics.image`, `topics.depth`, `topics.camera_info` | ROS topic names the camera is published on |

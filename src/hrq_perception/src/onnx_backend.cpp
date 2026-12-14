@@ -25,6 +25,7 @@ namespace
 constexpr int kColourChannels = 3;
 constexpr double kPadGrey = 114.0;  // the padding colour YOLO models are trained with
 
+/// Throws with a clear reason when the model file is missing or was never downloaded.
 void check_file(const std::string & path)
 {
   std::ifstream stream(path, std::ios::binary);
@@ -39,6 +40,7 @@ void check_file(const std::string & path)
   }
 }
 
+/// Runs a YOLO model on the GPU (CUDA) or the CPU.
 class OnnxBackend : public DetectorBackend
 {
 public:
@@ -106,6 +108,7 @@ public:
   std::string warning() const override {return warning_;}
 
 private:
+  /// Load the model on the GPU or the CPU and prove that it runs.
   void open(bool use_cuda)
   {
     Ort::SessionOptions options;
@@ -125,6 +128,7 @@ private:
     run();
   }
 
+  /// Read the input size and class names from the model, and reject other model types.
   void read_model_info()
   {
     Ort::AllocatorWithDefaultOptions allocator;
@@ -150,7 +154,7 @@ private:
     class_names_ = parse_class_names(names.get());
   }
 
-  // Scale, pad, BGR to RGB, 0..255 to 0..1, and one plane per colour.
+  /// Fill input_ from a picture: scale, pad, BGR to RGB, 0..255 to 0..1, one plane per colour.
   void fill_input(const cv::Mat & bgr, const Letterbox & fit)
   {
     if (bgr.type() != CV_8UC3) {
@@ -169,6 +173,7 @@ private:
     cv::split(scaled, planes.data());
   }
 
+  /// Run the network on input_.
   std::vector<Ort::Value> run()
   {
     const std::array<std::int64_t, 4> shape{1, kColourChannels, net_height_, net_width_};
@@ -189,7 +194,7 @@ private:
   std::string device_;
   std::string warning_;
   std::vector<std::string> class_names_;
-  std::vector<float> input_;
+  std::vector<float> input_;  // the scaled picture, reused for every frame
   int net_width_{0};
   int net_height_{0};
 };

@@ -1,0 +1,35 @@
+# Robot profile: simulated four-wheeled rover (SYS-MOD-05, D-048). The second robot, different on
+# purpose: wheels instead of legs, another camera and other topic names. go2_sim.yaml explains the
+# keys that both profiles have.
+
+robot:
+  name: rover
+  sim_launch: wheeled.launch.py
+  model: rover.urdf.xacro       # the robot itself: a file in hrq_sim/urdf
+  spawn_height: 0.22            # m, middle of the body above the ground; it drops 5 cm
+  stand_height: 0.17            # m
+
+camera:
+  parent_link: base_link
+  frame_prefix: rover_eye       # -> rover_eye_link, rover_eye_optical_frame
+  mount: {x: 0.29, y: 0.0, z: 0.24, roll: 0.0, pitch: 0.30, yaw: 0.0}   # m, rad; on the mast
+  width: 800                    # px
+  height: 600                   # px
+  horizontal_fov: 1.3           # rad
+  update_rate: 20.0             # Hz
+  clip: {near: 0.1, far: 12.0}  # m
+  gz_topic: rover_eye
+
+teleop:
+  max_linear_x: 0.3     # m/s
+  max_linear_y: 0.0     # m/s, it can't move sideways
+  max_angular_z: 0.5    # rad/s
+  speed_limit: 0.6      # m/s, the fastest max_speed that passed the tests for this robot
+
+topics:
+  cmd_vel: /rover/drive
+  odom: /rover/wheel_odom
+  pose: /rover/position         # SIMULATION ONLY: the simulator's true position (D-044)
+  image: /rover/eye/color
+  depth: /rover/eye/depth
+  camera_info: /rover/eye/info

@@ -71,7 +71,7 @@ Run `/close-milestone M4 v0.4.0`.
       away allowed; missing data blocks
 - [x] KPI-4 report in `docs/test_reports/`
 - [x] Docs say that the simulator pose is for the simulation and a real robot uses GNSS
-- [ ] `v0.4.0` released
+- [x] `v0.4.0` released
 
 ## Out of scope for M4 (deferred to the extension, D-043)
 The full mapper with map markers and CSV export, the route driver and mobility report (#34), the KPI

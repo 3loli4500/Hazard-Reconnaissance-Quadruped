@@ -1,5 +1,4 @@
-"""
-A free camera in a headless Gazebo that a script moves from pose to pose (BR-12).
+"""A free camera in a headless Gazebo that a script moves from pose to pose (BR-12).
 
 Uses Gazebo's own transport (no ROS). The simulator runs in its own transport partition, so it
 never mixes with another one on the machine, and only this process is stopped at the end.
@@ -101,6 +100,7 @@ class SimCamera:
         return self._pipe.recv()
 
     def _connect(self, sdf: str) -> None:
+        """Wait for the world, then add the camera and wait for its first pictures."""
         self._node = Node()
         service, end = f'/world/{self.world}/create', time.monotonic() + self.timeout_s
         while service not in self._node.service_list():
@@ -117,6 +117,7 @@ class SimCamera:
         self._next_pair(0)
 
     def _receive(self, topic: str, msg: Image) -> None:
+        """Keep the last pictures of a topic (called from the Gazebo thread)."""
         with self._lock:
             frames = self._frames[topic]
             frames.append((msg.header.stamp.sec + msg.header.stamp.nsec * 1e-9, msg))

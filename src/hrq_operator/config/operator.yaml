@@ -1,0 +1,33 @@
+# Operator screen parameters (SYS-OPV-01 to SYS-OPV-05, SYS-MOD-08). Robot-agnostic.
+# The header must stay /**: with a node name here, use_sim_time makes ROS ignore launch overrides.
+/**:
+  ros__parameters:
+    # Where the page is served. 127.0.0.1: this computer only. 0.0.0.0: every device on the network
+    # can watch (there is no password), but not control (D-045).
+    address: 127.0.0.1
+    port: 8090
+    web_dir: ''               # folder of the page; '' = the one installed with this package
+
+    image_topic: /hrq/detections/image   # video: the camera image with the hazard boxes drawn in
+    # Plain camera image, shown while image_topic is silent: detector crashed, starting or switched
+    # off. Set by topics.image in the robot profile. '' = none.
+    fallback_image_topic: /camera/image_raw
+    status_topic: /hrq/safety/status
+    hazards_topic: /hrq/hazards
+    # Robot position (nav_msgs/Odometry). The simulator's true pose for the simulation only; GNSS
+    # with a heading source on a real robot (D-044). Set by topics.pose in the robot profile.
+    pose_topic: /odom/ground_truth
+    drive_topic: /hrq/cmd_vel_teleop     # arrives only while the enable button is held
+
+    hazard_blocking: true     # false: started without detector or hazard list; the page says so
+    estop_hint: Press Options on the controller to reset.
+    # How the operator reads the detector's class names; any other class is shown as "Hazard".
+    class_names: [at_mine, ap_mine, uxo_shell]
+    class_labels: [Anti-tank mine, Anti-personnel mine, UXO shell]
+
+    jpeg_quality: 80          # 1 to 100: video picture quality against network load
+    poll_period_s: 0.2        # s between two updates of the page
+    link_timeout_s: 2.0       # s without fresh data -> LINK LOST
+    video_timeout_s: 2.0      # s without a new picture -> NO VIDEO (SYS-VID-01)
+    fallback_after_s: 1.0     # s without a picture from the detector -> plain camera
+    drive_timeout_s: 0.5      # s without a drive command -> enable button shown as released

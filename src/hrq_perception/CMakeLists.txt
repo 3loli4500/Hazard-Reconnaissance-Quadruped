@@ -56,10 +56,13 @@ if(BUILD_TESTING)
   # License deferred (D-009): no copyright headers yet, so the copyright check and
   # cpplint's legal/copyright rule are off. Everything else in ament_lint_common runs.
   set(ament_cmake_copyright_FOUND TRUE)
-  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_cpplint)
+  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_cpplint ament_cmake_pep257)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_cpplint REQUIRED)
   ament_cpplint(FILTERS "-legal/copyright")
+  # Docstrings follow the Google style guide (D-050).
+  find_package(ament_cmake_pep257 REQUIRED)
+  ament_pep257("launch" "--convention" "google")
 
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_detection_logic test/test_detection_logic.cpp)
@@ -69,7 +72,7 @@ if(BUILD_TESTING)
   target_link_libraries(test_onnx_backend detector_core detector_backends)
   target_compile_definitions(test_onnx_backend PRIVATE
     TEST_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/test/data/tiny.onnx"
-    SHIPPED_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/models/hrq_hazards_v1.onnx")
+    SHIPPED_MODEL="${CMAKE_CURRENT_SOURCE_DIR}/models/hrq_hazards_v2.onnx")
 
   ament_add_gtest(test_detector_node test/test_detector_node.cpp)
   target_link_libraries(test_detector_node detector_node_core)

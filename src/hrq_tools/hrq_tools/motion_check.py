@@ -12,8 +12,7 @@ def planar_distance(start: Point2, end: Point2) -> float:
 
 
 def evaluate(start: Point2, end: Point2, min_distance: float) -> Tuple[bool, float]:
-    """
-    Decide whether the robot moved far enough.
+    """Decide whether the robot moved far enough.
 
     Passes only when the planar distance is strictly greater than ``min_distance``.
     Returns ``(passed, distance)``.

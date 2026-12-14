@@ -45,10 +45,10 @@
       <uri>model://hrq_terrain</uri>
     </include>
     <include>
-      <uri>model://hrq_rocks</uri>
+      <uri>model://hrq_terrain_rocks</uri>
     </include>
     <include>
-      <uri>model://hrq_embankment</uri>
+      <uri>model://hrq_terrain_embankment</uri>
     </include>
     <!-- hrq:objects begin (written by build_objects.py from hazards.yaml) -->
     <model name="hz_01">
@@ -665,16 +665,16 @@
       <pose>22.430 23.000 0.8753 -0.0460 -0.0040 -2.4599</pose>
       <link name="body">
         <collision name="collision">
-          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
+          <geometry><mesh><uri>model://hrq_terrain_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
         </collision>
         <visual name="visual">
-          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
+          <geometry><mesh><uri>model://hrq_terrain_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
           <material>
             <diffuse>1 1 1 1</diffuse>
             <specular>0.05 0.05 0.05 1</specular>
             <pbr><metal>
-              <albedo_map>model://hrq_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
-              <normal_map>model://hrq_rocks/materials/textures/rock_normal.jpg</normal_map>
+              <albedo_map>model://hrq_terrain_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
+              <normal_map>model://hrq_terrain_rocks/materials/textures/rock_normal.jpg</normal_map>
               <roughness>0.95</roughness>
               <metalness>0</metalness>
             </metal></pbr>
@@ -726,16 +726,16 @@
       <pose>11.230 12.710 0.7340 0.0610 -0.0223 0.5093</pose>
       <link name="body">
         <collision name="collision">
-          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
+          <geometry><mesh><uri>model://hrq_terrain_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
         </collision>
         <visual name="visual">
-          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
+          <geometry><mesh><uri>model://hrq_terrain_rocks/meshes/rock_7.obj</uri><scale>0.510 0.510 0.510</scale></mesh></geometry>
           <material>
             <diffuse>1 1 1 1</diffuse>
             <specular>0.05 0.05 0.05 1</specular>
             <pbr><metal>
-              <albedo_map>model://hrq_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
-              <normal_map>model://hrq_rocks/materials/textures/rock_normal.jpg</normal_map>
+              <albedo_map>model://hrq_terrain_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
+              <normal_map>model://hrq_terrain_rocks/materials/textures/rock_normal.jpg</normal_map>
               <roughness>0.95</roughness>
               <metalness>0</metalness>
             </metal></pbr>
@@ -939,16 +939,16 @@
       <pose>-19.630 -19.630 -1.9688 0.1063 0.0448 -0.3976</pose>
       <link name="body">
         <collision name="collision">
-          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_1.obj</uri><scale>0.303 0.303 0.303</scale></mesh></geometry>
+          <geometry><mesh><uri>model://hrq_terrain_rocks/meshes/rock_1.obj</uri><scale>0.303 0.303 0.303</scale></mesh></geometry>
         </collision>
         <visual name="visual">
-          <geometry><mesh><uri>model://hrq_rocks/meshes/rock_1.obj</uri><scale>0.303 0.303 0.303</scale></mesh></geometry>
+          <geometry><mesh><uri>model://hrq_terrain_rocks/meshes/rock_1.obj</uri><scale>0.303 0.303 0.303</scale></mesh></geometry>
           <material>
             <diffuse>1 1 1 1</diffuse>
             <specular>0.05 0.05 0.05 1</specular>
             <pbr><metal>
-              <albedo_map>model://hrq_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
-              <normal_map>model://hrq_rocks/materials/textures/rock_normal.jpg</normal_map>
+              <albedo_map>model://hrq_terrain_rocks/materials/textures/rock_diffuse.jpg</albedo_map>
+              <normal_map>model://hrq_terrain_rocks/materials/textures/rock_normal.jpg</normal_map>
               <roughness>0.95</roughness>
               <metalness>0</metalness>
             </metal></pbr>

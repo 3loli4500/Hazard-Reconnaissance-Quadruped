@@ -22,12 +22,15 @@ namespace hrq_safety
 using hrq_interfaces::msg::HazardArray;
 using nav_msgs::msg::Odometry;
 using SafetyStatus = hrq_interfaces::msg::SafetyStatus;
+// The state is published as a plain number, so both lists must agree.
 static_assert(SafetyStatus::CLEAR == static_cast<std::uint8_t>(State::kClear), "state mismatch");
 static_assert(SafetyStatus::BLOCKED == static_cast<std::uint8_t>(State::kBlocked),
     "state mismatch");
 static_assert(SafetyStatus::ESTOP == static_cast<std::uint8_t>(State::kEstop), "state mismatch");
 static_assert(SafetyStatus::STALE == static_cast<std::uint8_t>(State::kStale), "state mismatch");
 
+/// The only path from the joystick to the robot (SYS-SAF-01 to SYS-SAF-04). It feeds the newest
+/// command, e-stop, hazard list and robot position to decide() and sends on the result.
 class SafetyFilterNode : public rclcpp::Node
 {
 public:
@@ -91,11 +94,13 @@ public:
   }
 
 private:
+  /// Time between two timer calls at this rate.
   static std::chrono::nanoseconds period(double rate_hz)
   {
     return std::chrono::nanoseconds(static_cast<std::int64_t>(1e9 / rate_hz));
   }
 
+  /// Store a new joystick command and act on it.
   void on_cmd(const geometry_msgs::msg::Twist & msg)
   {
     input_.cmd.linear_x = msg.linear.x;
@@ -109,6 +114,7 @@ private:
     step();  // forward immediately: SYS-PRF-04 latency
   }
 
+  /// Store the e-stop state and act on it.
   void on_estop(bool latched)
   {
     input_.estop_latched = latched;
@@ -144,6 +150,7 @@ private:
     input_.hazard_data_age_s = (steady_.now() - std::min(hazards_time_, pose_time_)).seconds();
   }
 
+  /// Apply the safety rules once and send the result to the robot.
   void step()
   {
     update_hazards();
@@ -167,6 +174,7 @@ private:
     }
   }
 
+  /// Tell the operator the state and the nearest hazard. No distance while the data is stale.
   void publish_status()
   {
     SafetyStatus status;
@@ -180,14 +188,17 @@ private:
     status_pub_->publish(status);
   }
 
+  // Ages are measured on this clock: it never stalls or jumps, unlike simulation time.
   rclcpp::Clock steady_;
   Params params_;
   Input input_;
+  // The newest inputs and when they arrived.
   rclcpp::Time last_cmd_time_{0, 0, RCL_STEADY_TIME};
   HazardArray::ConstSharedPtr hazards_;
   rclcpp::Time hazards_time_{0, 0, RCL_STEADY_TIME};
   Odometry::ConstSharedPtr pose_;
   rclcpp::Time pose_time_{0, 0, RCL_STEADY_TIME};
+  // The last published state, to publish changes at once.
   State state_{State::kClear};
   bool have_state_{false};
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_pub_;

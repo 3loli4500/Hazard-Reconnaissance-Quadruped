@@ -1,3 +1,5 @@
+// From a detection box to a list of hazard positions. No ROS dependency.
+
 #ifndef HRQ_MAPPING__HAZARD_LIST_HPP_
 #define HRQ_MAPPING__HAZARD_LIST_HPP_
 
@@ -7,10 +9,10 @@
 #include <string>
 #include <vector>
 
-// From a detection box to a list of hazard positions. No ROS dependency.
 namespace hrq_mapping
 {
 
+/// A position in metres.
 struct Point
 {
   double x{0.0};
@@ -52,8 +54,10 @@ std::optional<double> box_depth(const DepthImage & image, const Box & box, doubl
 /// The point seen at the centre of the box, in the camera's optical frame (z forward, x right).
 Point back_project(const Intrinsics & camera, const Box & box, double depth);
 
+/// Straight-line distance in metres.
 double distance(const Point & a, const Point & b);
 
+/// One spot on the list.
 struct Hazard
 {
   std::uint32_t id{0};  ///< 1, 2, 3, ... in the order the hazards were confirmed
@@ -71,6 +75,7 @@ struct Hazard
 class HazardList
 {
 public:
+  /// Throws std::invalid_argument unless merge_radius_m > 0 and confirm_count >= 1.
   HazardList(double merge_radius_m, std::uint32_t confirm_count);
 
   /// Add one sighting. Returns true when it confirms a new hazard.
@@ -84,7 +89,7 @@ private:
   double merge_radius_m_;
   std::uint32_t confirm_count_;
   std::vector<Hazard> confirmed_;
-  std::vector<Hazard> candidates_;
+  std::vector<Hazard> candidates_;  // seen, but not often enough yet
 };
 
 }  // namespace hrq_mapping

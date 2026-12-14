@@ -1,5 +1,4 @@
-"""
-Terrain zones: load `zones.yaml`, measure zones on the heightmap, place rocks and embankment.
+"""Terrain zones: load `zones.yaml`, measure zones on the heightmap, place rocks and embankment.
 
 Pure logic, no ROS imports; unit tested with pytest. Coordinates are world metres (the frame of
 the terrain model in hrq_worlds). A zone file looks like:
@@ -52,6 +51,7 @@ class ZoneError(ValueError):
 
 
 def _number(block: Dict[str, Any], key: str, where: str, positive: bool = True) -> float:
+    """Read a number from the zone file; `where` names its place in error messages."""
     value = block.get(key)
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ZoneError(f'{where}: {key} must be a number, got {value!r}')
@@ -157,8 +157,7 @@ class RockInstance:
 def place_rocks(spec: Dict[str, Any], terrain: Terrain, offset: Offset, heights: List[float],
                 spawn: Tuple[float, float],
                 keep_out: Sequence[Polygon] = ()) -> List[RockInstance]:
-    """
-    Scatter rocks evenly over the whole terrain, seeded; each rests on the ground, partly buried.
+    """Scatter rocks evenly over the whole terrain, seeded, each partly buried in the ground.
 
     heights[k] is the height of mesh variant k at size 1 (its bottom is at z = 0). Rocks keep
     min_spacing_m between centres, edge_margin_m inside the terrain edge, spawn_clear_m from the
@@ -220,8 +219,7 @@ def embankment_polygon(bank: Dict[str, Any], margin_m: float = 0.0) -> Polygon:
 
 def embankment_placement(bank: Dict[str, Any], terrain: Terrain,
                          offset: Offset) -> Tuple[float, float]:
-    """
-    Return (z of the model origin, depth below it the faces must reach).
+    """Return (z of the model origin, depth below it the faces must reach).
 
     The origin sits on the ground at the embankment centre; depth covers the lowest ground under
     the footprint plus depth_m, so no gap shows on sloping ground.

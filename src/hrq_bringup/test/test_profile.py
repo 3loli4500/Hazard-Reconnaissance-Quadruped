@@ -4,17 +4,19 @@ import copy
 import glob
 import os
 
-from hrq_bringup.profile import (load_profile, mapping_args, perception_args, ProfileError,
-                                 safety_args, teleop_args, validate)
+from hrq_bringup.profile import (load_profile, mapping_args, operator_args, perception_args,
+                                 ProfileError, safety_args, speed_args, teleop_args, validate,
+                                 with_top_speed)
 import pytest
 
 ROBOTS_DIR = os.path.join(os.path.dirname(__file__), '..', 'config', 'robots')
 PROFILES = sorted(glob.glob(os.path.join(ROBOTS_DIR, '*.yaml')))
 
 MINIMAL = {
-    'robot': {'name': 'r', 'spawn_height': 0.4},
+    'robot': {'name': 'r', 'sim_launch': 'r.launch.py', 'spawn_height': 0.4},
     'camera': {'parent_link': 'base', 'frame_prefix': 'cam', 'update_rate': 20.0},
-    'teleop': {'max_linear_x': 0.3, 'max_linear_y': 0.25, 'max_angular_z': 0.5},
+    'teleop': {'max_linear_x': 0.3, 'max_linear_y': 0.25, 'max_angular_z': 0.5,
+               'speed_limit': 0.6},
     'topics': {'cmd_vel': '/robot/cmd_vel', 'odom': '/odom', 'pose': '/gnss',
                'image': '/i', 'depth': '/d', 'camera_info': '/ci'},
 }
@@ -67,6 +69,39 @@ def test_teleop_args_are_float_strings():
                                     'max_angular_z': '0.5'}
 
 
+def test_a_robot_may_have_no_sideways_speed():
+    profile = copy.deepcopy(MINIMAL)
+    profile['teleop']['max_linear_y'] = 0
+    assert with_top_speed(validate(profile), '0.6')['teleop']['max_linear_y'] == 0
+    profile['teleop']['max_linear_y'] = -0.1
+    with pytest.raises(ProfileError, match='max_linear_y'):
+        validate(profile)
+
+
+def test_top_speed_scales_sideways_and_keeps_turning():
+    faster = with_top_speed(MINIMAL, '0.6')
+    assert teleop_args(faster) == {'max_linear_x': '0.6', 'max_linear_y': '0.5',
+                                   'max_angular_z': '0.5'}
+    assert speed_args(faster) == {'max_linear_x': '0.6', 'max_linear_y': '0.5'}
+    assert MINIMAL['teleop']['max_linear_x'] == 0.3
+
+
+def test_no_top_speed_keeps_the_profile():
+    assert with_top_speed(MINIMAL, '') == MINIMAL
+
+
+@pytest.mark.parametrize('speed', ['0.61', '0', '-0.2', 'fast', 'nan', 'inf'])
+def test_impossible_top_speed_is_refused(speed):
+    with pytest.raises(ProfileError, match='tested up to 0.6 m/s'):
+        with_top_speed(MINIMAL, speed)
+
+
+@pytest.mark.parametrize('path', PROFILES, ids=os.path.basename)
+def test_shipped_speed_is_within_the_tested_limit(path):
+    teleop = load_profile(path)['teleop']
+    assert teleop['max_linear_x'] <= teleop['speed_limit']
+
+
 @pytest.mark.parametrize('blocking,text', [(True, 'true'), (False, 'false')])
 def test_safety_gets_command_and_position_topics(blocking, text):
     assert safety_args(MINIMAL, blocking) == {
@@ -80,3 +115,9 @@ def test_hazard_list_gets_depth_camera_and_position_topics():
 
 def test_detector_reads_robot_camera_topic():
     assert perception_args(MINIMAL) == {'image_topic': MINIMAL['topics']['image']}
+
+
+@pytest.mark.parametrize('blocking,text', [(True, 'true'), (False, 'false')])
+def test_operator_screen_gets_position_camera_and_protection_state(blocking, text):
+    assert operator_args(MINIMAL, blocking) == {
+        'pose_topic': '/gnss', 'fallback_image_topic': '/i', 'hazard_blocking': text}

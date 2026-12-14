@@ -1,5 +1,4 @@
-"""
-Choose camera poses and lighting for the dataset capture (BR-12). No ROS, no Gazebo.
+"""Choose camera poses and lighting for the dataset capture (BR-12). No ROS, no Gazebo.
 
 Poses imitate the robot's camera: at its height above the ground, tilted with the slope and by
 the mount pitch, with small random changes for the walking motion.
@@ -105,11 +104,12 @@ def camera_view(ground: Ground, mount: Mount, x: float, y: float, yaw: float,
 
 
 def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
-                cfg: Dict[str, Any], rng: np.random.Generator) -> View:
-    """
-    Return one random view: at a hazard, at a distractor, or over open ground.
+                cfg: Dict[str, Any], rng: np.random.Generator,
+                rocks: Sequence[Point] = ()) -> View:
+    """Return one random view: at a hazard, a distractor, a scattered rock, or over open ground.
 
-    objects are hazards.yaml entries. cfg is the `views` block of capture_dataset.yaml.
+    objects are hazards.yaml entries. cfg is the `views` block of capture_dataset.yaml; only with a
+    `rock` share is the camera aimed at rocks.
     """
     shares = cfg['shares']
     kinds = list(shares)
@@ -122,6 +122,8 @@ def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
             x, y, target = rng.uniform(x0, x1), rng.uniform(y0, y1), None
         else:
             choices = [o for o in objects if o['is_hazard'] == (kind == 'hazard')]
+            if kind == 'rock':
+                choices = [{'id': 'rock', 'class': 'rock', 'x': x, 'y': y} for x, y in rocks]
             obj = choices[rng.integers(len(choices))]
             far = float(cfg['max_distance_m'].get(obj['class'], cfg['max_distance_m']['default']))
             distance = rng.uniform(float(cfg['min_distance_m']), far)
@@ -134,8 +136,7 @@ def sample_view(ground: Ground, mount: Mount, objects: Sequence[Dict[str, Any]],
 
 
 def sample_light(cfg: Dict[str, Any], rng: np.random.Generator) -> Dict[str, List[float]]:
-    """
-    Return a random sun and ambient light (cfg: the `light` block of capture_dataset.yaml).
+    """Return a random sun and ambient light (cfg: the `light` block of capture_dataset.yaml).
 
     The sun shines along the x or the y axis only: one horizontal component must stay zero, or
     the renderer draws false shadows on the terrain.

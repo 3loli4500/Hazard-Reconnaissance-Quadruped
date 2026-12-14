@@ -8,11 +8,11 @@
     annotated_topic: /hrq/detections/image
     backend: onnxruntime      # a name registered with HRQ_REGISTER_BACKEND
     # Our trained model (docs/model_card.md), made by hrq_tools train.py.
-    model_path: hrq_hazards_v1.onnx   # a file in this package's models/, or a full path (~ works)
+    model_path: hrq_hazards_v2.onnx   # a file in this package's models/, or a full path (~ works)
     device: auto              # auto (GPU if it works, else CPU) | cuda | cpu
     cpu_threads: 4            # CPU inference only; 0 = every core (slows the simulator)
-    conf_threshold: 0.6       # 0 to 1: drop detections scoring below this; chosen on the
-                              # validation images for this model (D-040), choose again for another
+    conf_threshold: 0.7       # 0 to 1: drop detections scoring below this; chosen on a walk of the
+                              # test route with this model (D-046), choose again for another
     iou_threshold: 0.5        # same-class boxes overlapping more than this are one object
     classes: ['']             # publish only these class names; [''] = every class of the model
     max_rate_hz: 15.0         # Hz, skip frames above this rate; 0 = every frame
